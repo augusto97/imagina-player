@@ -702,6 +702,79 @@ final class Attributes {
 	}
 
 	/**
+	 * Files of subtitles written as text, where there is only text to write
+	 * them in: a shortcode, a field of an Elementor list.
+	 *
+	 * One address, or several with the language of each:
+	 * `es=https://…/es.vtt | en=https://…/en.vtt`.
+	 *
+	 * @param string $text     What was written.
+	 * @param string $language The language of the ones that do not say.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function tracks_from_text( string $text, string $language = '' ): array {
+		$tracks = array();
+
+		foreach ( explode( '|', $text ) as $one ) {
+			$one  = trim( $one );
+			$code = $language;
+
+			// An address starts with "https:", which has no "=" after it.
+			if ( preg_match( '/^([a-z]{2,3}(?:-[a-z0-9]{2,8})?)\s*=\s*(\S.*)$/i', $one, $parts ) ) {
+				list( , $code, $one ) = $parts;
+			}
+
+			if ( '' === $one ) {
+				continue;
+			}
+
+			$tracks[] = array(
+				'src'     => $one,
+				'srclang' => $code,
+				'label'   => self::language_name( $code ),
+				'kind'    => 'subtitles',
+				'default' => false,
+			);
+		}
+
+		return $tracks;
+	}
+
+	/** "Español" for `es`, in the language itself, where PHP can tell. */
+	private static function language_name( string $code ): string {
+		if ( '' === $code ) {
+			return __( 'Subtitles', 'imagina-player' );
+		}
+
+		$name = class_exists( '\Locale' ) ? (string) \Locale::getDisplayName( $code, $code ) : '';
+
+		return '' === $name || $name === $code
+			? strtoupper( $code )
+			: mb_strtoupper( mb_substr( $name, 0, 1 ) ) . mb_substr( $name, 1 );
+	}
+
+	/**
+	 * Chapters written as text: a time and a title, one a line or with `|`
+	 * between them, as in a YouTube description.
+	 *
+	 * @return array<int, array{start: string, title: string}>
+	 */
+	public static function chapters_from_text( string $text ): array {
+		$chapters = array();
+
+		foreach ( (array) preg_split( '/[|\r\n]+/', $text ) as $line ) {
+			if ( preg_match( '/^\s*[\[(]?(\d+(?::\d{1,2}){0,2}(?:\.\d+)?)[\])]?(?:\s*[-–—:.]\s+|\s+)(\S.*)$/u', (string) $line, $parts ) ) {
+				$chapters[] = array(
+					'start' => $parts[1],
+					'title' => trim( $parts[2] ),
+				);
+			}
+		}
+
+		return $chapters;
+	}
+
+	/**
 	 * Chapters, in order and without overlaps.
 	 *
 	 * Sorted here rather than trusted from the editor, because the VTT built from

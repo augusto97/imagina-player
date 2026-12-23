@@ -21,6 +21,7 @@ import type {
 	VideoConfig,
 } from './types';
 import { momentUrl } from './address';
+import { type Chapter, paintMarks, TEXT_CHANGED } from './marks';
 
 /** How long a tap counts as part of a double tap. */
 const DOUBLE_TAP_MS = 300;
@@ -166,6 +167,9 @@ export class VideoChrome {
 	/** Soundtracks to offer in the gear, once something has found two. */
 	private audio: AudioChoices | null = null;
 
+	/** Those of the video that is loaded, in order. */
+	private chapters: Chapter[] = [];
+
 	/** Other files for this video, when it has any. */
 	private sources: { destroy: () => void } | null = null;
 
@@ -191,7 +195,6 @@ export class VideoChrome {
 		this.bindSettings();
 		this.bindStoryboard();
 		this.bindSearch();
-		this.bindTranscript();
 		this.bindFocusMode();
 		this.bindViewerMark();
 		this.hardenContextMenu();
@@ -358,6 +361,19 @@ export class VideoChrome {
 		let finger = false;
 		let shown = false;
 
+		// Says what pressing it does now, as the one on the bar.
+		const say = (): void =>
+			button.setAttribute(
+				'aria-label',
+				this.media.paused
+					? this.i18n( 'play', 'Play' )
+					: this.i18n( 'pause', 'Pause' )
+			);
+
+		this.on( this.media, 'play', say );
+		this.on( this.media, 'pause', say );
+		say();
+
 		this.on( button, 'pointerdown', ( event: PointerEvent ) => {
 			finger = 'touch' === event.pointerType;
 			shown = ! this.root.classList.contains( 'is-chrome-idle' );
@@ -523,36 +539,37 @@ export class VideoChrome {
 		}
 
 		this.idleTimer = window.setTimeout( () => {
-			const active = this.root.ownerDocument.activeElement;
-
-			/*
-			 * Kept up while the keyboard is in the controls — focus a person
-			 * can see. A tap or a click leaves focus on what was pressed too,
-			 * and counting that kept the controls up for good on every phone
-			 * once anything had been touched.
-			 */
-			if (
-				this.menuOwner ||
-				( active &&
-					this.root.contains( active ) &&
-					active.matches( ':focus-visible' ) )
-			) {
-				return;
+			if ( ! this.inUse() ) {
+				this.root.classList.add( 'is-chrome-idle' );
 			}
-
-			this.root.classList.add( 'is-chrome-idle' );
 		}, this.config.hideAfter );
 	}
 
 	/**
-	 * Let the controls fade now — while playing, and never with a menu open.
+	 * Whether somebody is in the controls: a menu open, or the keyboard.
+	 *
+	 * Focus a person can see. A tap or a click leaves focus on what was
+	 * pressed too, and counting that kept the controls up for good on every
+	 * phone once anything had been touched.
+	 */
+	private inUse(): boolean {
+		const active = this.root.ownerDocument.activeElement;
+
+		return (
+			!! this.menuOwner ||
+			( !! active &&
+				this.root.contains( active ) &&
+				active.matches( ':focus-visible' ) )
+		);
+	}
+
+	/**
+	 * Let the controls fade now — while playing, and never from under a menu
+	 * or the keyboard: the pointer crossing the video on its way elsewhere
+	 * took them from somebody who was not using it.
 	 */
 	private hideChrome(): void {
-		if (
-			this.media.paused ||
-			this.config.hideAfter <= 0 ||
-			this.menuOwner
-		) {
+		if ( this.media.paused || this.config.hideAfter <= 0 || this.inUse() ) {
 			return;
 		}
 
@@ -710,6 +727,8 @@ export class VideoChrome {
 				event.ctrlKey ||
 				event.metaKey ||
 				event.altKey ||
+				// Its keys start and move the video a question has stopped.
+				this.root.classList.contains( 'has-modal-layer' ) ||
 				ownsKey( event.target as HTMLElement | null, event.key )
 			) {
 				return;
@@ -1084,19 +1103,65 @@ export class VideoChrome {
 			return;
 		}
 
-		const tracks = this.subtitleTracks();
+		// Another item of the list, with subtitles of its own or none.
+		this.on( this.root, TEXT_CHANGED, () => this.setCaptions( button ) );
+		this.on( button, 'click', () => {
+			const tracks = this.subtitleTracks();
 
-		if ( 0 === tracks.length ) {
-			// No tracks of ours. A provider may still have its own, drawn
-			// inside its frame; the same button then switches those.
-			if ( 'function' === typeof this.media.captionTracks ) {
-				void this.bindProviderCaptions( button );
+			if ( 0 === tracks.length ) {
+				return;
 			}
 
+			const off = this.i18n( 'captionsOff', 'Off' );
+
+			this.openMenu(
+				[
+					{
+						label: off,
+						active: ! tracks.some(
+							( track ) => 'showing' === track.mode
+						),
+						onPick: () => {
+							this.showTrack( tracks, null );
+							this.remember( '' );
+						},
+					},
+					...tracks.map( ( track ) => ( {
+						label: track.label || track.language || off,
+						active: 'showing' === track.mode,
+						onPick: () => {
+							this.showTrack(
+								tracks,
+								track.language || track.label
+							);
+							this.remember( track.language || track.label );
+						},
+					} ) ),
+				],
+				button
+			);
+		} );
+		this.setCaptions( button );
+
+		// No tracks of ours. A provider may still have its own, drawn inside
+		// its frame; the same button then switches those.
+		if ( button.hidden && 'function' === typeof this.media.captionTracks ) {
+			void this.bindProviderCaptions( button );
+		}
+	}
+
+	/**
+	 * What the subtitles start as, for the video that is loaded.
+	 * @param button
+	 */
+	private setCaptions( button: HTMLButtonElement ): void {
+		const tracks = this.subtitleTracks();
+
+		button.hidden = 0 === tracks.length;
+
+		if ( button.hidden ) {
 			return;
 		}
-
-		button.hidden = false;
 
 		// Subtitles kept with a protected video: their links run out too.
 		if ( this.root.querySelector( 'track[src*="imgpt="]' ) ) {
@@ -1130,37 +1195,6 @@ export class VideoChrome {
 		}
 
 		this.syncCaptionButton();
-
-		this.on( button, 'click', () => {
-			const off = this.i18n( 'captionsOff', 'Off' );
-
-			this.openMenu(
-				[
-					{
-						label: off,
-						active: ! tracks.some(
-							( track ) => 'showing' === track.mode
-						),
-						onPick: () => {
-							this.showTrack( tracks, null );
-							this.remember( '' );
-						},
-					},
-					...tracks.map( ( track ) => ( {
-						label: track.label || track.language || off,
-						active: 'showing' === track.mode,
-						onPick: () => {
-							this.showTrack(
-								tracks,
-								track.language || track.label
-							);
-							this.remember( track.language || track.label );
-						},
-					} ) ),
-				],
-				button
-			);
-		} );
 	}
 
 	/**
@@ -1564,19 +1598,23 @@ export class VideoChrome {
 		 * `hidden` loads the text without putting it on the picture, so this
 		 * does not turn subtitles on for anybody.
 		 */
-		const spoken = Array.from( element.textTracks ).filter(
-			( track ) => 'subtitles' === track.kind || 'captions' === track.kind
-		);
+		const ready = (): void => {
+			const spoken = this.subtitleTracks();
 
-		// One of them: the others are the same words in another language.
-		if (
-			spoken[ 0 ] &&
-			spoken.every( ( track ) => 'disabled' === track.mode )
-		) {
-			spoken[ 0 ].mode = 'hidden';
-		}
+			button.hidden = 0 === spoken.length;
 
-		let hits: import('./search').Hit[] | null = null;
+			// One of them: the others are the same words in another language.
+			if (
+				spoken[ 0 ] &&
+				spoken.every( ( track ) => 'disabled' === track.mode )
+			) {
+				spoken[ 0 ].mode = 'hidden';
+			}
+		};
+
+		ready();
+		this.on( this.root, TEXT_CHANGED, ready );
+
 		let find: typeof import('./search').search | null = null;
 		let collect: typeof import('./search').collect | null = null;
 
@@ -1590,14 +1628,15 @@ export class VideoChrome {
 
 						find = module.search;
 						collect = module.collect;
-						hits = collect( element );
 					} catch {
 						return;
 					}
 				}
 
+				// Read each time: another language, or another video of the
+				// list, says other things.
 				this.openSearch(
-					hits ?? [],
+					collect ? collect( element ) : [],
 					find,
 					() => ( collect ? collect( element ) : [] ),
 					button
@@ -1668,7 +1707,7 @@ export class VideoChrome {
 			0 === hits.length
 				? this.i18n(
 						'searchEmpty',
-						'The subtitles for this video have not loaded yet.'
+						'The subtitles have not loaded yet.'
 				  )
 				: '';
 
@@ -1994,35 +2033,42 @@ export class VideoChrome {
 	}
 
 	private bindChapters(): void {
-		// In order of time whatever order they were written in: which one is
-		// "current" is read from the next one along.
-		const chapters = [ ...( this.config.chapters ?? [] ) ].sort(
-			( a, b ) => a.start - b.start
-		);
-
-		if ( 0 === chapters.length ) {
-			return;
-		}
-
-		this.paintMarkers( chapters );
-		this.bindChapterTitles( chapters );
-
 		const button = this.root.querySelector< HTMLButtonElement >(
 			'.imgp__vbtn--chapters'
+		);
+		const set = ( chapters: Chapter[] = [] ): void => {
+			// In order of time whatever order they were written in: which one
+			// is "current" is read from the next one along.
+			this.chapters = [ ...chapters ].sort(
+				( a, b ) => a.start - b.start
+			);
+			paintMarks( this.root, this.media.duration, this.chapters );
+
+			if ( button ) {
+				button.hidden = 0 === chapters.length;
+			}
+		};
+		const paint = (): void =>
+			paintMarks( this.root, this.media.duration, this.chapters );
+
+		set( this.config.chapters );
+		this.bindChapterTitles();
+		this.on( this.media, 'loadedmetadata', paint );
+		this.on( this.media, 'durationchange', paint );
+		this.on( this.root, TEXT_CHANGED, ( event: CustomEvent ) =>
+			set( event.detail )
 		);
 
 		if ( ! button ) {
 			return;
 		}
 
-		button.hidden = false;
-
 		this.on( button, 'click', () => {
 			const now = this.media.currentTime;
 
 			this.openMenu(
-				chapters.map( ( chapter, index ) => {
-					const next = chapters[ index + 1 ];
+				this.chapters.map( ( chapter, index ) => {
+					const next = this.chapters[ index + 1 ];
 
 					return {
 						label: chapter.title,
@@ -2038,140 +2084,13 @@ export class VideoChrome {
 	}
 
 	/**
-	 * Ticks at each chapter boundary.
-	 *
-	 * Percentages, so they stay put when the player is resized, and skipped
-	 * entirely until the duration is known — placing a marker against a duration
-	 * of NaN puts every one of them at the left edge.
-	 * @param chapters
-	 */
-	private paintMarkers(
-		chapters: Array< { start: number; title: string } >
-	): void {
-		const scrubber =
-			this.root.querySelector< HTMLElement >( '.imgp__scrubber' );
-
-		if ( ! scrubber ) {
-			return;
-		}
-
-		const paint = (): void => {
-			const duration = this.media.duration;
-
-			if ( ! Number.isFinite( duration ) || duration <= 0 ) {
-				return;
-			}
-
-			scrubber.querySelector( '.imgp__marks' )?.remove();
-
-			const marks = this.root.ownerDocument.createElement( 'div' );
-
-			marks.className = 'imgp__marks';
-			marks.setAttribute( 'aria-hidden', 'true' );
-
-			for ( const chapter of chapters ) {
-				if ( chapter.start <= 0 || chapter.start >= duration ) {
-					continue;
-				}
-
-				const mark = this.root.ownerDocument.createElement( 'span' );
-
-				mark.className = 'imgp__mark';
-				mark.style.left = ( chapter.start / duration ) * 100 + '%';
-				mark.title = chapter.title;
-
-				marks.appendChild( mark );
-			}
-
-			scrubber.appendChild( marks );
-		};
-
-		paint();
-		this.on( this.media, 'loadedmetadata', paint );
-		this.on( this.media, 'durationchange', paint );
-	}
-
-	/**
-	 * The transcript under the picture.
-	 *
-	 * The server rendered the panel, closed; the first time it is opened the
-	 * lines are read from the subtitle tracks and follow playback from then
-	 * on. Only a real element carries tracks this can read, which is also
-	 * why the server only prints the panel for one.
-	 */
-	private bindTranscript(): void {
-		const panel =
-			this.root.querySelector< HTMLDetailsElement >(
-				'.imgp__transcript'
-			);
-		const element = this.element;
-
-		if ( ! panel || ! element ) {
-			return;
-		}
-
-		// Ask for the subtitle files now, as the search box does, so the
-		// lines are there by the time somebody opens the panel.
-		for ( let i = 0; i < element.textTracks.length; i++ ) {
-			const track = element.textTracks[ i ];
-
-			if ( 'disabled' === track.mode ) {
-				track.mode = 'hidden';
-			}
-		}
-
-		let mounted = false;
-
-		const open = (): void => {
-			if ( mounted || ! panel.open ) {
-				return;
-			}
-
-			mounted = true;
-
-			import(
-				/* webpackChunkName: "imagina-transcript" */ './transcript'
-			)
-				.then( ( { mount } ) => {
-					// Arrived after the player was taken down: nothing to fill.
-					if ( this.destroyed ) {
-						return;
-					}
-
-					this.cleanup.push(
-						mount(
-							{
-								root: this.root,
-								element,
-								media: this.media,
-								i18n: this.host.i18n,
-								seekTo: ( seconds ) =>
-									this.host.seekTo( seconds ),
-							},
-							panel
-						)
-					);
-				} )
-				.catch( () => {
-					mounted = false;
-				} );
-		};
-
-		this.on( panel, 'toggle', open );
-		open();
-	}
-
-	/**
 	 * The chapter under the pointer, named.
 	 *
 	 * The bar is cut into segments by the markers; this says which one the
 	 * pointer is over, and the time there, in a tip that follows it. Only a
 	 * pointer — a finger dragging the bar is covering the tip anyway.
-	 * @param chapters
 	 */
-	private bindChapterTitles(
-		chapters: Array< { start: number; title: string } >
-	): void {
+	private bindChapterTitles(): void {
 		const scrubber =
 			this.root.querySelector< HTMLElement >( '.imgp__scrubber' );
 
@@ -2195,8 +2114,6 @@ export class VideoChrome {
 		tip.append( name, when );
 		scrubber.appendChild( tip );
 
-		const sorted = [ ...chapters ].sort( ( a, b ) => a.start - b.start );
-
 		const move = ( event: PointerEvent ): void => {
 			const duration = this.media.duration;
 
@@ -2212,9 +2129,9 @@ export class VideoChrome {
 				Math.max( 0, ( event.clientX - box.left ) / box.width )
 			);
 			const at = ratio * duration;
-			let current: { start: number; title: string } | null = null;
+			let current: Chapter | null = null;
 
-			for ( const chapter of sorted ) {
+			for ( const chapter of this.chapters ) {
 				if ( chapter.start <= at ) {
 					current = chapter;
 				}

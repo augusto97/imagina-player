@@ -171,8 +171,7 @@ check(
  *
  * What *is* ours is the content-type gate, so that gets a real test.
  */
-$looks_like_media = new ReflectionMethod( PeaksController::class, 'looks_like_media' );
-$looks_like_media->setAccessible( true );
+$looks_like_media = imgp_test_open( new ReflectionMethod( PeaksController::class, 'looks_like_media' ) );
 
 $controller_instance = new PeaksController();
 

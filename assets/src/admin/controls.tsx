@@ -6,9 +6,9 @@
  * and the WordPress components carry that look with them.
  */
 
-import { useId, useState } from '@wordpress/element';
+import { createContext, useContext, useId, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 interface FieldProps {
 	label: string;
@@ -17,16 +17,54 @@ interface FieldProps {
 	wide?: boolean;
 }
 
+interface Named {
+	/** The field's words, for a control that needs to add some of its own. */
+	label: string;
+	props: { 'aria-labelledby'?: string; 'aria-describedby'?: string };
+}
+
+const FieldContext = createContext< Named >( { label: '', props: {} } );
+
+/**
+ * What ties a control to the words of the field it sits in.
+ *
+ * They were only side by side: a screen reader landed on "edit text, blank"
+ * in eight of the ten sections, and a colour was "#1f2937".
+ */
+export function useField(): Named {
+	return useContext( FieldContext );
+}
+
 export function Field( { label, help, children, wide }: FieldProps ) {
+	const id = useId();
+
 	return (
 		<div className={ `imgpa-field${ wide ? ' imgpa-field--wide' : '' }` }>
 			<div className="imgpa-field__label">
-				<span>{ label }</span>
-				{ help && <small>{ help }</small> }
+				<span id={ id }>{ label }</span>
+				{ help && <small id={ `${ id }help` }>{ help }</small> }
 			</div>
-			<div className="imgpa-field__control">{ children }</div>
+			<FieldContext.Provider
+				value={ {
+					label,
+					props: {
+						'aria-labelledby': id,
+						'aria-describedby': help ? `${ id }help` : undefined,
+					},
+				} }
+			>
+				<div className="imgpa-field__control">{ children }</div>
+			</FieldContext.Provider>
 		</div>
 	);
+}
+
+/**
+ * A box for more than a line of text, named by its field like the rest.
+ * @param props What a textarea takes.
+ */
+export function TextArea( props: ComponentProps< 'textarea' > ) {
+	return <textarea { ...useField().props } { ...props } />;
 }
 
 interface ToggleProps {
@@ -66,11 +104,17 @@ interface SelectProps {
 	options: Array< { value: string; label: string } >;
 	onChange: ( value: string ) => void;
 	id?: string;
+	/** What it is for, when it stands outside a field. */
+	name?: string;
 }
 
-export function Select( { value, options, onChange, id }: SelectProps ) {
+export function Select( { value, options, onChange, id, name }: SelectProps ) {
+	const field = useField();
+
 	return (
 		<select
+			{ ...field.props }
+			aria-label={ name }
 			id={ id }
 			className="imgpa-select"
 			value={ value }
@@ -109,6 +153,7 @@ export function NumberInput( {
 	 * smallest it allows.
 	 */
 	const [ typed, setTyped ] = useState< string | null >( null );
+	const field = useField();
 	const shown = typed ?? String( value );
 	const number = Number( shown );
 	const outside =
@@ -123,6 +168,7 @@ export function NumberInput( {
 	return (
 		<span className="imgpa-number">
 			<input
+				{ ...field.props }
 				type="number"
 				value={ shown }
 				min={ min }
@@ -176,6 +222,8 @@ interface ColorProps {
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export function ColorInput( { value, onChange }: ColorProps ) {
+	const field = useField();
+
 	return (
 		<span className="imgpa-color">
 			<input
@@ -185,9 +233,14 @@ export function ColorInput( { value, onChange }: ColorProps ) {
 				// text field the user actually edits.
 				value={ HEX.test( value ) ? value : '#000000' }
 				onChange={ ( event ) => onChange( event.target.value ) }
-				aria-label={ value }
+				aria-label={ sprintf(
+					/* translators: %s: what the colour is for, as in "Accent". */
+					__( '%s: colour picker', 'imagina-player' ),
+					field.label
+				) }
 			/>
 			<input
+				{ ...field.props }
 				type="text"
 				className="imgpa-color__text"
 				value={ value }
@@ -209,11 +262,12 @@ export function ColorInput( { value, onChange }: ColorProps ) {
  * @param root0.onChange
  */
 export function ColorOrTransparent( { value, onChange }: ColorProps ) {
+	const field = useField();
 	const transparent = '' === value || 'transparent' === value;
 
 	return (
 		<span className="imgpa-colorset">
-			<span className="imgpa-segment" role="group">
+			<span className="imgpa-segment" role="group" { ...field.props }>
 				<button
 					type="button"
 					className={ `imgpa-segment__option${
@@ -270,10 +324,11 @@ export function ColorOrAuto( {
 	autoLabel,
 }: ColorProps & { fallback?: string; autoLabel?: string } ) {
 	const auto = '' === value || 'auto' === value;
+	const field = useField();
 
 	return (
 		<span className="imgpa-colorset">
-			<span className="imgpa-segment" role="group">
+			<span className="imgpa-segment" role="group" { ...field.props }>
 				<button
 					type="button"
 					className={ `imgpa-segment__option${
@@ -315,8 +370,11 @@ interface TextProps {
 }
 
 export function TextInput( { value, onChange, placeholder, mono }: TextProps ) {
+	const field = useField();
+
 	return (
 		<input
+			{ ...field.props }
 			type="text"
 			className={ `imgpa-text${ mono ? ' imgpa-text--mono' : '' }` }
 			value={ value }
@@ -419,6 +477,7 @@ export function MediaInput( {
 	size,
 }: MediaProps ) {
 	const factory = mediaFactory();
+	const field = useField();
 
 	const open = (): void => {
 		if ( ! factory ) {
@@ -456,6 +515,7 @@ export function MediaInput( {
 			) }
 
 			<input
+				{ ...field.props }
 				type="text"
 				className="imgpa-text imgpa-text--mono"
 				value={ value }

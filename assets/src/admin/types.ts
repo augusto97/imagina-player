@@ -57,6 +57,10 @@ export interface SettingsPayload {
 		enabled: boolean;
 		keep_days: number;
 	};
+	leads: {
+		/** Zero is for good. */
+		keep_days: number;
+	};
 	advanced: {
 		load_frontend_css: boolean;
 		lazy_init: boolean;

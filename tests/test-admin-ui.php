@@ -74,6 +74,8 @@ $payload  = array(
 	),
 	'video'      => $defaults['video'],
 	'protection' => $defaults['protection'],
+	'stats'      => $defaults['stats'],
+	'leads'      => $defaults['leads'],
 	'advanced'   => $defaults['advanced'],
 	'branding'   => $defaults['branding'],
 	'schema'     => array(
@@ -156,6 +158,7 @@ window.wp = {
 		var path = options.path || '';
 		if (path.indexOf('/settings') !== -1) { return Promise.resolve({$settings_json}); }
 		if (path.indexOf('/preview') !== -1) { return Promise.resolve({$preview_json}); }
+		if (path.indexOf('/leads') !== -1) { return Promise.resolve({ rows: [], total: 0, lists: [ 'curso' ], unsent: 0, sending: false }); }
 		return Promise.resolve({});
 	}
 };
@@ -181,6 +184,28 @@ setTimeout(function () {
 	function text(selector) {
 		return Array.prototype.map.call(document.querySelectorAll(selector), function (el) { return el.textContent.trim(); });
 	}
+
+	/*
+	 * Boxes, lists and buttons that a screen reader would call nothing but
+	 * "edit" or "list". Every section is asked.
+	 */
+	var asked = 0;
+
+	function unnamed(where) {
+		Array.prototype.forEach.call(document.querySelectorAll('#imagina-player-admin input, #imagina-player-admin select, #imagina-player-admin textarea, #imagina-player-admin button, #imagina-player-admin [role="group"]'), function (el) {
+			var by = el.getAttribute('aria-labelledby');
+			var name = by ? by.split(' ').map(function (id) { return (document.getElementById(id) || {}).textContent || ''; }).join('') : '';
+
+			name += el.getAttribute('aria-label') || '';
+			name += el.closest('label') ? el.closest('label').textContent : '';
+			name += 'BUTTON' === el.tagName ? el.textContent : '';
+			asked++;
+
+			if (!name.trim()) { nameless.push(where + ': ' + el.outerHTML.slice(0, 90).replace(/[<>]/g, ' ')); }
+		});
+	}
+
+	var nameless = [];
 
 	var root = document.getElementById('imagina-player-admin');
 	var styles = root ? getComputedStyle(root) : null;
@@ -247,6 +272,7 @@ setTimeout(function () {
 	}
 
 	setTimeout(function () {
+		unnamed('Style');
 		result.styleTab = {
 			colorPickers: document.querySelectorAll('.imgpa-color input[type="color"]').length,
 			/*
@@ -265,6 +291,7 @@ setTimeout(function () {
 		});
 
 		setTimeout(function () {
+			unnamed('Branding');
 			var media = document.querySelector('.imgpa-media');
 			var button = media
 				? Array.prototype.filter.call(media.querySelectorAll('button'), function (el) {
@@ -315,6 +342,7 @@ setTimeout(function () {
 						function (el) { return el.textContent.indexOf('Run the check') !== -1; }
 					)[0];
 
+					unnamed('Protection');
 					result.protection = { cards: cards, hasRunButton: !!runner };
 
 					// Phase five: the Video section, which has to have real
@@ -327,6 +355,7 @@ setTimeout(function () {
 					);
 
 					setTimeout(function () {
+						unnamed('Video');
 						result.video = {
 							cards: Array.prototype.map.call(
 								document.querySelectorAll('.imgpa-card__head h2'),
@@ -337,10 +366,37 @@ setTimeout(function () {
 							numbers: document.querySelectorAll('.imgpa-main .imgpa-number input').length
 						};
 
-						var out = document.createElement('pre');
-						out.id = 'result';
-						out.textContent = 'RESULT:' + JSON.stringify(result);
-						document.body.appendChild(out);
+						var rest = [ 'Waveforms', 'Emails', 'Advanced' ];
+
+						(function next() {
+							var name = rest.shift();
+
+							if (!name) {
+								result.nameless = nameless;
+								result.asked = asked;
+								result.landmarks = document.querySelectorAll('#imagina-player-admin main, #imagina-player-admin > * > header').length;
+
+								var out = document.createElement('pre');
+								out.id = 'result';
+								out.textContent = 'RESULT:' + JSON.stringify(result);
+								document.body.appendChild(out);
+
+								return;
+							}
+
+							Array.prototype.forEach.call(document.querySelectorAll('.imgpa-nav__item'), function (item) {
+								if (item.textContent.trim() === name) { item.click(); }
+							});
+							setTimeout(function () {
+								unnamed(name);
+
+								if ('Emails' === name) {
+									result.keeps = Array.prototype.map.call(document.querySelectorAll('.imgpa-field select option'), function (el) { return el.value; });
+								}
+
+								next();
+							}, 300);
+						})();
 					}, 400);
 				}, 400);
 			}, 300);
@@ -373,6 +429,9 @@ if ( ! preg_match( '/RESULT:(\{.*?\})</s', $dom_output, $matches ) ) {
 $result = json_decode( $matches[1], true );
 
 check( 'the application mounts', ! empty( $result['mounted'] ) );
+check( 'everything that can be typed in, chosen or pressed has a name', (int) ( $result['asked'] ?? 0 ) > 60 && array() === ( $result['nameless'] ?? null ), implode( ' | ', $result['nameless'] ?? array() ) );
+check( 'and it adds no landmarks to the ones WordPress has', 0 === ( $result['landmarks'] ?? null ), (string) ( $result['landmarks'] ?? '?' ) );
+check( 'how long addresses are kept is chosen beside them', in_array( '0', $result['keeps'] ?? array(), true ) && in_array( '365', $result['keeps'] ?? array(), true ), implode( ',', $result['keeps'] ?? array() ) );
 // By name rather than by count: a count tells you a section was added or
 // removed but not which, and it fails on every deliberate change too.
 $expected_sections = array( 'Presets', 'Branding', 'Waveforms', 'Protection', 'Emails', 'Advanced' );

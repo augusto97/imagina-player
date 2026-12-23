@@ -112,6 +112,7 @@ final class AudioWidget extends PlayerWidget {
 		$this->add_control( 'skip_seconds', array( 'label' => __( 'Skip by (seconds)', 'imagina-player' ), 'type' => Controls_Manager::NUMBER, 'min' => 1, 'max' => 120, 'default' => '' ) );
 		$this->end_controls_section();
 
+		$this->text_controls( 'audio' );
 		$this->layer_controls();
 		$this->access_controls();
 	}
@@ -174,6 +175,8 @@ final class AudioWidget extends PlayerWidget {
 			'accent'       => self::accent_from( $settings ),
 			'borderRadius' => self::number_from( $settings['border_radius'] ?? '', 'px' ),
 			'skipSeconds'  => self::number_from( $settings['skip_seconds'] ?? '' ),
+			'tracks'       => self::tracks_from( $settings['tracks'] ?? array() ),
+			'chapters'     => self::chapters_from( $settings['chapters'] ?? array() ),
 			'layers'       => self::layers_from( $settings['layers'] ?? array() ),
 		) + self::access_from( $settings );
 	}

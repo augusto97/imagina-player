@@ -329,6 +329,14 @@ final class SettingsController {
 			);
 		}
 
+		if ( isset( $incoming['leads'] ) && is_array( $incoming['leads'] ) ) {
+			$leads = self::with_current( $incoming['leads'], $settings['leads'] );
+			$days  = (int) ( $leads['keep_days'] ?? 0 );
+
+			// Zero is for good; otherwise a month at least.
+			$settings['leads']['keep_days'] = $days <= 0 ? 0 : max( 30, min( 3650, $days ) );
+		}
+
 		if ( isset( $incoming['advanced'] ) && is_array( $incoming['advanced'] ) ) {
 			$advanced = self::with_current( $incoming['advanced'], $settings['advanced'] );
 
@@ -717,6 +725,7 @@ final class SettingsController {
 			),
 			'protection' => $settings['protection'],
 			'stats'      => $settings['stats'],
+			'leads'      => $settings['leads'],
 			'advanced'   => $settings['advanced'],
 			'branding'   => $settings['branding'],
 			'schema'     => array(

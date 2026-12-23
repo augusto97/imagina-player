@@ -251,6 +251,72 @@ final class Captions {
 	}
 
 	/**
+	 * What is said in a subtitle file, as text somebody reads.
+	 *
+	 * A subtitle is cut to fit under a picture, five or six words at a time;
+	 * a page of those is a list of fragments. Joined into sentences, each with
+	 * the moment it begins, it is a transcript — and a long episode's is a few
+	 * hundred lines of markup rather than a few thousand.
+	 *
+	 * @param string $vtt A WebVTT file.
+	 * @return array<int, array{at: float, text: string}>
+	 */
+	public static function transcript( string $vtt ): array {
+		$vtt  = str_replace( array( "\r\n", "\r" ), "\n", $vtt );
+		$out  = array();
+		$open = null;
+		$last = '';
+
+		foreach ( preg_split( '/\n{2,}/', $vtt ) ?: array() as $block ) {
+			if ( ! preg_match( '/^(?:.*\n)?((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})[ \t]+-->[^\n]*\n(.+)$/s', trim( $block ), $cue ) ) {
+				continue;
+			}
+
+			// Cues carry markup of their own — a speaker, italics — and the
+			// entities the format asks for.
+			$text = html_entity_decode( (string) preg_replace( '/<[^>]*>/', '', $cue[2] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+
+			// A line held over two cues is written twice in the file.
+			if ( '' === $text || $text === $last ) {
+				continue;
+			}
+
+			$last = $text;
+
+			if ( null === $open ) {
+				$at = 0.0;
+
+				foreach ( explode( ':', str_replace( ',', '.', $cue[1] ) ) as $part ) {
+					$at = $at * 60 + (float) $part;
+				}
+
+				$open = array(
+					'at'   => $at,
+					'text' => $text,
+				);
+			} else {
+				$open['text'] .= ' ' . $text;
+			}
+
+			$length = strlen( $open['text'] );
+
+			// To the end of a sentence once there is enough of it, and no
+			// further than a long one.
+			if ( $length > 600 || ( $length > 200 && preg_match( '/[.!?…]["”»\')]?$/u', $text ) ) ) {
+				$out[] = $open;
+				$open  = null;
+			}
+		}
+
+		if ( null !== $open ) {
+			$out[] = $open;
+		}
+
+		return $out;
+	}
+
+	/**
 	 * A `data:` URI a `<track>` element can load without a request.
 	 */
 	public static function data_uri( string $vtt ): string {

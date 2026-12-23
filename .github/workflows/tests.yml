@@ -34,8 +34,13 @@ jobs:
           coverage: none
           tools: none
       - run: npm ci
+      # The one the tests are run with everywhere else. Google Chrome without
+      # a window still keeps to the narrowest a window can be, so nothing
+      # could be laid out as on a phone.
       - name: Browser
-        run: echo "CHROMIUM_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          echo "CHROMIUM_BIN=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)" >> "$GITHUB_ENV"
       - name: PHP syntax
         run: find . -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
       - run: sh tests/run.sh

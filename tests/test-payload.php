@@ -37,6 +37,8 @@ $extras   = $plugin . 'build/imagina-extras.js';
 $sources  = $plugin . 'build/imagina-sources.js';
 $stats    = $plugin . 'build/imagina-stats.js';
 $compute  = $plugin . 'build/imagina-compute.js';
+$reading    = $plugin . 'build/imagina-reading.js';
+$transcript = $plugin . 'build/imagina-transcript.js';
 $hls   = $plugin . 'build/imagina-hls.js';
 $css   = $plugin . 'build/style-frontend.css';
 
@@ -54,7 +56,13 @@ $budgets = array(
 	 * on the first press, and the two new chunks' entries in the loader's
 	 * map. The compressed budget below, the readme's figure, did not move.
 	 */
-	'the core bundle' => array( $core, 27.0 ),
+	/*
+	 * And to 28.0 in 1.60.0: the volume button follows whatever changed the
+	 * volume, the speed button is named with its speed, and the loader for
+	 * the chunk that reads transcripts and chapters. The compressed budget
+	 * did not move.
+	 */
+	'the core bundle' => array( $core, 28.0 ),
 	/*
 	 * Raised from 14.0 in 1.43.0, deliberately: the bar gained a gear with a
 	 * speed list and a link to the current moment, and the chapter segments
@@ -98,6 +106,10 @@ $budgets = array(
 	'the qualities and soundtracks' => array( $sources, 6.0 ),
 	// Fetched by a player's first play, on a site that counts plays.
 	'the play counter' => array( $stats, 3.0 ),
+	// Fetched only by a player with a transcript or, in audio, chapters; and
+	// the lines to press only when the transcript is opened.
+	'the reading chunk'    => array( $reading, 4.0 ),
+	'the transcript chunk' => array( $transcript, 5.0 ),
 	/*
 	 * Raised from 24.0 in 1.15.0, deliberately. The stylesheet gained a block
 	 * that restates, for the elements this player owns, the handful of
@@ -170,7 +182,13 @@ $budgets = array(
 	 * in each of the three places it has room for one, and the space a
 	 * player keeps from the first paint so that the page does not jump.
 	 */
-	'the stylesheet'  => array( $css, 66.0 ),
+	/*
+	 * And to 68.0 in 1.60.0, for high contrast: a browser drawing with the
+	 * system's colours drops every background, and the seek line, what has
+	 * been played of it and the chapters' marks were nothing else. With it,
+	 * the audio's chapters, and questions that scroll on a short picture.
+	 */
+	'the stylesheet'  => array( $css, 68.0 ),
 );
 
 foreach ( $budgets as $label => $budget ) {
@@ -219,8 +237,8 @@ $compressed = array(
 	// Raised to 6.5 in 1.43.0, 7.5 in 1.44.0, 8.0 in 1.45.0 and 10.0 in
 	// 1.48.0, with the raw budget above; see there for what to do about it.
 	// And to 10.5 in 1.51.0, with the raw one, to 11.0 in 1.57.0 and to
-	// 11.5 in 1.58.1. To 12.0 in 1.59.0.
-	'the stylesheet'  => array( $css, 12.0 ),
+	// 11.5 in 1.58.1. To 12.0 in 1.59.0 and 12.5 in 1.60.0.
+	'the stylesheet'  => array( $css, 12.5 ),
 );
 
 foreach ( $compressed as $label => $budget ) {
@@ -260,6 +278,8 @@ $optional = array(
 	'imagina-player-course:'  => $course,
 	'imagina-player:bookmarks:' => $extras,
 	'imagina-player:quality'    => $sources,
+	'imgp__chapters-now'        => $reading,
+	'imgp__cue-match'           => $transcript,
 	'sendBeacon'                => $stats,
 	// Why a waveform was not measured: words only needed once the chunk that
 	// measures has loaded, and half a kilobyte of the core until 1.56.0.

@@ -21,7 +21,7 @@
 	--imgp-wave: #c9ced6;
 	--imgp-wave-progress: var(--imgp-accent);
 	--imgp-text: currentcolor;
-	--imgp-meta: color-mix(in srgb, currentcolor 64%, transparent);
+	--imgp-meta: color-mix(in srgb, currentcolor 80%, transparent);
 	--imgp-wave-height: 60px;
 	--imgp-reflection: 0.25;
 	--imgp-bar-radius: 0;
@@ -767,6 +767,10 @@
 		min-width: 0;
 	}
 
+	> .imgp__transcript {
+		margin-top: 0;
+	}
+
 	> .imgp__thumb {
 		flex: 0 0 auto;
 
@@ -911,6 +915,17 @@
 		width: 2.25rem;
 		height: 2.25rem;
 		border-radius: 50%;
+	}
+}
+
+/* With something to read under it, a rounded card: at half its own height the
+   curve cut through the panels, whose corners stuck out of it. */
+.imgp--skin-pill:not(.is-stuck):has(> .imgp__transcript:not([hidden])) {
+	border-radius: 1.6rem;
+
+	> .imgp__transcript {
+		margin-inline-end: -0.95rem;
+		border-radius: 1.2rem;
 	}
 }
 
@@ -1746,13 +1761,13 @@
  * has to land on was zero pixels tall. The video could not be scrubbed at all,
  * and it looked like it should be.
  *
- * Twenty pixels is the hit area, not the bar: the line stays thin and thickens
- * under the pointer, which is what every video player does and what makes a
- * six-pixel line usable with a mouse and a thumb.
+ * Twenty-four pixels is the hit area, not the bar: the line stays thin and
+ * thickens under the pointer, which is what every video player does and what
+ * makes a six-pixel line usable with a mouse and a thumb.
  */
 .imgp--video .imgp__scrubber {
-	height: 1.25rem;
-	margin-bottom: 0.1rem;
+	height: 1.5rem;
+	margin-bottom: 0;
 	cursor: pointer;
 }
 
@@ -2190,6 +2205,20 @@
 	display: none;
 }
 
+/* A question taller than the picture — a gate with its text and its small
+   print, on a phone — was cut off at both ends: the title above, the button
+   below. It starts from its top and scrolls, and is centred, by its margins,
+   whenever it fits. */
+.imgp--video :is(.imgp__layer--cta, .imgp__layer--email) {
+	align-items: flex-start;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+
+	.imgp__layer-body {
+		margin: auto;
+	}
+}
+
 /* --- The audio panel -----------------------------------------------------
    Beside audio there is no picture to cover, so a layer is a strip attached
    under the controls: words on the left, the thing to press on the right.
@@ -2371,6 +2400,10 @@
 	margin: 0;
 	font-size: 0.95rem;
 	font-weight: 600;
+}
+
+.imgp__layer-thanks:focus {
+	outline: none;
 }
 
 .imgp__layer-thanks[hidden] {
@@ -2600,7 +2633,7 @@
 .imgp-playlist {
 	--imgp-accent: #1f2937;
 	--imgp-text: currentcolor;
-	--imgp-meta: color-mix(in srgb, currentcolor 64%, transparent);
+	--imgp-meta: color-mix(in srgb, currentcolor 80%, transparent);
 
 	display: grid;
 	gap: var(--imgp-gap, 0.75rem);
@@ -2656,7 +2689,7 @@
 	font-size: 0.8rem;
 	font-variant-numeric: tabular-nums;
 	text-align: end;
-	opacity: 0.6;
+	opacity: 0.8;
 }
 
 .imgp-playlist--list .imgp-playlist__item.is-current .imgp-playlist__link::before {
@@ -2683,6 +2716,9 @@
 	background: color-mix(in srgb, var(--imgp-accent) 18%, transparent);
 	box-shadow: inset 4px 0 0 var(--imgp-accent);
 	font-weight: 600;
+
+	/* On the tint, the lighter colour of the smaller words is not enough. */
+	--imgp-meta: currentcolor;
 }
 
 .imgp-playlist__item.is-current .imgp-playlist__link:dir(rtl) {
@@ -2914,6 +2950,33 @@
 
 .imgp .imgp__menuitem {
 	padding: 0.45rem 0.6rem !important;
+}
+
+/* A line of the transcript. The reset had left it with neither the room to
+   be pressed with a finger nor the mark of the one being said. */
+.imgp .imgp__cue {
+	min-height: 1.75rem !important;
+	padding: 0.25rem 0.5rem !important;
+	border-radius: 0.35rem !important;
+}
+
+.imgp button.imgp__cue:is(:hover, :focus-visible) {
+	background-color: color-mix(in srgb, currentcolor 8%, transparent) !important;
+}
+
+.imgp button.imgp__cue.is-current {
+	background-color: color-mix(in srgb, var(--imgp-accent) 16%, transparent) !important;
+	box-shadow: inset 3px 0 0 var(--imgp-accent) !important;
+}
+
+.imgp button.imgp__cue.is-current:dir(rtl) {
+	box-shadow: inset -3px 0 0 var(--imgp-accent) !important;
+}
+
+/* The field that has to be put right. */
+.imgp .imgp__layer-input[aria-invalid] {
+	border-color: #ffb4a8 !important;
+	box-shadow: 0 0 0 1px #ffb4a8 !important;
 }
 
 .imgp .imgp__mute,
@@ -4049,7 +4112,6 @@ button.imgp-time:focus-visible {
 	padding: 0;
 	overflow-y: auto;
 	list-style: none;
-	scroll-behavior: smooth;
 }
 
 .imgp__transcript-body > li {
@@ -4069,14 +4131,24 @@ button.imgp-time:focus-visible {
 	color: inherit;
 }
 
+/* Audio: the chapter being played beside the word, while the list is shut. */
+.imgp__chapters-now {
+	margin-inline-start: 0.6rem;
+	font-weight: 400;
+	opacity: 0.85;
+}
+
+.imgp__chapters[open] .imgp__chapters-now {
+	display: none;
+}
+
 .imgp__cue {
 	display: flex;
+	box-sizing: border-box;
 	gap: 0.6rem;
 	align-items: baseline;
 	width: 100%;
-	padding: 0.35rem 0.5rem;
 	border: 0;
-	border-radius: 0.35rem;
 	background: transparent;
 	color: inherit;
 	font: inherit;
@@ -4089,30 +4161,38 @@ button.imgp-time:focus-visible {
 	display: none;
 }
 
-.imgp__cue:hover,
-.imgp__cue:focus-visible {
-	background: color-mix(in srgb, currentcolor 8%, transparent);
-}
-
-.imgp__cue.is-current {
-	background: color-mix(in srgb, var(--imgp-accent) 16%, transparent);
-	box-shadow: inset 3px 0 0 var(--imgp-accent);
-}
-
-.imgp__cue.is-current:dir(rtl) {
-	box-shadow: inset -3px 0 0 var(--imgp-accent);
+/* Read before it can be pressed: the words as the server wrote them. */
+li.imgp__cue {
+	cursor: auto;
 }
 
 .imgp__cue-at {
 	flex: 0 0 auto;
 	min-width: 2.6rem;
-	opacity: 0.65;
+	opacity: 0.8;
 	font-size: 0.8rem;
 	font-variant-numeric: tabular-nums;
 }
 
-.imgp.is-stuck .imgp__transcript {
+.imgp.is-stuck .imgp__transcript,
+.imgp__transcript[hidden] {
 	display: none;
+}
+
+/* Where a chapter begins, on a waveform: a line behind the bars rather than
+   a notch in a track. */
+.imgp--audio .imgp__marks {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.imgp--audio .imgp__mark {
+	height: 100%;
+	width: 1px;
+	margin: 0;
+	background: currentcolor;
+	opacity: 0.45;
 }
 
 /* --- Video playlists ------------------------------------------------------
@@ -4797,5 +4877,70 @@ button.imgp-time:focus-visible {
 
 	.imgp--video .imgp__clip-title {
 		display: none;
+	}
+}
+
+/* --- High contrast ----------------------------------------------------------
+   With the system's own colours on, a browser repaints what is text and drops
+   every background: the seek line, the played part of it, the chapters' marks
+   and the ring round the big play button were nothing but backgrounds, and
+   vanished. The waveform is a drawing, which it does not touch, in colours
+   chosen for another page. */
+@media (forced-colors: active) {
+
+	.imgp,
+	.imgp-playlist {
+		--imgp-wave: GrayText !important;
+		--imgp-wave-progress: Highlight !important;
+		--imgp-progress: Highlight !important;
+		--imgp-accent: Highlight !important;
+	}
+
+	.imgp :is(.imgp__track, .imgp__progress, .imgp__mark, .imgp__bigplay, .imgp__chrome, .imgp__layer, .imgp__volume-slider) {
+		forced-color-adjust: none;
+	}
+
+	.imgp .imgp__track {
+		background: GrayText;
+	}
+
+	.imgp .imgp__progress,
+	.imgp .imgp__mark {
+		background: Highlight;
+	}
+
+	.imgp--video .imgp__chrome,
+	.imgp .imgp__layer {
+		background: Canvas;
+		color: CanvasText;
+	}
+
+	/* No fade to make room for: the bar is as tall as what is in it. */
+	.imgp--video .imgp__chrome {
+		--imgp-on-chrome: CanvasText;
+		--imgp-control: CanvasText;
+
+		padding-top: 0.75rem;
+	}
+
+	.imgp .imgp__layer {
+		border: 1px solid CanvasText;
+	}
+
+	.imgp :is(.imgp__play, .imgp__layer-button, .imgp__menu) {
+		border: 1px solid currentcolor !important;
+	}
+
+	/* The play mark on a still is drawn with borders, which would come out as
+	   a square, over a dark frame that would not come out at all. */
+	.imgp-playlist .imgp-playlist__cover--video,
+	.imgp-playlist .imgp-playlist__cover--video::after {
+		forced-color-adjust: none;
+	}
+
+	.imgp-playlist__item.is-current .imgp-playlist__link,
+	.imgp__cue.is-current {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
 	}
 }

@@ -151,7 +151,14 @@ final class PlaylistRenderer {
 			Access::do_not_cache();
 		}
 
-		$player = $this->player->render(
+		/*
+		 * What is said in it and its parts, for every item: a player that got
+		 * only the first one's file had nothing to show for any of them.
+		 */
+		$player = $this->player->for_list(
+			array() !== array_filter( array_column( $items, 'tracks' ) ),
+			array() !== array_filter( array_column( $items, 'chapters' ) )
+		)->render(
 			array(
 				'src'          => $first['src'],
 				'attachmentId' => $first['id'],
@@ -159,6 +166,8 @@ final class PlaylistRenderer {
 				'artist'       => $first['artist'],
 				'thumbnail'    => $first['thumbnail'],
 				'poster'       => $first['poster'],
+				'tracks'       => $first['tracks'],
+				'chapters'     => $first['chapters'],
 				'preset'       => (string) ( $atts['preset'] ?? Settings::DEFAULT_PRESET ),
 			)
 			// A course remembers where each lesson stopped, whatever its
@@ -207,7 +216,8 @@ final class PlaylistRenderer {
 			<?php endif; ?>
 		>
 			<?php if ( '' !== $heading ) : ?>
-				<h3 class="imgp-playlist__heading"><?php echo esc_html( $heading ); ?></h3>
+				<?php $tag = 'h' . max( 2, min( 6, (int) ( $atts['headingLevel'] ?? 3 ) ) ); ?>
+				<<?php echo esc_attr( $tag ); ?> class="imgp-playlist__heading"><?php echo esc_html( $heading ); ?></<?php echo esc_attr( $tag ); ?>>
 			<?php endif; ?>
 
 			<?php if ( $course ) : ?>
@@ -233,6 +243,8 @@ final class PlaylistRenderer {
 			<div class="imgp-playlist__player">
 				<?php echo $player; // phpcs:ignore WordPress.Security.EscapeOutput -- rendered by PlayerRenderer, which escapes. ?>
 			</div>
+			<?php // Where the script says what has started by itself. ?>
+			<span class="imgp__sr imgp-playlist__now" role="status"></span>
 
 			<?php if ( 'slider' === $layout ) : ?>
 				<?php
@@ -365,6 +377,14 @@ final class PlaylistRenderer {
 			$track['stats'] = $stats;
 		}
 
+		foreach ( $item['tracks'] as $subtitle ) {
+			$track['tracks'][] = array( 'src' => PlayerRenderer::subtitle_url( $subtitle, $item['id'] ) ) + $subtitle;
+		}
+
+		if ( array() !== $item['chapters'] ) {
+			$track['chapters'] = $item['chapters'];
+		}
+
 		// A provider's video is switched through the provider's own player,
 		// which needs its name for the video rather than an address.
 		if ( '' !== $item['provider'] ) {
@@ -451,7 +471,7 @@ final class PlaylistRenderer {
 
 	/**
 	 * @param array<int, mixed> $items Raw items.
-	 * @return array<int, array{id: int, src: string, title: string, artist: string, thumbnail: string, duration: float}>
+	 * @return array<int, array{id: int, src: string, title: string, artist: string, thumbnail: string, duration: float, tracks: array<int, array<string, mixed>>, chapters: array<int, array<string, mixed>>}>
 	 */
 	public static function sanitize_items( array $items ): array {
 		$clean = array();
@@ -505,6 +525,8 @@ final class PlaylistRenderer {
 				'artist'    => sanitize_text_field( (string) ( $item['artist'] ?? '' ) ),
 				'thumbnail' => Attributes::sanitize_media_url( (string) ( $item['thumbnail'] ?? '' ) ),
 				'duration'  => max( 0.0, (float) ( $item['duration'] ?? 0 ) ),
+				'tracks'    => Attributes::sanitize_tracks( (array) ( $item['tracks'] ?? array() ) ),
+				'chapters'  => Attributes::sanitize_chapters( (array) ( $item['chapters'] ?? array() ) ),
 			);
 		}
 

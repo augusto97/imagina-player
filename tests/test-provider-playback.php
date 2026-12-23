@@ -234,7 +234,11 @@ setTimeout(function () {
 			out.layerShown = layer ? !layer.hidden : null;
 
 			// Seeking with the keyboard, which goes through the core's own seekTo
-			// and out to the provider.
+			// and out to the provider — once the question is out of the way: the
+			// keys do nothing behind it.
+			root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+			out.seekBehind = window.__calls.some(function (call) { return 0 === String(call).indexOf('seek:'); });
+			(document.querySelector('.imgp__layer-close') || layer).click();
 			root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
 
 			window.setTimeout(function () {
@@ -364,6 +368,7 @@ check( 'and knows where playback is: a call to action at 50% appears', true === 
 
 $end = (array) ( $r['callsAtEnd'] ?? array() );
 
+check( 'the keys do nothing behind a question', false === ( $r['seekBehind'] ?? null ) );
 check( 'seeking from the keyboard reaches the provider', (bool) preg_grep( '/^seek:/', $end ), implode( ',', $end ) );
 check( 'and our pause button reaches it too', in_array( 'pause', $end, true ), implode( ',', $end ) );
 

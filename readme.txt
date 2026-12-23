@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.59.0
+Stable tag: 1.60.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,7 @@ they apply.
 * Elementor widgets: the same three, under the **Imagina Player** category (Elementor 3.5 or newer)
 * Shortcode: `[imagina_player src="https://example.com/track.mp3" artist="…" title="…"]`
 * Shortcode, reading the file from a custom field of the current post: `[imagina_player field="video_url"]`
+* Shortcode, with what is said and its chapters: `[imagina_player src="…" subtitles="https://example.com/es.vtt" chapters="0:00 Hello | 1:35 The second question"]`. Several languages are `subtitles="es=https://… | en=https://…"`
 * Timestamp button, in the text around a player: `[imagina_time at="1:35"]The second question[/imagina_time]`
 * Link to a moment: `https://example.com/interview/?t=95`, with `&player=intro` naming a block by its HTML anchor
 
@@ -84,9 +85,16 @@ shortcode, which shows whatever another plugin prints: a form, a button, a
 countdown. Each appears at a moment and can go away at another, and none of
 them stops playback. The call to action and the email gate still do.
 
-= Can the video show its transcript? =
+= Can it show what is said, to read? =
 
-Yes, when it carries subtitles. Turn on **Transcript under the picture** in the
+Yes, video and audio, when they carry subtitles. An **audio** shows it by
+itself: give it a subtitle file, or paste the text, in the block's
+**Transcript and chapters** panel, and the words are under the player for
+whoever cannot hear and for search engines. Its chapters are listed there too,
+and marked on the waveform. In a playlist each track has its own, under the
+track's **Details**.
+
+For a **video**, turn on **Transcript under the picture** in the
 block's Controls panel, or for the whole site in Settings → Video. A closed
 panel under the video opens to every line with its time; the line being said
 is marked and kept in view, pressing a line jumps there, and the box above
@@ -272,6 +280,19 @@ To keep it floating in a corner of every screen, in Elementor set the widget's
 button keeps its size and colours there; under the pointer it lifts a little
 with a halo of its own colour.
 
+= What personal data does it keep? =
+
+Two things, both of them only if you use them: the addresses people give in an
+email form, and which lessons of a course a signed-in student has watched. Both
+are included when you export or erase somebody's data under **Tools**, and under
+**Settings → Privacy** there is a text to put in your privacy policy, written
+for what your site has switched on. In **Emails** you choose how long the
+addresses are kept; until you do, they are kept until you delete them.
+
+An address that was also sent to Mailchimp, Brevo or another service has to be
+erased there too, and erasing it here says which one. The play counts identify
+nobody. The rest — where somebody stopped, the speed — stays in their browser.
+
 = Is there a sleep timer? =
 
 Yes, in the audio player's **More** menu, the three dots beside the volume,
@@ -309,6 +330,44 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.60.0 =
+For everybody: with the keyboard, with a screen reader, with high contrast, or
+reading instead of listening. And the personal data a site keeps, in its hands.
+
+* New: **transcript and chapters for audio**. Give an episode a subtitle file or
+  paste its text, and what is said can be read under the player, followed as it
+  plays, searched, and pressed to hear it from there. The words are in the page
+  itself, so search engines read them — in videos that show theirs too. Chapters
+  are listed, and marked on the waveform.
+* New: each track of a playlist can have its own, video or audio.
+* New: the same from Elementor, and from the shortcode with `subtitles="…"` and
+  `chapters="0:00 Hello | 1:35 The second question"`.
+* New: **personal data**. The emails people give and the progress of signed-in
+  students are exported and erased with WordPress' own tools, there is a text
+  for the privacy policy, and in **Emails** you choose how long addresses are
+  kept.
+* Changed: an email form that must be answered now holds an audio as it always
+  did a video. It could be skipped by pressing play again.
+* Changed: the player that floats in the corner stays there when it is paused,
+  and it closes with Escape. Only one floats at a time.
+* Changed: an audio that already had subtitle files shows its transcript.
+* Fixed: in a transcript, the line being said was never marked, and on a phone
+  the list could scroll past it.
+* Fixed: in the block editor, the buttons to move a track and to open its
+  details could not be seen in a playlist.
+* Fixed: a form taller than the picture, on a phone, had its button out of
+  reach. It scrolls, and what is wrong is said beside the field.
+* Keyboard: what opens takes the focus and gives it back when it closes, and
+  what is behind it cannot be reached meanwhile. A transcript is one stop, and
+  the arrows walk it.
+* Screen readers: the speed and the volume are told as they change, a playlist
+  that moves on says what plays now, and every setting in the panel has a name.
+* High contrast: the seek line, what has been played and the chapters are drawn
+  with the system's colours. They disappeared.
+* Text over tinted backgrounds is darker, the seek bar is easier to catch with a
+  finger, and lists move at once for those who ask for less movement.
+* Playlist: its title can be given its level in the page.
 
 = 1.59.0 =
 What happens when something goes wrong: the network, a mail service, a station

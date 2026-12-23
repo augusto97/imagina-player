@@ -203,51 +203,7 @@ final class VideoWidget extends PlayerWidget {
 		);
 		$this->end_controls_section();
 
-		$this->start_controls_section(
-			'subtitles_section',
-			array( 'label' => __( 'Subtitles', 'imagina-player' ) )
-		);
-
-		$tracks = new Repeater();
-		$tracks->add_control( 'label', array( 'label' => __( 'Language name', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'placeholder' => 'Español' ) );
-		$tracks->add_control( 'srclang', array( 'label' => __( 'Language code', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'placeholder' => 'es' ) );
-		$tracks->add_control( 'src', array( 'label' => __( 'Subtitle file (.vtt or .srt)', 'imagina-player' ), 'type' => Controls_Manager::URL, 'options' => false, 'description' => __( 'Upload it to the media library and paste its address.', 'imagina-player' ) ) );
-		$tracks->add_control( 'default', array( 'label' => __( 'On by default', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER ) );
-
-		$this->add_control(
-			'tracks',
-			array(
-				'label'       => __( 'Subtitle tracks', 'imagina-player' ),
-				'type'        => Controls_Manager::REPEATER,
-				'fields'      => $tracks->get_controls(),
-				'default'     => array(),
-				'title_field' => '{{{ label || srclang }}}',
-			)
-		);
-
-		$this->end_controls_section();
-
-		$this->start_controls_section(
-			'chapters_section',
-			array( 'label' => __( 'Chapters', 'imagina-player' ) )
-		);
-
-		$chapters = new Repeater();
-		$chapters->add_control( 'start', array( 'label' => __( 'Starts at', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'placeholder' => '1:30', 'description' => __( 'Minutes and seconds, or seconds.', 'imagina-player' ) ) );
-		$chapters->add_control( 'title', array( 'label' => __( 'Title', 'imagina-player' ), 'type' => Controls_Manager::TEXT ) );
-
-		$this->add_control(
-			'chapters',
-			array(
-				'label'       => __( 'Chapters', 'imagina-player' ),
-				'type'        => Controls_Manager::REPEATER,
-				'fields'      => $chapters->get_controls(),
-				'default'     => array(),
-				'title_field' => '{{{ start }}} {{{ title }}}',
-			)
-		);
-
-		$this->end_controls_section();
+		$this->text_controls( 'video' );
 
 		/*
 		 * The same video in other sizes, and other soundtracks for it. A file
@@ -388,30 +344,6 @@ final class VideoWidget extends PlayerWidget {
 	}
 
 	/**
-	 * @param mixed $rows
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function tracks_from( $rows ): array {
-		$out = array();
-
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
-			}
-
-			$out[] = array(
-				'src'     => self::url_from( $row['src'] ?? '' ),
-				'srclang' => (string) ( $row['srclang'] ?? '' ),
-				'label'   => (string) ( $row['label'] ?? '' ),
-				'kind'    => 'subtitles',
-				'default' => 'yes' === ( $row['default'] ?? '' ),
-			);
-		}
-
-		return $out;
-	}
-
-	/**
 	 * Qualities or soundtracks: the library's file when one was chosen, the
 	 * typed address otherwise.
 	 *
@@ -433,27 +365,6 @@ final class VideoWidget extends PlayerWidget {
 				'id'      => '' !== $file['url'] ? $file['id'] : 0,
 				'label'   => (string) ( $row['label'] ?? '' ),
 				'srclang' => (string) ( $row['srclang'] ?? '' ),
-			);
-		}
-
-		return $out;
-	}
-
-	/**
-	 * @param mixed $rows
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function chapters_from( $rows ): array {
-		$out = array();
-
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
-			}
-
-			$out[] = array(
-				'start' => (string) ( $row['start'] ?? '0' ),
-				'title' => (string) ( $row['title'] ?? '' ),
 			);
 		}
 

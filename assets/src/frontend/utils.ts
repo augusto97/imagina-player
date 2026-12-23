@@ -57,6 +57,11 @@ export function prefersReducedMotion(): boolean {
 	);
 }
 
+/** How a list moves by itself: at once, for whoever asked for less movement. */
+export function glide(): ScrollBehavior {
+	return prefersReducedMotion() ? 'auto' : 'smooth';
+}
+
 /**
  * Fetch a part of the player, and once more if it did not come.
  *

@@ -26,6 +26,7 @@ import { useSelect } from '@wordpress/data';
 import { AccessPanel } from './access-panel';
 import { Swatches, Tristate, TristateList } from './controls';
 import { DynamicSourcePanel } from './dynamic-source';
+import { audio, video } from './icons';
 import { Preview } from './preview';
 import {
 	colourApplies,
@@ -35,7 +36,7 @@ import {
 } from '../shared/source';
 import { SourceStatus, SourceWarning } from './source-notice';
 import { SourcesPanel } from './sources-panel';
-import { ChapterTools, SubtitleTools } from './subtitle-tools';
+import { ChapterList, SubtitleList } from './track-lists';
 import { WaveformNotice } from './waveform-notice';
 import type { EditorData } from './types';
 import { layerGap } from './layer-rules';
@@ -466,16 +467,6 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 		);
 	};
 
-	const tracks = ( attributes.tracks ?? [] ) as ListItem[];
-	const chapters = ( attributes.chapters ?? [] ) as ListItem[];
-
-	const patchTrack = ( index: number, patch: ListItem ): void =>
-		setAttributes( {
-			tracks: tracks.map( ( item, i ) =>
-				i === index ? { ...item, ...patch } : item
-			),
-		} );
-
 	const layers = ( attributes.layers ?? [] ) as ListItem[];
 
 	/*
@@ -526,13 +517,6 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 			),
 		} );
 
-	const patchChapter = ( index: number, patch: ListItem ): void =>
-		setAttributes( {
-			chapters: chapters.map( ( item, i ) =>
-				i === index ? { ...item, ...patch } : item
-			),
-		} );
-
 	/*
 	 * The post being edited, for a block that takes its file from one of its
 	 * custom fields: the preview can then show that post's file. In the site
@@ -559,7 +543,7 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 				</InspectorControls>
 				<div { ...blockProps }>
 					<MediaPlaceholder
-						icon={ isVideoBlock ? 'format-video' : 'format-audio' }
+						icon={ isVideoBlock ? video : audio }
 						labels={ {
 							title: isVideoBlock
 								? __( 'Imagina Video Player', 'imagina-player' )
@@ -2047,6 +2031,41 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 					) }
 				</PanelBody>
 
+				{ ! isVideo && (
+					<PanelBody
+						title={ __(
+							'Transcript and chapters',
+							'imagina-player'
+						) }
+						initialOpen={ false }
+					>
+						<p className="imgp-editor__hint">
+							{ __(
+								'What is said, under the player, to read along or to press a line and hear it from there. Search engines read it, and so do people who cannot hear. Take it from a subtitle file (.vtt or .srt) or paste the text.',
+								'imagina-player'
+							) }
+						</p>
+
+						<SubtitleList
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							medium="audio"
+						/>
+
+						<p className="imgp-editor__hint">
+							{ __(
+								'Chapters are listed under the player, and marked on its bar. Times can be written as 90, 1:30 or 0:01:30.',
+								'imagina-player'
+							) }
+						</p>
+
+						<ChapterList
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+						/>
+					</PanelBody>
+				) }
+
 				{ isVideo && ! isProvider && (
 					<PanelBody
 						title={ __( 'Subtitles', 'imagina-player' ) }
@@ -2059,138 +2078,7 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 							) }
 						</p>
 
-						{ tracks.map( ( track, index ) => (
-							<div className="imgp-editor__row" key={ index }>
-								<TextControl
-									__nextHasNoMarginBottom
-									label={ __(
-										'Language name',
-										'imagina-player'
-									) }
-									value={ String( track.label ?? '' ) }
-									placeholder={ __(
-										'Español',
-										'imagina-player'
-									) }
-									onChange={ ( value: string ) =>
-										patchTrack( index, { label: value } )
-									}
-								/>
-								<TextControl
-									__nextHasNoMarginBottom
-									label={ __(
-										'Language code',
-										'imagina-player'
-									) }
-									value={ String( track.srclang ?? '' ) }
-									placeholder="es"
-									help={ __(
-										'Two letters, as in es, en, pt-br.',
-										'imagina-player'
-									) }
-									onChange={ ( value: string ) =>
-										patchTrack( index, { srclang: value } )
-									}
-								/>
-								<ToggleControl
-									__nextHasNoMarginBottom
-									label={ __(
-										'Show by default',
-										'imagina-player'
-									) }
-									checked={ Boolean( track.default ) }
-									onChange={ ( value: boolean ) =>
-										setAttributes( {
-											tracks: tracks.map(
-												( item, i ) => ( {
-													...item,
-													// Only one can be the default; a
-													// browser has no answer for two.
-													default:
-														value && i === index,
-												} )
-											),
-										} )
-									}
-								/>
-								<div className="imgp-editor__media-picker">
-									{ track.src && (
-										<code className="imgp-editor__media-path">
-											{ String( track.src )
-												.split( '/' )
-												.pop() }
-										</code>
-									) }
-									<MediaUploadCheck>
-										<MediaUpload
-											allowedTypes={ [ 'text' ] }
-											onSelect={ ( media: {
-												url?: string;
-											} ) =>
-												patchTrack( index, {
-													src: media.url ?? '',
-												} )
-											}
-											render={ ( {
-												open,
-											}: {
-												open: () => void;
-											} ) => (
-												<Button
-													variant="secondary"
-													onClick={ open }
-												>
-													{ track.src
-														? __(
-																'Replace file',
-																'imagina-player'
-														  )
-														: __(
-																'Choose file',
-																'imagina-player'
-														  ) }
-												</Button>
-											) }
-										/>
-									</MediaUploadCheck>
-									<Button
-										variant="tertiary"
-										isDestructive
-										onClick={ () =>
-											setAttributes( {
-												tracks: tracks.filter(
-													( _item, i ) => i !== index
-												),
-											} )
-										}
-									>
-										{ __( 'Remove', 'imagina-player' ) }
-									</Button>
-								</div>
-							</div>
-						) ) }
-
-						<Button
-							variant="secondary"
-							onClick={ () =>
-								setAttributes( {
-									tracks: [
-										...tracks,
-										{
-											src: '',
-											srclang: '',
-											label: '',
-											kind: 'subtitles',
-											default: false,
-										},
-									],
-								} )
-							}
-						>
-							{ __( 'Add subtitles', 'imagina-player' ) }
-						</Button>
-
-						<SubtitleTools
+						<SubtitleList
 							attributes={ attributes }
 							setAttributes={ setAttributes }
 						/>
@@ -2304,59 +2192,7 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 							) }
 						</p>
 
-						{ chapters.map( ( chapter, index ) => (
-							<div className="imgp-editor__row" key={ index }>
-								<TextControl
-									__nextHasNoMarginBottom
-									label={ __(
-										'Starts at',
-										'imagina-player'
-									) }
-									value={ String( chapter.start ?? '' ) }
-									placeholder="1:30"
-									onChange={ ( value: string ) =>
-										patchChapter( index, { start: value } )
-									}
-								/>
-								<TextControl
-									__nextHasNoMarginBottom
-									label={ __( 'Title', 'imagina-player' ) }
-									value={ String( chapter.title ?? '' ) }
-									onChange={ ( value: string ) =>
-										patchChapter( index, { title: value } )
-									}
-								/>
-								<Button
-									variant="tertiary"
-									isDestructive
-									onClick={ () =>
-										setAttributes( {
-											chapters: chapters.filter(
-												( _item, i ) => i !== index
-											),
-										} )
-									}
-								>
-									{ __( 'Remove', 'imagina-player' ) }
-								</Button>
-							</div>
-						) ) }
-
-						<Button
-							variant="secondary"
-							onClick={ () =>
-								setAttributes( {
-									chapters: [
-										...chapters,
-										{ start: '', title: '' },
-									],
-								} )
-							}
-						>
-							{ __( 'Add chapter', 'imagina-player' ) }
-						</Button>
-
-						<ChapterTools
+						<ChapterList
 							attributes={ attributes }
 							setAttributes={ setAttributes }
 						/>

@@ -117,7 +117,7 @@ $uploads = sys_get_temp_dir() . '/imgp-srt-' . getmypid();
 @mkdir( $uploads . '/2026', 0777, true );
 file_put_contents( $uploads . '/2026/subs.srt', "1\n00:00:01,000 --> 00:00:02,000\nHola\n" );
 $GLOBALS['stub_uploads_dir'] = $uploads;
-$local = new ReflectionMethod( ImaginaPlayer\Media\Captions::class, 'local_path' );
+$local = imgp_test_open( new ReflectionMethod( ImaginaPlayer\Media\Captions::class, 'local_path' ) );
 check( 'a subtitle file given as /wp-content/uploads/… is found', is_string( $local->invoke( null, '/wp-content/uploads/2026/subs.srt' ) ) );
 check( 'and as //host/wp-content/uploads/…', is_string( $local->invoke( null, '//example.test/wp-content/uploads/2026/subs.srt' ) ) );
 check( 'but not a relative path that climbs out', null === $local->invoke( null, '/wp-content/uploads/../../etc/passwd.srt' ) );
@@ -140,7 +140,7 @@ check( 'the runtime object carries the nonce once', 1 === substr_count( (string)
 $GLOBALS['stub_inline_scripts'] = array();
 $GLOBALS['stub_script_status']  = array();
 // A fresh request: the renders above already attached it once in this one.
-( new ReflectionProperty( Assets::class, 'runtime_attached' ) )->setValue( null, false );
+imgp_test_open( new ReflectionProperty( Assets::class, 'runtime_attached' ) )->setValue( null, false );
 Assets::attach_runtime();
 check( 'nothing is attached to a script that is not on the page', array() === $GLOBALS['stub_inline_scripts'] );
 $GLOBALS['stub_script_status'][ Assets::FRONTEND_HANDLE ]['enqueued'] = true;

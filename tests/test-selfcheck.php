@@ -221,8 +221,7 @@ $GLOBALS['stub_meta']  = array( 7 => array( Vault::META_PROTECTED => '1' ) );
 check(
 	'the check finds the protected attachment',
 	7 === ( function () {
-		$method = new ReflectionMethod( SelfCheck::class, 'a_protected_attachment' );
-		$method->setAccessible( true );
+		$method = imgp_test_open( new ReflectionMethod( SelfCheck::class, 'a_protected_attachment' ) );
 		return $method->invoke( null );
 	} )()
 );

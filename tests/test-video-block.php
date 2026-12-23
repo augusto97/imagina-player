@@ -324,6 +324,8 @@ $expected = array(
 	'Appearance',
 	'Controls',
 	'Playback',
+	// An audio's, where a video has the two after it.
+	'Transcript and chapters',
 	'Subtitles',
 	'Chapters and previews',
 	'Overlays and calls to action',

@@ -10,6 +10,9 @@ export interface Item {
 	artist?: string;
 	thumbnail?: string;
 	duration?: number;
+	/** Files of subtitles, as the player block keeps them. */
+	tracks?: Array< Record< string, unknown > >;
+	chapters?: Array< Record< string, unknown > >;
 }
 
 /** What the media library hands back for one selected file. */

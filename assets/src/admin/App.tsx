@@ -182,7 +182,7 @@ export function App() {
 
 	return (
 		<div className="imgpa">
-			<header className="imgpa-header">
+			<div className="imgpa-header">
 				<div className="imgpa-header__brand">
 					<span className="imgpa-logo" aria-hidden="true">
 						<svg
@@ -221,7 +221,7 @@ export function App() {
 							: __( 'Save changes', 'imagina-player' ) }
 					</button>
 				</div>
-			</header>
+			</div>
 
 			{ adjusted.length > 0 && (
 				<ul className="imgpa-adjusted" role="status">
@@ -253,7 +253,7 @@ export function App() {
 					) ) }
 				</nav>
 
-				<main className="imgpa-main">
+				<div className="imgpa-main">
 					{ 'presets' === section && (
 						<PresetsPanel
 							settings={ settings }
@@ -292,7 +292,9 @@ export function App() {
 					{ 'stats' === section && (
 						<StatsPanel settings={ settings } onChange={ patch } />
 					) }
-					{ 'leads' === section && <LeadsPanel /> }
+					{ 'leads' === section && (
+						<LeadsPanel settings={ settings } onChange={ patch } />
+					) }
 					{ 'integrations' === section && (
 						<IntegrationsPanel
 							data={ connections }
@@ -311,7 +313,7 @@ export function App() {
 							onChange={ patch }
 						/>
 					) }
-				</main>
+				</div>
 			</div>
 		</div>
 	);

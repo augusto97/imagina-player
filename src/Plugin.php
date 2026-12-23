@@ -67,6 +67,7 @@ final class Plugin {
 			'leads'       => new LeadController(),
 			'integrations' => new Rest\IntegrationsController(),
 			'delivery'    => new Leads\Delivery(),
+			'privacy'     => new Leads\Privacy(),
 			'transcriber' => new Media\Transcriber(),
 			'transcribe'  => new Rest\TranscriptionController(),
 			'progress'    => new Rest\ProgressController(),

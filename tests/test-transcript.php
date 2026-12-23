@@ -41,7 +41,7 @@ check( 'with a search box', str_contains( $on, 'class="imgp__transcript-search"'
 check( 'under the picture, not in it', strpos( $on, 'imgp__transcript' ) > strpos( $on, '</div>', strpos( $on, 'imgp__stage' ) ) );
 check( 'not without subtitles to read', ! str_contains( $bare, 'imgp__transcript' ) );
 check( 'not for a provider video, whose subtitles cannot be read', ! str_contains( $yt, 'imgp__transcript' ) );
-check( 'not for audio', ! str_contains( $mp3, 'imgp__transcript' ) );
+check( 'an audio that has them always offers it: there is no picture to read them over', str_contains( $mp3, '<details class="imgp__transcript">' ) && str_contains( $mp3, 'Follow the audio' ) );
 
 echo PHP_EOL . '# In a browser' . PHP_EOL;
 

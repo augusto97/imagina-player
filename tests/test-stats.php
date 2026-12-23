@@ -252,8 +252,7 @@ check( 'a mark moved out of a day that has gone is not a negative audience', 0 =
 check( 'the presses, by layer', array( 0 => 2 ) === $detail['clicks'] );
 unset( $GLOBALS['stub_rows'] );
 
-$cell = new ReflectionMethod( Stats::class, 'cell' );
-$cell->setAccessible( true );
+$cell = imgp_test_open( new ReflectionMethod( Stats::class, 'cell' ) );
 check( 'a title is never a formula in the spreadsheet', "'=HYPERLINK(\"x\")" === $cell->invoke( null, '=HYPERLINK("x")' ) && "'@SUM(A1)" === $cell->invoke( null, '@SUM(A1)' ) && 'Clase 1' === $cell->invoke( null, 'Clase 1' ) );
 
 written();

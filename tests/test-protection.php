@@ -216,8 +216,7 @@ $name = Vault::directory_name();
 check( 'the name is written down once there is a vault', $name === get_option( Vault::OPTION ) );
 
 $forget = static function (): void {
-	$names = new ReflectionProperty( Vault::class, 'names' );
-	$names->setAccessible( true );
+	$names = imgp_test_open( new ReflectionProperty( Vault::class, 'names' ) );
 	$names->setValue( null, array() );
 };
 

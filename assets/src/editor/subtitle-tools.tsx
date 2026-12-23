@@ -94,6 +94,12 @@ export function SubtitleTools( { attributes, setAttributes }: ToolProps ) {
 	const [ busy, setBusy ] = useState( false );
 	const [ message, setMessage ] = useState< Message >( null );
 	const polling = useRef( 0 );
+	// As they are when an answer comes, not as they were when it was asked:
+	// a service takes minutes, and what was added meanwhile was thrown away.
+	const latest = useRef( { attributes, setAttributes } );
+
+	latest.current = { attributes, setAttributes };
+
 	const src = String( attributes.src ?? '' );
 	const attachment = Number( attributes.attachmentId ?? 0 );
 	const service = Boolean( window.imaginaPlayerEditor?.transcription );
@@ -139,8 +145,8 @@ export function SubtitleTools( { attributes, setAttributes }: ToolProps ) {
 				body: form,
 			} ) ) as { source_url?: string };
 
-			setAttributes( {
-				tracks: withTrack( attributes, {
+			latest.current.setAttributes( {
+				tracks: withTrack( latest.current.attributes, {
 					// Without the link of whoever is editing: it is theirs, and
 					// it runs out. The page prints one for each visitor.
 					src: ( media.source_url ?? '' ).replace(
@@ -158,7 +164,7 @@ export function SubtitleTools( { attributes, setAttributes }: ToolProps ) {
 					? {
 							tone: 'warning',
 							text: __(
-								'Subtitles added. The transcript had no times, so its text is spread over the length of the video: watch them through and adjust the file if a line comes too early or too late.',
+								'Subtitles added. The transcript had no times, so its text is spread over the length of the recording: go through them and adjust the file if a line comes too early or too late.',
 								'imagina-player'
 							),
 					  }
@@ -195,8 +201,8 @@ export function SubtitleTools( { attributes, setAttributes }: ToolProps ) {
 				};
 
 				if ( 'done' === state.status && state.url ) {
-					setAttributes( {
-						tracks: withTrack( attributes, {
+					latest.current.setAttributes( {
+						tracks: withTrack( latest.current.attributes, {
 							src: state.url,
 							srclang: state.srclang ?? code,
 							label: label || state.srclang || code,
@@ -323,7 +329,7 @@ export function SubtitleTools( { attributes, setAttributes }: ToolProps ) {
 						__nextHasNoMarginBottom
 						label={ __( 'Transcript', 'imagina-player' ) }
 						help={ __(
-							'Lines that start with their time, such as 1:23 or [00:01:23], are placed at that time. Without times, the text is spread over the length of the video. SRT or WebVTT pasted whole is kept as it is.',
+							'Lines that start with their time, such as 1:23 or [00:01:23], are placed at that time. Without times, the text is spread over the length of the recording. SRT or WebVTT pasted whole is kept as it is.',
 							'imagina-player'
 						) }
 						value={ text }

@@ -180,6 +180,8 @@ function tap(el, x, y) {
 	var stage = main.querySelector('.imgp__stage');
 	var box = stage.getBoundingClientRect();
 	await media.play();
+	// A finger takes the keyboard's place: a real one leaves nothing focused.
+	seek.blur();
 	main.classList.add('is-chrome-idle');
 	tap(stage, box.left + box.width / 2, box.top + 20);
 	out.shownByTap = !main.classList.contains('is-chrome-idle');

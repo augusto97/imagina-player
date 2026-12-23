@@ -71,9 +71,11 @@ export function collect( element: HTMLMediaElement ): Hit[] {
 	}
 
 	for ( const cue of Array.from( track?.cues ?? [] ) as VTTCue[] ) {
-		const text = String( cue.text ?? '' )
-			// Cues carry their own markup — <v Speaker>, <i>, <c.classname>
-			// — which nobody is searching for.
+		// Cues carry their own markup — <v Speaker>, <i>, <c.classname> —
+		// which nobody is searching for, and write "&" as "&amp;".
+		const text = (
+			cue.getCueAsHTML?.().textContent ?? String( cue.text ?? '' )
+		)
 			.replace( /<[^>]*>/g, '' )
 			.replace( /\s+/g, ' ' )
 			.trim();

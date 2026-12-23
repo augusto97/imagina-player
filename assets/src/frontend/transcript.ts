@@ -11,10 +11,11 @@
 
 import { collect, fold, spoken, type Hit } from './search';
 import type { PlayerMedia } from './types';
+import { glide } from './utils';
 
 interface Host {
 	root: HTMLElement;
-	element: HTMLVideoElement;
+	element: HTMLMediaElement;
 	media: PlayerMedia;
 	i18n: Record< string, string >;
 	seekTo: ( seconds: number ) => void;
@@ -123,7 +124,6 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 	const build = (): void => {
 		source = spoken( host.element );
 		hits = collect( host.element );
-		body.textContent = '';
 		rows = [];
 		current = -1;
 
@@ -132,14 +132,18 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 		}
 
 		if ( 0 === hits.length ) {
-			say(
-				host.i18n.searchEmpty ??
-					'The subtitles for this video have not loaded yet.'
-			);
+			// What the server wrote stays to be read until the lines are in.
+			if ( ! body.firstElementChild ) {
+				say(
+					host.i18n.searchEmpty ??
+						'The subtitles have not loaded yet.'
+				);
+			}
 
 			return;
 		}
 
+		body.textContent = '';
 		say( '' );
 
 		for ( const hit of hits ) {
@@ -153,6 +157,7 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 
 			row.type = 'button';
 			row.className = 'imgp__cue';
+			row.tabIndex = -1;
 
 			const when = doc.createElement( 'span' );
 
@@ -209,8 +214,49 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 			}
 		} );
 
+		enter();
+
 		if ( hits.length > 0 ) {
 			say( 0 === shown ? host.i18n.searchNone ?? 'Nothing found.' : '' );
+		}
+	};
+
+	/**
+	 * One stop for the keyboard, and the arrows from there: an hour of talk is
+	 * a thousand lines, and Tab went through every one of them on its way to
+	 * the rest of the page.
+	 * @param to The line that has it; the one being said, or the first shown.
+	 */
+	const enter = ( to?: HTMLButtonElement ): void => {
+		const shown = rows.filter( ( row ) => ! row.parentElement?.hidden );
+		const stop =
+			to ??
+			( shown.includes( rows[ current ] )
+				? rows[ current ]
+				: shown[ 0 ] );
+
+		for ( const row of rows ) {
+			row.tabIndex = row === stop ? 0 : -1;
+		}
+	};
+
+	const step = ( event: KeyboardEvent ): void => {
+		const by = { ArrowDown: 1, ArrowUp: -1 }[ event.key ];
+		const shown = rows.filter( ( row ) => ! row.parentElement?.hidden );
+		const next =
+			by &&
+			shown[
+				shown.indexOf( doc.activeElement as HTMLButtonElement ) + by
+			];
+
+		if ( by ) {
+			event.preventDefault();
+			event.stopPropagation();
+		}
+
+		if ( next ) {
+			enter( next );
+			next.focus();
 		}
 	};
 
@@ -244,6 +290,11 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 		row.classList.add( 'is-current' );
 		row.setAttribute( 'aria-current', 'true' );
 
+		// Unless somebody is in the list, reading somewhere else.
+		if ( ! body.contains( doc.activeElement ) ) {
+			enter();
+		}
+
 		const wanted = follow ? follow.checked : true;
 
 		if (
@@ -253,11 +304,16 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 			( panel as HTMLDetailsElement ).open
 		) {
 			// Kept inside the list rather than the page: `scrollIntoView`
-			// would drag the whole page to the line.
-			const top =
-				row.offsetTop - body.clientHeight / 2 + row.offsetHeight / 2;
+			// would drag the whole page to the line. And measured on screen:
+			// `offsetTop` counts from the top of the player, and the line
+			// being said was scrolled past.
+			const box = body.getBoundingClientRect();
+			const line = row.getBoundingClientRect();
 
-			body.scrollTo( { top: Math.max( 0, top ), behavior: 'smooth' } );
+			body.scrollBy( {
+				top: line.top + line.height / 2 - ( box.top + box.height / 2 ),
+				behavior: glide(),
+			} );
 		}
 	};
 
@@ -287,7 +343,7 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 
 	host.element.textTracks.addEventListener( 'change', relisten );
 
-	const enter = (): void => {
+	const over = (): void => {
 		hovering = true;
 	};
 	const leave = (): void => {
@@ -295,7 +351,8 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 	};
 
 	input?.addEventListener( 'input', filter );
-	body.addEventListener( 'pointerenter', enter );
+	body.addEventListener( 'keydown', step );
+	body.addEventListener( 'pointerenter', over );
 	body.addEventListener( 'pointerleave', leave );
 	host.media.addEventListener( 'timeupdate', keepUp );
 	host.media.addEventListener( 'seeked', keepUp );
@@ -308,7 +365,8 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 		}
 
 		input?.removeEventListener( 'input', filter );
-		body.removeEventListener( 'pointerenter', enter );
+		body.removeEventListener( 'keydown', step );
+		body.removeEventListener( 'pointerenter', over );
 		body.removeEventListener( 'pointerleave', leave );
 		host.media.removeEventListener( 'timeupdate', keepUp );
 		host.media.removeEventListener( 'seeked', keepUp );

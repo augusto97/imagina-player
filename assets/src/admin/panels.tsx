@@ -21,6 +21,7 @@ import {
 	Notice,
 	NumberInput,
 	Select,
+	TextArea,
 	TextInput,
 	Toggle,
 } from './controls';
@@ -417,6 +418,10 @@ export function WaveformsPanel( { settings, onChange }: PanelProps ) {
 						</p>
 						<textarea
 							className="imgpa-report"
+							aria-label={ __(
+								'What was found about this file',
+								'imagina-player'
+							) }
 							readOnly
 							rows={ 14 }
 							value={ diagnosisText }
@@ -1772,7 +1777,7 @@ export function AdvancedPanel( { settings, onChange }: PanelProps ) {
 				) }
 				wide
 			>
-				<textarea
+				<TextArea
 					className="imgpa-textarea"
 					rows={ 8 }
 					spellCheck={ false }

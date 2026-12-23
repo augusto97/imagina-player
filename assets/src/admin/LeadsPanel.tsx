@@ -12,7 +12,8 @@ import { dateI18n } from '@wordpress/date';
 
 import { deleteLead, downloadLeads, listLeads, resendLeads } from './api';
 import type { Lead, LeadDelivery } from './api';
-import { Card, Notice, Select } from './controls';
+import { Card, Field, Notice, Select } from './controls';
+import type { SettingsPayload } from './types';
 
 const PER_PAGE = 50;
 
@@ -75,7 +76,43 @@ function Sent( { lead }: { lead: Lead } ) {
 	);
 }
 
-export function LeadsPanel() {
+interface LeadsPanelProps {
+	settings: SettingsPayload;
+	onChange: ( changes: Partial< SettingsPayload > ) => void;
+}
+
+/**
+ * How long addresses are kept, in the periods a privacy policy speaks of.
+ * @param days What the site has now, which may be one of its own.
+ */
+function periods( days: number ): Array< { value: string; label: string } > {
+	const offered: Array< { value: number; label: string } > = [
+		{ value: 0, label: __( 'Until I delete them', 'imagina-player' ) },
+		{ value: 90, label: __( '3 months', 'imagina-player' ) },
+		{ value: 180, label: __( '6 months', 'imagina-player' ) },
+		{ value: 365, label: __( '1 year', 'imagina-player' ) },
+		{ value: 730, label: __( '2 years', 'imagina-player' ) },
+		{ value: 1825, label: __( '5 years', 'imagina-player' ) },
+	];
+
+	if ( ! offered.some( ( { value } ) => value === days ) ) {
+		offered.push( {
+			value: days,
+			label: sprintf(
+				/* translators: %d: number of days. */
+				__( '%d days', 'imagina-player' ),
+				days
+			),
+		} );
+	}
+
+	return offered.map( ( { value, label } ) => ( {
+		value: String( value ),
+		label,
+	} ) );
+}
+
+export function LeadsPanel( { settings, onChange }: LeadsPanelProps ) {
 	const [ rows, setRows ] = useState< Lead[] >( [] );
 	const [ lists, setLists ] = useState< string[] >( [] );
 	const [ total, setTotal ] = useState( 0 );
@@ -206,262 +243,303 @@ export function LeadsPanel() {
 		rows.some( ( row ) => Object.keys( row.delivery ).length > 0 );
 
 	return (
-		<Card
-			title={ __( 'Captured emails', 'imagina-player' ) }
-			description={ __(
-				'Addresses given through an email gate on a player. Grouped by the list name set on each one.',
-				'imagina-player'
-			) }
-		>
-			{ '' !== error && <Notice tone="warn">{ error }</Notice> }
+		<>
+			<Card
+				title={ __( 'Captured emails', 'imagina-player' ) }
+				description={ __(
+					'Addresses given through an email gate on a player. Grouped by the list name set on each one.',
+					'imagina-player'
+				) }
+			>
+				{ '' !== error && <Notice tone="warn">{ error }</Notice> }
 
-			{ sending && unsent > 0 && (
-				<Notice tone="warn">
-					<p>
+				{ sending && unsent > 0 && (
+					<Notice tone="warn">
+						<p>
+							{ sprintf(
+								/* translators: %d: number of addresses. */
+								_n(
+									'%d address has not reached every service yet. What failed is tried again by itself for a couple of hours; the reason is beside each one.',
+									'%d addresses have not reached every service yet. What failed is tried again by itself for a couple of hours; the reason is beside each one.',
+									unsent,
+									'imagina-player'
+								),
+								unsent
+							) }
+						</p>
+						<button
+							type="button"
+							className="imgpa-btn imgpa-btn--ghost"
+							onClick={ () => void resend( 0 ) }
+						>
+							{ __( 'Send them again now', 'imagina-player' ) }
+						</button>
+					</Notice>
+				) }
+
+				{ queued > 0 && (
+					<Notice tone="good">
 						{ sprintf(
 							/* translators: %d: number of addresses. */
 							_n(
-								'%d address has not reached every service yet. What failed is tried again by itself for a couple of hours; the reason is beside each one.',
-								'%d addresses have not reached every service yet. What failed is tried again by itself for a couple of hours; the reason is beside each one.',
-								unsent,
+								'%d address is on its way. Reload this screen in a minute to see how it went.',
+								'%d addresses are on their way. Reload this screen in a minute to see how it went.',
+								queued,
 								'imagina-player'
 							),
-							unsent
+							queued
 						) }
-					</p>
+					</Notice>
+				) }
+
+				<div className="imgpa-row">
+					{ lists.length > 0 && (
+						<Select
+							name={ __( 'List', 'imagina-player' ) }
+							value={ list }
+							onChange={ ( value ) => {
+								setList( value );
+								setPage( 1 );
+							} }
+							options={ [
+								{
+									value: '',
+									label: __( 'Every list', 'imagina-player' ),
+								},
+								...lists.map( ( name ) => ( {
+									value: name,
+									label: name,
+								} ) ),
+							] }
+						/>
+					) }
+
 					<button
 						type="button"
 						className="imgpa-btn imgpa-btn--ghost"
-						onClick={ () => void resend( 0 ) }
-					>
-						{ __( 'Send them again now', 'imagina-player' ) }
-					</button>
-				</Notice>
-			) }
-
-			{ queued > 0 && (
-				<Notice tone="good">
-					{ sprintf(
-						/* translators: %d: number of addresses. */
-						_n(
-							'%d address is on its way. Reload this screen in a minute to see how it went.',
-							'%d addresses are on their way. Reload this screen in a minute to see how it went.',
-							queued,
-							'imagina-player'
-						),
-						queued
-					) }
-				</Notice>
-			) }
-
-			<div className="imgpa-row">
-				{ lists.length > 0 && (
-					<Select
-						value={ list }
-						onChange={ ( value ) => {
-							setList( value );
-							setPage( 1 );
-						} }
-						options={ [
-							{
-								value: '',
-								label: __( 'Every list', 'imagina-player' ),
-							},
-							...lists.map( ( name ) => ( {
-								value: name,
-								label: name,
-							} ) ),
-						] }
-					/>
-				) }
-
-				<button
-					type="button"
-					className="imgpa-btn imgpa-btn--ghost"
-					disabled={ exporting }
-					onClick={ () => {
-						setExporting( true );
-						setExportError( '' );
-						downloadLeads( list )
-							.catch( () =>
-								setExportError(
-									__(
-										'The file could not be prepared. Reload the page and try again.',
-										'imagina-player'
+						disabled={ exporting }
+						onClick={ () => {
+							setExporting( true );
+							setExportError( '' );
+							downloadLeads( list )
+								.catch( () =>
+									setExportError(
+										__(
+											'The file could not be prepared. Reload the page and try again.',
+											'imagina-player'
+										)
 									)
 								)
-							)
-							.finally( () => setExporting( false ) );
-					} }
-				>
-					{ exporting
-						? __( 'Preparing…', 'imagina-player' )
-						: __( 'Download as CSV', 'imagina-player' ) }
-				</button>
+								.finally( () => setExporting( false ) );
+						} }
+					>
+						{ exporting
+							? __( 'Preparing…', 'imagina-player' )
+							: __( 'Download as CSV', 'imagina-player' ) }
+					</button>
 
-				{ exportError && (
-					<span className="imgpa-hint imgpa-hint--error" role="alert">
-						{ exportError }
+					{ exportError && (
+						<span
+							className="imgpa-hint imgpa-hint--error"
+							role="alert"
+						>
+							{ exportError }
+						</span>
+					) }
+
+					<span className="imgpa-hint">
+						{ loading
+							? __( 'Loading…', 'imagina-player' )
+							: sprintf(
+									/* translators: %d: number of captured addresses. */
+									__( '%d in total', 'imagina-player' ),
+									total
+							  ) }
 					</span>
+				</div>
+
+				{ ! loading && 0 === rows.length && (
+					<Notice tone="info">
+						{ __(
+							'Nothing yet. Add an email gate to a player under “Overlays and calls to action” in the block, and addresses will appear here.',
+							'imagina-player'
+						) }
+					</Notice>
 				) }
 
-				<span className="imgpa-hint">
-					{ loading
-						? __( 'Loading…', 'imagina-player' )
-						: sprintf(
-								/* translators: %d: number of captured addresses. */
-								__( '%d in total', 'imagina-player' ),
-								total
-						  ) }
-				</span>
-			</div>
-
-			{ ! loading && 0 === rows.length && (
-				<Notice tone="info">
-					{ __(
-						'Nothing yet. Add an email gate to a player under “Overlays and calls to action” in the block, and addresses will appear here.',
-						'imagina-player'
-					) }
-				</Notice>
-			) }
-
-			{ rows.length > 0 && (
-				<div className="imgpa-tablewrap">
-					<table className="imgpa-table">
-						<thead>
-							<tr>
-								<th scope="col">
-									{ __( 'Email', 'imagina-player' ) }
-								</th>
-								<th scope="col">
-									{ __( 'List', 'imagina-player' ) }
-								</th>
-								<th scope="col">
-									{ __( 'From', 'imagina-player' ) }
-								</th>
-								<th scope="col">
-									{ __( 'When', 'imagina-player' ) }
-								</th>
-								{ sent && (
+				{ rows.length > 0 && (
+					<div className="imgpa-tablewrap">
+						<table className="imgpa-table">
+							<thead>
+								<tr>
 									<th scope="col">
-										{ __( 'Sent to', 'imagina-player' ) }
+										{ __( 'Email', 'imagina-player' ) }
 									</th>
-								) }
-								<th scope="col">
-									<span className="imgpa-sr">
-										{ __( 'Actions', 'imagina-player' ) }
-									</span>
-								</th>
-							</tr>
-						</thead>
-						<tbody>
-							{ rows.map( ( row ) => (
-								<tr key={ row.id }>
-									<td>{ row.email }</td>
-									<td>{ row.list || '—' }</td>
-									<td className="imgpa-table__url">
-										{ row.source_url ? (
-											<a
-												href={ row.source_url }
-												target="_blank"
-												rel="noreferrer"
-											>
-												{ row.source_url.replace(
-													/^https?:\/\//,
-													''
-												) }
-											</a>
-										) : (
-											'—'
-										) }
-									</td>
-									<td>
-										{ /* Stored in UTC; shown in the
+									<th scope="col">
+										{ __( 'List', 'imagina-player' ) }
+									</th>
+									<th scope="col">
+										{ __( 'From', 'imagina-player' ) }
+									</th>
+									<th scope="col">
+										{ __( 'When', 'imagina-player' ) }
+									</th>
+									{ sent && (
+										<th scope="col">
+											{ __(
+												'Sent to',
+												'imagina-player'
+											) }
+										</th>
+									) }
+									<th scope="col">
+										<span className="imgpa-sr">
+											{ __(
+												'Actions',
+												'imagina-player'
+											) }
+										</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{ rows.map( ( row ) => (
+									<tr key={ row.id }>
+										<td>{ row.email }</td>
+										<td>{ row.list || '—' }</td>
+										<td className="imgpa-table__url">
+											{ row.source_url ? (
+												<a
+													href={ row.source_url }
+													target="_blank"
+													rel="noreferrer"
+												>
+													{ row.source_url.replace(
+														/^https?:\/\//,
+														''
+													) }
+												</a>
+											) : (
+												'—'
+											) }
+										</td>
+										<td>
+											{ /* Stored in UTC; shown in the
 										     site's own time zone, as the
 										     rest of the admin is. */ }
-										{ row.created_at
-											? dateI18n(
-													'Y-m-d H:i',
-													`${ row.created_at.replace(
-														' ',
-														'T'
-													) }Z`,
-													undefined
-											  )
-											: '—' }
-									</td>
-									{ sent && (
-										<td>
-											<Sent lead={ row } />
+											{ row.created_at
+												? dateI18n(
+														'Y-m-d H:i',
+														`${ row.created_at.replace(
+															' ',
+															'T'
+														) }Z`,
+														undefined
+												  )
+												: '—' }
 										</td>
-									) }
-									<td className="imgpa-table__actions">
-										{ sending && ! row.queued && (
+										{ sent && (
+											<td>
+												<Sent lead={ row } />
+											</td>
+										) }
+										<td className="imgpa-table__actions">
+											{ sending && ! row.queued && (
+												<button
+													type="button"
+													className="imgpa-btn imgpa-btn--ghost"
+													onClick={ () =>
+														void resend( row.id )
+													}
+												>
+													{ 0 ===
+													Object.keys( row.delivery )
+														.length
+														? __(
+																'Send',
+																'imagina-player'
+														  )
+														: __(
+																'Send again',
+																'imagina-player'
+														  ) }
+												</button>
+											) }
 											<button
 												type="button"
-												className="imgpa-btn imgpa-btn--ghost"
+												className="imgpa-btn imgpa-btn--danger"
 												onClick={ () =>
-													void resend( row.id )
+													void remove( row.id )
 												}
 											>
-												{ 0 ===
-												Object.keys( row.delivery )
-													.length
-													? __(
-															'Send',
-															'imagina-player'
-													  )
-													: __(
-															'Send again',
-															'imagina-player'
-													  ) }
+												{ __(
+													'Delete',
+													'imagina-player'
+												) }
 											</button>
-										) }
-										<button
-											type="button"
-											className="imgpa-btn imgpa-btn--danger"
-											onClick={ () =>
-												void remove( row.id )
-											}
-										>
-											{ __( 'Delete', 'imagina-player' ) }
-										</button>
-									</td>
-								</tr>
-							) ) }
-						</tbody>
-					</table>
-				</div>
-			) }
+										</td>
+									</tr>
+								) ) }
+							</tbody>
+						</table>
+					</div>
+				) }
 
-			{ pages > 1 && (
-				<div className="imgpa-row">
-					<button
-						type="button"
-						className="imgpa-btn imgpa-btn--ghost"
-						disabled={ page <= 1 }
-						onClick={ () => setPage( page - 1 ) }
-					>
-						{ __( 'Previous', 'imagina-player' ) }
-					</button>
-					<span className="imgpa-hint">
-						{ sprintf(
-							/* translators: 1: current page, 2: total pages. */
-							__( 'Page %1$d of %2$d', 'imagina-player' ),
-							page,
-							pages
-						) }
-					</span>
-					<button
-						type="button"
-						className="imgpa-btn imgpa-btn--ghost"
-						disabled={ page >= pages }
-						onClick={ () => setPage( page + 1 ) }
-					>
-						{ __( 'Next', 'imagina-player' ) }
-					</button>
-				</div>
-			) }
-		</Card>
+				{ pages > 1 && (
+					<div className="imgpa-row">
+						<button
+							type="button"
+							className="imgpa-btn imgpa-btn--ghost"
+							disabled={ page <= 1 }
+							onClick={ () => setPage( page - 1 ) }
+						>
+							{ __( 'Previous', 'imagina-player' ) }
+						</button>
+						<span className="imgpa-hint">
+							{ sprintf(
+								/* translators: 1: current page, 2: total pages. */
+								__( 'Page %1$d of %2$d', 'imagina-player' ),
+								page,
+								pages
+							) }
+						</span>
+						<button
+							type="button"
+							className="imgpa-btn imgpa-btn--ghost"
+							disabled={ page >= pages }
+							onClick={ () => setPage( page + 1 ) }
+						>
+							{ __( 'Next', 'imagina-player' ) }
+						</button>
+					</div>
+				) }
+			</Card>
+
+			<Card
+				title={ __( 'Privacy', 'imagina-player' ) }
+				description={ __(
+					'These addresses are personal data. They are included when you export or erase somebody’s data under Tools, and there is a text for your privacy policy under Settings → Privacy.',
+					'imagina-player'
+				) }
+			>
+				<Field
+					label={ __( 'Keep addresses for', 'imagina-player' ) }
+					help={ __(
+						'Older ones are deleted from this site once a day, for good. What has already been sent to your mail service stays there.',
+						'imagina-player'
+					) }
+				>
+					<Select
+						value={ String( settings.leads.keep_days ) }
+						options={ periods( settings.leads.keep_days ) }
+						onChange={ ( value ) =>
+							onChange( {
+								leads: { keep_days: Number( value ) },
+							} )
+						}
+					/>
+				</Field>
+			</Card>
+		</>
 	);
 }

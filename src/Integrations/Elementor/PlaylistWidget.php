@@ -11,6 +11,7 @@ namespace ImaginaPlayer\Integrations\Elementor;
 
 use Elementor\Controls_Manager;
 use Elementor\Repeater;
+use ImaginaPlayer\Player\Attributes;
 use ImaginaPlayer\Render\PlaylistRenderer;
 use ImaginaPlayer\Settings;
 
@@ -47,6 +48,10 @@ final class PlaylistWidget extends PlayerWidget {
 		$items->add_control( 'url', array( 'label' => __( 'Or an address', 'imagina-player' ), 'type' => Controls_Manager::URL, 'options' => false, 'dynamic' => array( 'active' => true ), 'description' => __( 'Used when no file is chosen above.', 'imagina-player' ) ) );
 		$items->add_control( 'title', array( 'label' => __( 'Title', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'dynamic' => array( 'active' => true ) ) );
 		$items->add_control( 'artist', array( 'label' => __( 'Artist', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'dynamic' => array( 'active' => true ) ) );
+		// Text, since a list inside a list is something Elementor does not have.
+		$items->add_control( 'subtitles', array( 'label' => __( 'Subtitles or transcript (.vtt or .srt)', 'imagina-player' ), 'type' => Controls_Manager::URL, 'options' => false, 'description' => __( 'Upload it to the media library and paste its address.', 'imagina-player' ) ) );
+		$items->add_control( 'srclang', array( 'label' => __( 'Their language code', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'placeholder' => 'es' ) );
+		$items->add_control( 'chapters', array( 'label' => __( 'Chapters', 'imagina-player' ), 'type' => Controls_Manager::TEXTAREA, 'placeholder' => "0:00 …\n1:30 …", 'description' => __( 'One a line, starting with its time.', 'imagina-player' ) ) );
 
 		$this->add_control(
 			'items',
@@ -60,6 +65,23 @@ final class PlaylistWidget extends PlayerWidget {
 		);
 
 		$this->add_control( 'heading', array( 'label' => __( 'Heading', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'dynamic' => array( 'active' => true ) ) );
+
+		$this->add_control(
+			'heading_level',
+			array(
+				'label'     => __( 'Heading level', 'imagina-player' ),
+				'type'      => Controls_Manager::SELECT,
+				'default'   => '3',
+				'options'   => array(
+					'2' => 'H2',
+					'3' => 'H3',
+					'4' => 'H4',
+					'5' => 'H5',
+					'6' => 'H6',
+				),
+				'condition' => array( 'heading!' => '' ),
+			)
+		);
 
 		$this->add_control(
 			'layout',
@@ -126,12 +148,15 @@ final class PlaylistWidget extends PlayerWidget {
 				'src'    => $src,
 				'title'  => (string) ( $row['title'] ?? '' ),
 				'artist' => (string) ( $row['artist'] ?? '' ),
+				'tracks'   => Attributes::tracks_from_text( self::url_from( $row['subtitles'] ?? '' ), (string) ( $row['srclang'] ?? '' ) ),
+				'chapters' => Attributes::chapters_from_text( (string) ( $row['chapters'] ?? '' ) ),
 			);
 		}
 
 		return array(
 			'items'   => $items,
 			'heading' => (string) ( $settings['heading'] ?? '' ),
+			'headingLevel' => (int) ( $settings['heading_level'] ?? 3 ),
 			'layout'  => PlaylistRenderer::layout( (string) ( $settings['layout'] ?? 'list' ) ),
 			'preset'  => (string) ( $settings['preset'] ?? 'default' ),
 			'course'           => self::switch_from( $settings, 'course' ),

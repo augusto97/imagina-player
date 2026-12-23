@@ -61,6 +61,17 @@ foreach ( array(
 
 	$block = on_the_block( $source );
 
+	/*
+	 * By name, an icon is painted with a typeface the editor's canvas does not
+	 * have: the buttons to move a track were there and nobody could see them.
+	 */
+	preg_match_all( '/<(\w+)[^<>]*?\sicon="([^"]+)"/', $block, $named, PREG_SET_ORDER );
+	check(
+		"{$what} draws its own icons",
+		array() === $named,
+		implode( ', ', array_column( $named, 2 ) )
+	);
+
 	foreach ( array( 'WaveformNotice', 'SourceWarning' ) as $component ) {
 		if ( ! str_contains( $source, '<' . $component ) ) {
 			continue;

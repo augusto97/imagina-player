@@ -383,6 +383,36 @@
 	padding: 8px 0 4px;
 }
 
+/* On the block, where there is width: the site's type is not the editor's,
+   and a chapter is one line rather than three. */
+.imgp-playlist-editor__fold {
+	font-size: 13px;
+
+	> summary {
+		padding: 6px 0;
+		cursor: pointer;
+	}
+
+	.imgp-editor__row {
+		display: grid;
+		grid-template-columns: minmax(6rem, 1fr) minmax(8rem, 3fr) auto;
+		gap: 4px 10px;
+		align-items: start;
+	}
+
+	.imgp-editor__row > .components-button {
+		align-self: end;
+	}
+
+	.imgp-editor__row > .imgp-editor__media-picker {
+		grid-column: 1 / -1;
+	}
+
+	> * + * {
+		margin-top: 8px;
+	}
+}
+
 .imgp-playlist-editor__art--blank {
 	display: block;
 	background: #f0f0f1;

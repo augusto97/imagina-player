@@ -33,3 +33,18 @@ define( 'ImaginaPlayer\SLUG', 'imagina-player' );
 define( 'ImaginaPlayer\FILE', $imgp_plugin_dir . 'imagina-player.php' );
 define( 'ImaginaPlayer\PATH', $imgp_plugin_dir );
 define( 'ImaginaPlayer\URL', $imgp_base_url ?? 'https://example.test/wp-content/plugins/imagina-player/' );
+
+/**
+ * A private method or property, open to a test: PHP 8.0, the oldest this
+ * plugin runs on, still has to be asked.
+ *
+ * @param ReflectionMethod|ReflectionProperty $member What is private.
+ * @return ReflectionMethod|ReflectionProperty
+ */
+function imgp_test_open( $member ) {
+	if ( PHP_VERSION_ID < 80100 ) {
+		$member->setAccessible( true );
+	}
+
+	return $member;
+}

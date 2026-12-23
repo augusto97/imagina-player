@@ -278,6 +278,15 @@ final class Settings {
 				'enabled'   => true,
 				'keep_days' => 400,
 			),
+			/*
+			 * Addresses given to players, kept until somebody deletes them
+			 * unless the site says for how long. Zero is for good: what a site
+			 * has already collected is not this plugin's to throw away on an
+			 * update.
+			 */
+			'leads'      => array(
+				'keep_days' => 0,
+			),
 		);
 	}
 

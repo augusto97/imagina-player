@@ -84,6 +84,9 @@ export class LayerStack {
 
 	private thanksTimer = 0;
 
+	/** What had the keyboard when a question took it, to give it back to. */
+	private before: HTMLElement | null = null;
+
 	constructor( host: LayerHost ) {
 		this.host = host;
 		this.specs = ( host.config.layers ?? [] ) as LayerSpec[];
@@ -132,6 +135,33 @@ export class LayerStack {
 		const engage = (): void => {
 			this.engaged = true;
 		};
+
+		/*
+		 * A gate that cannot be skipped holds until it is answered, whatever
+		 * was pressed to get past it: beside audio the play button is right
+		 * there above the question, and a keyboard has play on a key.
+		 */
+		const held = (): void => {
+			const index = this.elements.findIndex(
+				( layer, i ) =>
+					layer &&
+					! layer.hidden &&
+					'email' === this.specs[ i ]?.type &&
+					! this.specs[ i ]?.skip
+			);
+
+			if ( index >= 0 ) {
+				this.host.media.pause();
+				this.elements[ index ]
+					.querySelector< HTMLElement >( 'input' )
+					?.focus( { preventScroll: true } );
+			}
+		};
+
+		this.host.media.addEventListener( 'play', held );
+		this.cleanup.push( () =>
+			this.host.media.removeEventListener( 'play', held )
+		);
 
 		this.host.media.addEventListener( 'play', engage );
 		this.cleanup.push( () =>
@@ -252,7 +282,7 @@ export class LayerStack {
 		// the video under them would be rude.
 		if ( INTERRUPTING.includes( spec.type ) ) {
 			this.host.media.pause();
-			this.host.root.classList.add( 'has-modal-layer' );
+			this.guard();
 
 			/*
 			 * Focus moves to the question only when the person is already
@@ -260,12 +290,12 @@ export class LayerStack {
 			 * the very start used to take focus as the page loaded — and the
 			 * browser scrolled the page down to it.
 			 */
-			const doc = this.host.root.ownerDocument;
+			const active = this.host.root.ownerDocument
+				.activeElement as HTMLElement | null;
 
-			if (
-				this.engaged ||
-				this.host.root.contains( doc.activeElement )
-			) {
+			if ( this.engaged || this.host.root.contains( active ) ) {
+				// One question after another: the first one's is kept.
+				this.before = this.before?.isConnected ? this.before : active;
 				element
 					.querySelector< HTMLElement >(
 						'input, a.imgp__layer-button, button'
@@ -296,11 +326,71 @@ export class LayerStack {
 			return;
 		}
 
+		const had = element.contains( element.ownerDocument.activeElement );
+
 		element.hidden = true;
 
 		if ( this.elements.every( ( layer ) => ! layer || layer.hidden ) ) {
-			this.host.root.classList.remove( 'has-layer', 'has-modal-layer' );
+			this.host.root.classList.remove( 'has-layer' );
 		}
+
+		this.guard();
+
+		if ( had ) {
+			this.giveBack();
+		}
+	}
+
+	/**
+	 * While a question covers the picture, what is behind it is out of reach.
+	 *
+	 * It was hidden only from the eye: Tab went on through the play button,
+	 * the seek bar and the transcript underneath, and any of them started the
+	 * video behind the question that had stopped it. Beside audio nothing is
+	 * covered, so nothing is taken away.
+	 */
+	private guard(): void {
+		const root = this.host.root;
+		const asking = this.elements.some(
+			( layer, index ) =>
+				layer &&
+				! layer.hidden &&
+				INTERRUPTING.includes( this.specs[ index ]?.type )
+		);
+
+		root.classList.toggle( 'has-modal-layer', asking );
+
+		if ( root.classList.contains( 'imgp--video' ) ) {
+			root.querySelectorAll< HTMLElement >(
+				'.imgp__bigplay, .imgp__chrome, .imgp__top, .imgp__transcript'
+			).forEach( ( part ) => {
+				part.inert = asking;
+			} );
+		}
+	}
+
+	/**
+	 * Put the keyboard back where it was before the question.
+	 *
+	 * What has focus and is hidden loses it to the top of the page, and a
+	 * keyboard or a screen reader starts the whole page again. The play
+	 * button, when where it was is gone.
+	 */
+	private giveBack(): void {
+		const before = this.before;
+
+		this.before = null;
+
+		(
+			( before?.isConnected &&
+			before.getClientRects().length &&
+			before !== before.ownerDocument.body
+				? before
+				: null ) ??
+			this.host.root.querySelector< HTMLElement >(
+				'.imgp__bigplay, .imgp__play'
+			)
+		)?.focus( { preventScroll: true } );
 	}
 
 	private bindDismiss(): void {
@@ -385,10 +475,20 @@ export class LayerStack {
 				void this.send( form, element, index );
 			};
 
+			// Being put right: what was wrong with it is no longer said.
+			const mend = (): void => {
+				form
+					.querySelector( '[aria-invalid]' )
+					?.removeAttribute( 'aria-invalid' );
+				element.querySelector( '.imgp__layer-error' )?.remove();
+			};
+
 			form.addEventListener( 'submit', submit );
-			this.cleanup.push( () =>
-				form.removeEventListener( 'submit', submit )
-			);
+			form.addEventListener( 'input', mend );
+			this.cleanup.push( () => {
+				form.removeEventListener( 'submit', submit );
+				form.removeEventListener( 'input', mend );
+			} );
 		} );
 	}
 
@@ -401,18 +501,27 @@ export class LayerStack {
 			'input[type="email"]'
 		);
 
-		if ( ! email || ! email.value.trim() ) {
-			email?.focus();
-
+		if ( ! email ) {
 			return;
 		}
+
+		const { i18n } = this.host.runtime;
+		const typed = email.value.trim();
 
 		// Checked here as well as on the server, because a person who mistypes
 		// their address should hear about it from the field they typed it into,
 		// not from a round trip.
-		if ( ! email.checkValidity() ) {
-			this.fail( element, email.validationMessage );
-			email.focus();
+		if ( ! typed || ! email.checkValidity() ) {
+			this.fail(
+				element,
+				typed
+					? i18n.emailWrong ??
+							'That does not look like an email address.'
+					: i18n.emailMissing ?? 'Write your email address first.',
+				email
+			);
+			// Where the message has just been brought into sight.
+			email.focus( { preventScroll: true } );
 
 			return;
 		}
@@ -420,10 +529,27 @@ export class LayerStack {
 		const button = form.querySelector< HTMLButtonElement >(
 			'button[type="submit"]'
 		);
+		const had = element.contains( element.ownerDocument.activeElement );
+
+		// Pressed again after an answer that did not arrive.
+		element.querySelector( '.imgp__layer-error' )?.remove();
 
 		if ( button ) {
 			button.disabled = true;
 		}
+
+		// Not sent: said so, and the keyboard back on the button.
+		const failed = ( message: string ): void => {
+			this.fail( element, message );
+
+			if ( button ) {
+				button.disabled = false;
+
+				if ( had ) {
+					button.focus();
+				}
+			}
+		};
 
 		try {
 			const response = await window.fetch(
@@ -432,7 +558,7 @@ export class LayerStack {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify( {
-						email: email.value.trim(),
+						email: typed,
 						list: this.specs[ index ]?.list ?? '',
 						// The honeypot, sent as the server rendered it: empty
 						// from a person, filled by anything that fills forms.
@@ -453,20 +579,12 @@ export class LayerStack {
 					message?: string;
 				};
 
-				this.fail( element, body.message ?? '' );
-
-				if ( button ) {
-					button.disabled = false;
-				}
+				failed( body.message ?? '' );
 
 				return;
 			}
 		} catch {
-			this.fail( element, '' );
-
-			if ( button ) {
-				button.disabled = false;
-			}
+			failed( '' );
 
 			return;
 		}
@@ -480,6 +598,13 @@ export class LayerStack {
 
 		if ( thanks ) {
 			thanks.hidden = false;
+
+			// Read out, and the keyboard kept inside: it was on the button
+			// that has just been put away.
+			if ( had ) {
+				thanks.tabIndex = -1;
+				thanks.focus( { preventScroll: true } );
+			}
 		}
 
 		// The gate lets go by itself once the thank-you has been read, and the
@@ -496,26 +621,52 @@ export class LayerStack {
 		}, THANKS_MS );
 	}
 
-	private fail( element: HTMLElement, message: string ): void {
+	/**
+	 * Say what went wrong, beside the field it went wrong in.
+	 * @param element The layer.
+	 * @param message What to say; empty for the general case.
+	 * @param field   The field it is about, when it is about one.
+	 */
+	private fail(
+		element: HTMLElement,
+		message: string,
+		field?: HTMLInputElement
+	): void {
 		let error =
 			element.querySelector< HTMLElement >( '.imgp__layer-error' );
 
 		if ( ! error ) {
 			error = element.ownerDocument.createElement( 'p' );
 			error.className = 'imgp__layer-error';
+			error.id = `${ field?.id ?? this.host.config.id }-error`;
 			// Announced rather than only shown: someone who cannot see the field
 			// turn red still needs to be told what went wrong.
 			error.setAttribute( 'role', 'alert' );
-			(
-				element.querySelector( '.imgp__layer-action' ) ??
-				element.querySelector( '.imgp__layer-body' )
-			)?.appendChild( error );
+
+			// Under what it is about, before the small print: on a phone the
+			// picture is not tall enough to show both.
+			const form = element.querySelector( '.imgp__layer-form' );
+
+			if ( form ) {
+				form.after( error );
+			} else {
+				element
+					.querySelector( '.imgp__layer-body' )
+					?.appendChild( error );
+			}
 		}
+
+		field?.setAttribute( 'aria-invalid', 'true' );
+		field?.setAttribute( 'aria-describedby', error.id );
 
 		error.textContent =
 			message ||
 			this.host.runtime.i18n.layerFailed ||
 			'That could not be sent. Please try again.';
+
+		if ( element.scrollHeight > element.clientHeight ) {
+			error.scrollIntoView( { block: 'nearest' } );
+		}
 	}
 
 	/**

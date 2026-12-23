@@ -74,6 +74,13 @@ echo PHP_EOL . '# What the audio widget’s choices become' . PHP_EOL;
 
 $audio = new AudioWidget();
 
+$said = $audio->attributes_from( array(
+	'tracks'   => array( array( 'label' => 'Español', 'srclang' => 'es', 'src' => array( 'url' => 'https://example.test/es.vtt' ) ) ),
+	'chapters' => array( array( 'start' => '1:30', 'title' => 'Tema' ) ),
+) );
+check( 'an audio offers a transcript and chapters too', 'repeater' === ( $audio_controls['tracks']['type'] ?? '' ) && 'repeater' === ( $audio_controls['chapters']['type'] ?? '' ) );
+check( 'and hands them on', 'https://example.test/es.vtt' === ( $said['tracks'][0]['src'] ?? '' ) && 'Tema' === ( $said['chapters'][0]['title'] ?? '' ) );
+
 $from_library = $audio->attributes_from( array(
 	'source'        => 'library',
 	'media'         => array( 'id' => 77, 'url' => 'https://example.test/uploads/track.mp3' ),
@@ -189,6 +196,17 @@ check( 'a library track by id', 77 === ( $items['items'][0]['id'] ?? 0 ) );
 check( 'a track by address when no file is chosen', 'https://cdn.example.test/two.mp3' === ( $items['items'][1]['src'] ?? '' ) && 'B' === ( $items['items'][1]['artist'] ?? '' ) );
 check( 'a row with neither is dropped', 2 === count( $items['items'] ) );
 check( 'the heading and the layout', 'Album' === $items['heading'] && 'grid' === $items['layout'] );
+check( 'a heading at the level it had', 3 === $items['headingLevel'] && 2 === $list->attributes_from( array( 'heading_level' => '2' ) )['headingLevel'] );
+
+$read = $list->attributes_from( array( 'items' => array( array(
+	'media'     => array( 'id' => 77, 'url' => 'https://example.test/uploads/track.mp3' ),
+	'subtitles' => array( 'url' => 'https://example.test/uploads/track.vtt' ),
+	'srclang'   => 'es',
+	'chapters'  => "0:00 Intro\n1:30 Tema",
+) ) ) )['items'][0];
+check( 'each track with its own subtitles', 'https://example.test/uploads/track.vtt' === ( $read['tracks'][0]['src'] ?? '' ) && 'es' === ( $read['tracks'][0]['srclang'] ?? '' ), json_encode( $read ) );
+check( 'and chapters, written one a line', array( '0:00', '1:30' ) === array_column( $read['chapters'], 'start' ) && 'Tema' === ( $read['chapters'][1]['title'] ?? '' ), json_encode( $read ) );
+check( 'and a track without them has none', array() === $items['items'][0]['tracks'] && array() === $items['items'][0]['chapters'] );
 $course = $list->attributes_from( array( 'course' => 'yes', 'course_sequential' => 'yes' ) );
 check( 'a course, one lesson at a time', true === $course['course'] && true === $course['courseSequential'] );
 check( 'named after the widget, so lessons can come and go', 'el3f9a2c1' === $course['courseKey'] );

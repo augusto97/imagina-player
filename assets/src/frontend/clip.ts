@@ -58,12 +58,16 @@ export function clipForm( host: ClipHost ): HTMLFormElement {
 		row.className = 'imgp__clip-row';
 		name.textContent = label;
 		input.type = 'text';
+		// Its own name: the label holds the button too, and lent it both.
+		input.setAttribute( 'aria-label', label );
 		input.className = 'imgp__search-input imgp__clip-input';
 		input.inputMode = 'numeric';
 		input.value = formatTime( value );
 		set.type = 'button';
 		set.className = 'imgp__clip-now';
 		set.textContent = i18n.clipNow ?? 'Now';
+		// Two buttons that say the same, and which end each one sets.
+		set.setAttribute( 'aria-label', `${ label }: ${ set.textContent }` );
 		set.addEventListener( 'click', () => {
 			input.value = formatTime( now() );
 		} );
@@ -91,6 +95,7 @@ export function clipForm( host: ClipHost ): HTMLFormElement {
 
 	link.type = 'text';
 	link.readOnly = true;
+	link.setAttribute( 'aria-label', title.textContent ?? '' );
 	link.className = 'imgp__search-input imgp__clip-link';
 	link.hidden = true;
 

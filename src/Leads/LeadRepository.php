@@ -206,6 +206,40 @@ class LeadRepository {
 	}
 
 	/**
+	 * What somebody has given, on every list, for them to be told.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function of( string $email, int $limit, int $offset ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- own table.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . self::table_name() . ' WHERE email = %s ORDER BY id LIMIT %d OFFSET %d', $email, $limit, $offset ), ARRAY_A );
+
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
+	 * And for it to be forgotten.
+	 *
+	 * @return int How many rows there were.
+	 */
+	public function forget( string $email ): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- own table.
+		return (int) $wpdb->delete( self::table_name(), array( 'email' => $email ), array( '%s' ) );
+	}
+
+	/** Every address given longer ago than that. */
+	public function purge( int $days ): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- own table.
+		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table_name() . ' WHERE created_at < %s', gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
+	}
+
+	/**
 	 * Put an address in line to be sent on, from the beginning.
 	 *
 	 * In the row itself. Each address used to be a cron event of its own, and

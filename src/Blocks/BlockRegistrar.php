@@ -95,6 +95,10 @@ final class BlockRegistrar {
 						'type'    => 'string',
 						'default' => '',
 					),
+					'headingLevel' => array(
+						'type'    => 'number',
+						'default' => 3,
+					),
 					'preset'    => array(
 						'type'    => 'string',
 						'default' => Settings::DEFAULT_PRESET,

@@ -34,6 +34,9 @@ final class PlayerShortcode {
 	/** `class="…"` is what every other shortcode takes; `class_name` nobody guesses. */
 	private const CLASS_ALIAS = 'class';
 
+	/** The files of subtitles, which are `tracks` only to a browser. */
+	private const SUBTITLES_ALIAS = 'subtitles';
+
 	public function hooks(): void {
 		add_shortcode( self::TAG, array( $this, 'render' ) );
 	}
@@ -70,6 +73,8 @@ final class PlayerShortcode {
 		$defaults[ self::FIELD_ALIAS ] = null;
 		$defaults[ self::CLASS_ALIAS ] = null;
 
+		$defaults[ self::SUBTITLES_ALIAS ] = null;
+
 		$atts = shortcode_atts( $defaults, array_change_key_case( $atts, CASE_LOWER ), self::TAG );
 
 		$mapped = array();
@@ -88,6 +93,13 @@ final class PlayerShortcode {
 			if ( empty( $mapped['src'] ) && ! empty( $atts[ $alias ] ) ) {
 				$mapped['src'] = $atts[ $alias ];
 			}
+		}
+
+		// Lists, which a shortcode writes as text.
+		$mapped['tracks'] = Attributes::tracks_from_text( (string) ( $atts[ self::SUBTITLES_ALIAS ] ?? '' ) );
+
+		if ( isset( $mapped['chapters'] ) ) {
+			$mapped['chapters'] = Attributes::chapters_from_text( (string) $mapped['chapters'] );
 		}
 
 		if ( empty( $mapped['sourceField'] ) && ! empty( $atts[ self::FIELD_ALIAS ] ) ) {

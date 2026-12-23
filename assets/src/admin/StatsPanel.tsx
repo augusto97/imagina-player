@@ -623,6 +623,7 @@ export function StatsPanel( { settings, onChange }: PanelProps ) {
 
 				<div className="imgpa-row">
 					<Select
+						name={ __( 'Period', 'imagina-player' ) }
 						value={ String( days ) }
 						onChange={ ( value ) => {
 							setDays( Number( value ) );

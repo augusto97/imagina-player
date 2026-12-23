@@ -499,12 +499,27 @@ final class PlayerRenderer {
 		 * reads the same cues. It is a panel under the picture rather than
 		 * a box on the bar, so it is printed with the bars, in the flow.
 		 */
-		$parts['transcript'] = $track->is_video()
-			&& ! $track->is_provider()
-			&& array() !== (array) ( $atts['tracks'] ?? array() )
-			&& ! empty( $video_config['show_transcript'] )
-			? $this->part_transcript()
-			: '';
+		$has_tracks   = array() !== (array) $atts['tracks'];
+		$has_chapters = array() !== (array) $atts['chapters'];
+
+		/*
+		 * Audio has nowhere to put a subtitle, so what is said in it is only
+		 * ever this: an author who gives an episode its text wants it read.
+		 * It has no bar to put its chapters on either, and they are a list.
+		 */
+		$reads = $track->is_video()
+			? ! $track->is_provider() && ! empty( $video_config['show_transcript'] )
+			: 'button' !== $skin;
+
+		$parts['transcript'] = '';
+
+		if ( ! $track->is_video() && $reads && ( $has_chapters || $this->list_chapters ) ) {
+			$parts['transcript'] .= $this->part_chapters( (array) $atts['chapters'] );
+		}
+
+		if ( $reads && ( $has_tracks || $this->list_tracks ) ) {
+			$parts['transcript'] .= $this->part_transcript( $track, $atts );
+		}
 
 		if ( 'button' === $layout ) {
 			$parts['play'] = $this->part_play( $id . '-name', $track->title, (string) $atts['buttonLabel'] );
@@ -736,15 +751,10 @@ final class PlayerRenderer {
 				continue;
 			}
 
-			/*
-			 * The subtitles of a protected file are in the vault with it, and
-			 * are asked for as it is: with a link, for somebody it opens for.
-			 */
-			$kept = ProtectedMedia::subtitle( (string) $subtitle['src'], $track->attachment_id );
-			$src  = esc_url( $kept > 0 ? (string) wp_get_attachment_url( $kept ) : CaptionController::track_url( (string) $subtitle['src'] ) );
+			$src = esc_url( self::subtitle_url( $subtitle, $track->attachment_id ) );
 
 			if ( self::$inline_captions ) {
-				$vtt = $kept > 0 ? Captions::read_file( (string) get_attached_file( $kept ) ) : Captions::read( (string) $subtitle['src'] );
+				$vtt = self::subtitle_text( $subtitle, $track->attachment_id );
 
 				if ( null === $vtt ) {
 					++self::$linked_captions;
@@ -793,6 +803,39 @@ final class PlayerRenderer {
 		}
 
 		return $html;
+	}
+
+	/**
+	 * Where the browser asks for a subtitle file.
+	 *
+	 * The subtitles of a protected file are in the vault with it, and are
+	 * asked for as it is: with a link, for somebody it opens for.
+	 *
+	 * @param array<string, mixed> $subtitle Sanitised subtitle.
+	 * @param int                  $media_id The file it belongs to.
+	 */
+	public static function subtitle_url( array $subtitle, int $media_id ): string {
+		$kept = ProtectedMedia::subtitle( (string) $subtitle['src'], $media_id );
+
+		return $kept > 0 ? (string) wp_get_attachment_url( $kept ) : CaptionController::track_url( (string) $subtitle['src'] );
+	}
+
+	/**
+	 * What the file says, as WebVTT, when it is one of this site's.
+	 *
+	 * @param array<string, mixed> $subtitle Sanitised subtitle.
+	 * @param int                  $media_id The file it belongs to.
+	 */
+	private static function subtitle_text( array $subtitle, int $media_id ): ?string {
+		$kept = ProtectedMedia::subtitle( (string) $subtitle['src'], $media_id );
+
+		if ( $kept <= 0 ) {
+			return Captions::read( (string) $subtitle['src'] );
+		}
+
+		$text = Captions::read_file( (string) get_attached_file( $kept ) );
+
+		return null !== $text && Captions::is_srt( (string) $subtitle['src'] ) ? Captions::srt_to_vtt( $text ) : $text;
 	}
 
 	/**
@@ -1058,14 +1101,17 @@ final class PlayerRenderer {
 		// A provider video may carry the provider's own subtitles, which this
 		// bar can switch; the button starts hidden and the browser shows it
 		// once the provider has said there are any.
-		if ( ( $provider || array() !== (array) ( $atts['tracks'] ?? array() ) ) && ! empty( $video_config['show_captions'] ) ) {
+		$tracks   = $this->list_tracks || array() !== (array) ( $atts['tracks'] ?? array() );
+		$chapters = $this->list_chapters || array() !== (array) ( $atts['chapters'] ?? array() );
+
+		if ( ( $provider || $tracks ) && ! empty( $video_config['show_captions'] ) ) {
 			$buttons['captions'] = array(
 				'icons' => array( 'cc' ),
 				'label' => __( 'Subtitles', 'imagina-player' ),
 			);
 		}
 
-		if ( array() !== (array) ( $atts['chapters'] ?? array() ) && ! empty( $video_config['show_chapters'] ) ) {
+		if ( $chapters && ! empty( $video_config['show_chapters'] ) ) {
 			$buttons['chapters'] = array(
 				'icons' => array( 'chapters' ),
 				'label' => __( 'Chapters', 'imagina-player' ),
@@ -1077,7 +1123,7 @@ final class PlayerRenderer {
 		 * carries subtitles, because that is the text it searches — there is
 		 * nothing to index on the server and nothing extra to fetch.
 		 */
-		if ( array() !== (array) ( $atts['tracks'] ?? array() ) && ! empty( $video_config['show_search'] ) ) {
+		if ( $tracks && ! empty( $video_config['show_search'] ) ) {
 			$buttons['search'] = array(
 				'icons' => array( 'search' ),
 				'label' => __( 'Search what is said', 'imagina-player' ),
@@ -1194,7 +1240,12 @@ final class PlayerRenderer {
 			data-layer="<?php echo esc_attr( (string) wp_json_encode( array( 'type' => $type, 'at' => $layer['at'], 'until' => $layer['until'] ?? 0 ) ) ); ?>"
 			role="<?php echo 'bar' === $type ? 'complementary' : 'dialog'; ?>"
 			<?php echo 'bar' === $type ? '' : 'aria-modal="false"'; ?>
-			aria-labelledby="<?php echo esc_attr( $id ); ?>-t"
+			<?php
+			// Named by its title, or by what its button says when it has none.
+			echo '' !== $layer['title']
+				? 'aria-labelledby="' . esc_attr( $id ) . '-t"'
+				: 'aria-label="' . esc_attr( (string) $layer['button'] ) . '"';
+			?>
 			hidden
 		>
 			<div class="imgp__layer-body">
@@ -1429,23 +1480,97 @@ final class PlayerRenderer {
 	}
 
 	/**
-	 * The transcript panel, closed, and empty until opened.
-	 *
-	 * Rendered by the server so the control exists without the script; the
-	 * lines come from the subtitle tracks the browser loads, so there is
-	 * nothing to print here but the frame for them.
+	 * Whether other items of the list this player plays carry subtitles or
+	 * chapters: the first one may have none, and what shows them has to be
+	 * there for the one that does.
 	 */
-	private function part_transcript(): string {
+	private bool $list_tracks = false;
+
+	private bool $list_chapters = false;
+
+	/** Draw this player for a list, any item of which may bring its own text. */
+	public function for_list( bool $tracks, bool $chapters ): self {
+		$this->list_tracks   = $tracks;
+		$this->list_chapters = $chapters;
+
+		return $this;
+	}
+
+	/**
+	 * The chapters of an audio player: a list to jump about in, closed until
+	 * opened, with the one that is playing named beside its title.
+	 *
+	 * @param array<int, array<string, mixed>> $chapters Sanitised chapters.
+	 */
+	private function part_chapters( array $chapters ): string {
+		$rows = '';
+
+		foreach ( $chapters as $chapter ) {
+			$rows .= sprintf(
+				'<li><button type="button" class="imgp__cue" data-at="%s"><span class="imgp__cue-at">%s</span><span class="imgp__cue-said">%s</span></button></li>',
+				esc_attr( (string) round( (float) $chapter['start'], 3 ) ),
+				esc_html( $this->moment( (float) $chapter['start'] ) ),
+				esc_html( (string) $chapter['title'] )
+			);
+		}
+
 		return sprintf(
-			'<details class="imgp__transcript"><summary class="imgp__transcript-summary">%s <span class="imgp__transcript-count"></span></summary>'
+			'<details class="imgp__transcript imgp__chapters"%s><summary class="imgp__transcript-summary">%s <span class="imgp__transcript-count">%s</span><span class="imgp__chapters-now"></span></summary>'
+			. '<div class="imgp__transcript-panel"><ol class="imgp__transcript-body">%s</ol></div></details>',
+			array() === $chapters ? ' hidden' : '',
+			esc_html__( 'Chapters', 'imagina-player' ),
+			array() === $chapters ? '' : esc_html( (string) count( $chapters ) ),
+			$rows
+		);
+	}
+
+	/**
+	 * What is said, to read: closed until opened.
+	 *
+	 * The words are in the page, for whoever cannot hear it, whoever would
+	 * rather read, and whatever reads pages. The script puts lines to press
+	 * in their place, from the subtitles the browser loads, the first time it
+	 * is opened. A file that lives on another site is only read there.
+	 *
+	 * @param array<string, mixed> $atts Sanitised attributes.
+	 */
+	private function transcript_text( Track $track, array $atts ): string {
+		$tracks = array_values( array_filter( (array) $atts['tracks'], static fn( $one ): bool => is_array( $one ) && 'descriptions' !== $one['kind'] ) );
+		$main   = array_values( array_filter( $tracks, static fn( array $one ): bool => ! empty( $one['default'] ) ) )[0] ?? $tracks[0] ?? null;
+		$text   = null === $main ? null : self::subtitle_text( $main, $track->attachment_id );
+		$rows   = '';
+
+		foreach ( null === $text ? array() : Captions::transcript( $text ) as $line ) {
+			$rows .= sprintf(
+				'<li class="imgp__cue"><span class="imgp__cue-at">%s</span><span class="imgp__cue-said">%s</span></li>',
+				esc_html( $this->moment( $line['at'] ) ),
+				esc_html( $line['text'] )
+			);
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * The panel the text goes in.
+	 *
+	 * Rendered by the server so the control exists without the script.
+	 *
+	 * @param array<string, mixed> $atts Sanitised attributes.
+	 */
+	private function part_transcript( Track $track, array $atts ): string {
+		return sprintf(
+			'<details class="imgp__transcript"%s><summary class="imgp__transcript-summary">%s <span class="imgp__transcript-count"></span></summary>'
 			. '<div class="imgp__transcript-panel"><div class="imgp__transcript-tools">'
 			. '<input type="search" class="imgp__transcript-search" placeholder="%s" aria-label="%s" />'
 			. '<label class="imgp__transcript-follow"><input type="checkbox" checked /> %s</label></div>'
-			. '<p class="imgp__transcript-note" role="status" hidden></p><ol class="imgp__transcript-body"></ol></div></details>',
+			. '<p class="imgp__transcript-note" role="status" hidden></p><ol class="imgp__transcript-body">%s</ol></div></details>',
+			array() === (array) $atts['tracks'] ? ' hidden' : '',
 			esc_html__( 'Transcript', 'imagina-player' ),
 			esc_attr__( 'Search the transcript', 'imagina-player' ),
 			esc_attr__( 'Search the transcript', 'imagina-player' ),
-			esc_html__( 'Follow the video', 'imagina-player' )
+			$track->is_video() ? esc_html__( 'Follow the video', 'imagina-player' ) : esc_html__( 'Follow the audio', 'imagina-player' ),
+			$this->transcript_text( $track, $atts )
 		);
 	}
 
@@ -1774,7 +1899,7 @@ final class PlayerRenderer {
 		?>
 		<div class="imgp__logo" style="--imgp-logo-height:<?php echo esc_attr( (string) $height ); ?>px">
 			<?php if ( '' !== $link ) : ?>
-				<a href="<?php echo esc_url( $link ); ?>" rel="noopener">
+				<a href="<?php echo esc_url( $link ); ?>" rel="noopener" aria-label="<?php echo esc_attr( (string) get_bloginfo( 'name' ) ); ?>">
 			<?php endif; ?>
 			<img src="<?php echo esc_url( $logo ); ?>" alt="" loading="lazy" decoding="async" />
 			<?php if ( '' !== $link ) : ?>
@@ -1875,7 +2000,7 @@ final class PlayerRenderer {
 				<button
 					type="button"
 					class="imgp__speed"
-					aria-label="<?php esc_attr_e( 'Playback speed', 'imagina-player' ); ?>"
+					aria-label="<?php echo esc_attr( __( 'Playback speed', 'imagina-player' ) . ': 1×' ); ?>"
 				>1&times;</button>
 			<?php endif; ?>
 
@@ -2049,6 +2174,11 @@ final class PlayerRenderer {
 			'<div class="imgp imgp--empty"><p>%s</p></div>',
 			esc_html__( 'Imagina Player: no audio file selected.', 'imagina-player' )
 		);
+	}
+
+	/** Where in the file something is, which may well be its first second. */
+	private function moment( float $seconds ): string {
+		return $seconds < 1 ? '0:00' : $this->format_time( floor( $seconds ) );
 	}
 
 	public function format_time( float $seconds ): string {

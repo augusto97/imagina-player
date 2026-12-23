@@ -286,6 +286,10 @@ export class Player {
 			void this.setupLayers();
 		}
 
+		if ( this.element && this.root.querySelector( '.imgp__transcript' ) ) {
+			void this.setupReading( this.element );
+		}
+
 		instances.add( this );
 	}
 
@@ -379,6 +383,8 @@ export class Player {
 
 		on( 'loadedmetadata', () => this.onDurationKnown() );
 		on( 'durationchange', () => this.onDurationKnown() );
+		// However it was changed: the button, the slider, a key, the phone.
+		on( 'volumechange', () => this.syncVolumeUi() );
 		on( 'timeupdate', this.onTimeUpdate );
 		on( 'play', () => this.onPlay() );
 		on( 'pause', () => this.onPause() );
@@ -427,7 +433,6 @@ export class Player {
 
 		this.listen( this.muteButton, 'click', () => {
 			this.media.muted = ! this.media.muted;
-			this.syncVolumeUi();
 		} );
 
 		this.listen( this.volumeSlider, 'input', () => {
@@ -435,7 +440,6 @@ export class Player {
 
 			this.media.volume = clamp( value, 0, 1 );
 			this.media.muted = value === 0;
-			this.syncVolumeUi();
 		} );
 
 		this.listen( this.speedButton, 'click', () => {
@@ -749,6 +753,30 @@ export class Player {
 			} );
 		} catch {
 			// The player stays where it is, which is where it was anyway.
+		}
+	}
+
+	/**
+	 * The transcript and the chapters under the player, when it has any.
+	 * @param element
+	 */
+	private async setupReading( element: HTMLMediaElement ): Promise< void > {
+		const { read } = await twice(
+			() =>
+				import( /* webpackChunkName: "imagina-reading" */ './reading' )
+		).catch( () => ( { read: null } ) );
+
+		if ( read && ! this.destroyed ) {
+			this.onDestroy(
+				read( {
+					root: this.root,
+					element,
+					media: this.media,
+					i18n: this.runtime.i18n,
+					chapters: this.config.chapters,
+					seekTo: ( seconds ) => this.seekTo( seconds ),
+				} )
+			);
 		}
 	}
 
@@ -1227,8 +1255,18 @@ export class Player {
 			}
 		}
 
-		if ( this.speedButton ) {
-			this.speedButton.textContent = `${ rate }×`;
+		const button = this.speedButton;
+
+		if ( button ) {
+			// Its name ends in the speed, as the server wrote it.
+			button.textContent = `${ rate }×`;
+			button.setAttribute(
+				'aria-label',
+				( button.getAttribute( 'aria-label' ) ?? '' ).replace(
+					/\S+$/,
+					button.textContent
+				)
+			);
 		}
 	}
 

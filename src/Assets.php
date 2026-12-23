@@ -291,8 +291,10 @@ final class Assets {
 				'clipReplay' => __( 'Replay clip', 'imagina-player' ),
 				'clipContinue' => __( 'Keep watching', 'imagina-player' ),
 				'layerFailed' => __( 'That could not be sent. Please try again.', 'imagina-player' ),
+				'emailMissing' => __( 'Write your email address first.', 'imagina-player' ),
+				'emailWrong' => __( 'That does not look like an email address.', 'imagina-player' ),
 				'searchPlaceholder' => __( 'Search what is said', 'imagina-player' ),
-				'searchEmpty' => __( 'The subtitles for this video have not loaded yet.', 'imagina-player' ),
+				'searchEmpty' => __( 'The subtitles have not loaded yet.', 'imagina-player' ),
 				'searchNone' => __( 'Nothing found.', 'imagina-player' ),
 				'speed' => __( 'Speed', 'imagina-player' ),
 				'speedNormal' => __( 'Normal', 'imagina-player' ),
@@ -323,6 +325,8 @@ final class Assets {
 				'retry' => __( 'Try again', 'imagina-player' ),
 				'watchThere' => __( 'Open it where it is published', 'imagina-player' ),
 				'courseErase' => __( 'Erase my progress?', 'imagina-player' ),
+				/* translators: %s: the title of the track that has just started */
+				'nowPlaying' => __( 'Now playing: %s', 'imagina-player' ),
 			),
 		);
 	}

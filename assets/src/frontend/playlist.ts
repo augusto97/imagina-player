@@ -10,9 +10,10 @@
  * their volume, their speed and their place in the page.
  */
 
+import { TEXT_CHANGED } from './marks';
 import type { Player } from './player';
 import type { TrackChange } from './types';
-import { twice } from './utils';
+import { glide, twice } from './utils';
 
 /** Where the last track played is remembered, per playlist. */
 const RESUME_KEY = 'imagina-player-playlist';
@@ -28,6 +29,9 @@ export class Playlist {
 
 	/** The list itself, which the sideways layouts scroll. */
 	private readonly list: HTMLElement | null;
+
+	/** Where what starts by itself is said. */
+	private readonly now: HTMLElement | null;
 
 	private current = 0;
 
@@ -63,6 +67,8 @@ export class Playlist {
 		this.list = root.querySelector< HTMLElement >(
 			'.imgp-playlist__items'
 		);
+
+		this.now = root.querySelector< HTMLElement >( '.imgp-playlist__now' );
 
 		this.bindClicks();
 		this.bindAdvance();
@@ -186,6 +192,7 @@ export class Playlist {
 				// that just ended counts as watched by now.
 				if ( ! this.gate || this.gate( this.current + 1 ) ) {
 					this.play( this.current + 1 );
+					this.announce();
 				}
 
 				return;
@@ -195,6 +202,7 @@ export class Playlist {
 
 			if ( 'loop' === behaviour ) {
 				this.play( 0 );
+				this.announce();
 			} else if ( 'reset' === behaviour ) {
 				this.play( 0, false );
 			}
@@ -235,6 +243,8 @@ export class Playlist {
 		this.name( index );
 		this.write( track );
 		this.player.loadTrack( track, autoplay );
+		this.retext( track );
+
 		this.remember( index );
 		this.reveal( index );
 		this.onPlay?.( index );
@@ -298,6 +308,58 @@ export class Playlist {
 	}
 
 	/**
+	 * Say what has started by itself, for whoever cannot see it: until then
+	 * all that had changed was the sound. What somebody presses, they know.
+	 */
+	private announce(): void {
+		if ( this.now ) {
+			this.now.textContent = (
+				window.imaginaPlayer?.i18n.nowPlaying ?? 'Now playing: %s'
+			).replace( '%s', this.tracks[ this.current ]?.title ?? '' );
+		}
+	}
+
+	/**
+	 * Its subtitles in place of the last one's, and its chapters.
+	 *
+	 * Lessons two and on had neither: a list handed the player a file and a
+	 * title, and the subtitles somebody had written stayed with nobody.
+	 * @param track
+	 */
+	private retext( track: TrackChange ): void {
+		const { root, media, config } = this.player;
+		const chapters = track.chapters ?? [];
+
+		// Kept as well as told: what shows them may still be on its way.
+		config.chapters = chapters;
+
+		if ( config.video ) {
+			config.video.chapters = chapters;
+		}
+
+		if ( media instanceof HTMLMediaElement ) {
+			media
+				.querySelectorAll( 'track' )
+				.forEach( ( old ) => old.remove() );
+
+			for ( const one of track.tracks ?? [] ) {
+				const node = document.createElement( 'track' );
+
+				Object.assign( node, one );
+				media.appendChild( node );
+
+				if ( one.default ) {
+					node.track.mode = 'showing';
+				}
+			}
+		}
+
+		root.dispatchEvent(
+			new CustomEvent( TEXT_CHANGED, { detail: chapters } )
+		);
+	}
+
+	/**
 	 * Which track the player holds, counted from one, for a link to a moment
 	 * of it.
 	 * @param index
@@ -330,26 +392,25 @@ export class Playlist {
 		const item = link.parentElement ?? link;
 
 		// A list beside the picture scrolls down; a rail or slider along.
+		// Measured on screen rather than from `offsetTop`, which counts from
+		// further up than the list, or `offsetLeft`, which reads the wrong
+		// way round in a right-to-left one.
+		const box = list.getBoundingClientRect();
+		const rect = item.getBoundingClientRect();
+
 		if ( list.scrollHeight > list.clientHeight + 1 ) {
-			list.scrollTo( {
-				top:
-					item.offsetTop -
-					list.clientHeight / 2 +
-					item.offsetHeight / 2,
-				behavior: 'smooth',
+			list.scrollBy( {
+				top: rect.top + rect.height / 2 - ( box.top + box.height / 2 ),
+				behavior: glide(),
 			} );
 
 			return;
 		}
 
-		// Measured on screen rather than from `offsetLeft`, which reads the
-		// wrong way round in a right-to-left list.
-		const box = list.getBoundingClientRect();
-		const rect = item.getBoundingClientRect();
 		const centre =
 			rect.left + rect.width / 2 - ( box.left + box.width / 2 );
 
-		list.scrollBy( { left: centre, behavior: 'smooth' } );
+		list.scrollBy( { left: centre, behavior: glide() } );
 	}
 
 	/**
@@ -434,7 +495,7 @@ export class Playlist {
 
 			list.scrollBy( {
 				left: sign * ahead( target ),
-				behavior: 'smooth',
+				behavior: glide(),
 			} );
 		};
 

@@ -456,12 +456,28 @@ class Extras {
 			}
 		};
 
+		// Tab goes on to what is next on the page, and an open menu left
+		// behind covered it.
+		const onLeave = ( event: FocusEvent ): void => {
+			const next = event.relatedTarget as Node | null;
+
+			if (
+				next &&
+				! menu.contains( next ) &&
+				! this.button.contains( next )
+			) {
+				this.close( false );
+			}
+		};
+
 		document.addEventListener( 'keydown', onKey );
 		document.addEventListener( 'pointerdown', onPointer );
+		menu.addEventListener( 'focusout', onLeave );
 
 		this.dismiss = () => {
 			document.removeEventListener( 'keydown', onKey );
 			document.removeEventListener( 'pointerdown', onPointer );
+			menu.removeEventListener( 'focusout', onLeave );
 			this.dismiss = null;
 		};
 	}

@@ -453,7 +453,7 @@ check( 'the search panel opens from the gear', true === ( $r['searchPanel']['ope
 check( 'tall enough to use, and inside the picture', ( $r['searchPanel']['height'] ?? 0 ) >= 60 && true === ( $r['searchPanel']['inside'] ?? false ), $json( $r['searchPanel'] ?? null ) );
 
 echo '## A wide video' . PHP_EOL;
-check( 'skip, speed, chapters and search are on the bar', array() === array_diff( array( 'Rewind 15 seconds', 'Forward 15 seconds', 'Playback speed', 'Chapters', 'Search what is said' ), (array) ( $r['wideButtons'] ?? array() ) ), $json( $r['wideButtons'] ?? null ) );
+check( 'skip, speed, chapters and search are on the bar', array() === array_diff( array( 'Rewind 15 seconds', 'Forward 15 seconds', 'Playback speed: 1×', 'Chapters', 'Search what is said' ), (array) ( $r['wideButtons'] ?? array() ) ), $json( $r['wideButtons'] ?? null ) );
 check( 'still one row', ( $r['wideBarHeight'] ?? 99 ) <= 44, $json( $r['wideBarHeight'] ?? null ) );
 check( 'with the title over the picture', true === ( $r['wideTitleOnTop'] ?? false ) );
 

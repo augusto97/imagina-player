@@ -8,7 +8,7 @@
 
 import type { Player } from './player';
 import type { Playlist } from './playlist';
-import { formatTime } from './utils';
+import { formatTime, glide } from './utils';
 
 const SELECTOR = '[data-imagina-player]';
 
@@ -123,7 +123,7 @@ export function jump(
 			window.innerHeight || document.documentElement.clientHeight;
 
 		if ( box.top < 0 || box.bottom > viewport ) {
-			root.scrollIntoView( { block: 'center', behavior: 'smooth' } );
+			root.scrollIntoView( { block: 'center', behavior: glide() } );
 		}
 	} );
 }

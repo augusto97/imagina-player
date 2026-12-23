@@ -30,6 +30,8 @@ import { __, sprintf } from '@wordpress/i18n';
 import { WaveformNotice } from './waveform-notice';
 import { AccessPanel } from './access-panel';
 import { clock, merge, seconds, toItem } from './playlist-items';
+import { down, gear, list as listIcon, up } from './icons';
+import { ChapterList, SubtitleList } from './track-lists';
 import type { Item, Selected } from './playlist-items';
 
 interface PlaylistAttributes {
@@ -84,6 +86,66 @@ function presets(): Preset[] {
 	);
 }
 
+/** The files the player of this plugin draws with a picture. */
+const FILM = /\.(mp4|m4v|webm|mov|ogv|mkv|m3u8)(?:[?#]|$)/i;
+const ELSEWHERE = /(?:youtube\.com|youtu\.be|vimeo\.com)\//i;
+
+/**
+ * What is said in one entry, and its chapters.
+ *
+ * Folded, since most lists have neither: an entry's details are its artist
+ * and its cover before they are its subtitles.
+ * @param props
+ * @param props.item
+ * @param props.onChange
+ */
+function Texts( {
+	item,
+	onChange,
+}: {
+	item: Item;
+	onChange: ( next: Partial< Item > ) => void;
+} ) {
+	const src = item.src ?? '';
+	const shared = {
+		attributes: {
+			src,
+			attachmentId: item.id ?? 0,
+			tracks: item.tracks ?? [],
+			chapters: item.chapters ?? [],
+		},
+		setAttributes: onChange,
+	};
+
+	return (
+		<>
+			{ ! ELSEWHERE.test( src ) && (
+				<details className="imgp-playlist-editor__fold">
+					<summary>
+						{ __( 'Subtitles or transcript', 'imagina-player' ) }
+						{ item.tracks?.length
+							? ` (${ item.tracks.length })`
+							: '' }
+					</summary>
+					<SubtitleList
+						{ ...shared }
+						medium={ FILM.test( src ) ? 'video' : 'audio' }
+					/>
+				</details>
+			) }
+			<details className="imgp-playlist-editor__fold">
+				<summary>
+					{ __( 'Chapters', 'imagina-player' ) }
+					{ item.chapters?.length
+						? ` (${ item.chapters.length })`
+						: '' }
+				</summary>
+				<ChapterList { ...shared } />
+			</details>
+		</>
+	);
+}
+
 export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 	const blockProps = useBlockProps( { className: 'imgp-playlist-editor' } );
 	const items = attributes.items ?? [];
@@ -123,7 +185,7 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 		return (
 			<div { ...blockProps }>
 				<MediaPlaceholder
-					icon="playlist-audio"
+					icon={ listIcon }
 					labels={ {
 						title: __( 'Imagina Playlist', 'imagina-player' ),
 						instructions: __(
@@ -201,6 +263,26 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 							setAttributes( { heading: value } )
 						}
 					/>
+					{ Boolean( attributes.heading ) && (
+						<SelectControl
+							__nextHasNoMarginBottom
+							label={ __( 'Heading level', 'imagina-player' ) }
+							help={ __(
+								'One below the heading of the part of the page it is in, so those who move by headings find it in its place.',
+								'imagina-player'
+							) }
+							value={ String( attributes.headingLevel ?? 3 ) }
+							options={ [ 2, 3, 4, 5, 6 ].map( ( level ) => ( {
+								value: String( level ),
+								label: `H${ level }`,
+							} ) ) }
+							onChange={ ( value: string ) =>
+								setAttributes( {
+									headingLevel: Number( value ),
+								} )
+							}
+						/>
+					) }
 					<SelectControl
 						__nextHasNoMarginBottom
 						label={ __( 'Layout', 'imagina-player' ) }
@@ -366,7 +448,7 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 						<div className="imgp-playlist-editor__actions">
 							<Button
 								size="small"
-								icon="admin-generic"
+								icon={ gear }
 								label={ __( 'Details', 'imagina-player' ) }
 								isPressed={ open === index }
 								onClick={ () => {
@@ -376,14 +458,14 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 							/>
 							<Button
 								size="small"
-								icon="arrow-up-alt2"
+								icon={ up }
 								label={ __( 'Move up', 'imagina-player' ) }
 								disabled={ 0 === index }
 								onClick={ () => move( index, -1 ) }
 							/>
 							<Button
 								size="small"
-								icon="arrow-down-alt2"
+								icon={ down }
 								label={ __( 'Move down', 'imagina-player' ) }
 								disabled={ index === items.length - 1 }
 								onClick={ () => move( index, 1 ) }
@@ -509,6 +591,12 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 										/>
 									</>
 								) }
+								<Texts
+									item={ item }
+									onChange={ ( next ) =>
+										patch( index, next )
+									}
+								/>
 							</div>
 						) }
 					</li>

@@ -178,7 +178,11 @@ export function PresetsPanel( { settings, onChange }: Props ) {
 				     audio and nothing else, so none of that could be seen
 				     before publishing a post with a video in it.
 				*/ }
-				<div className="imgpa-preview__medium" role="group">
+				<div
+					className="imgpa-preview__medium"
+					role="group"
+					aria-label={ __( 'Preview with', 'imagina-player' ) }
+				>
 					{ (
 						[
 							[ 'audio', __( 'Audio', 'imagina-player' ) ],

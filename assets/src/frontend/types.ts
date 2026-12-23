@@ -21,6 +21,8 @@ export interface PlayerConfig {
 	canCompute: boolean;
 	/** Attachment ID when the file is served through a signed, expiring link. */
 	protectedId: number;
+	/** Those of another item, once a list has put one in. */
+	chapters?: Array< { start: number; title: string } >;
 	/** Present only for video. Its absence is what keeps the video chunk unloaded. */
 	video?: VideoConfig;
 	/** Present only when the site counts plays. */
@@ -191,6 +193,15 @@ export interface TrackChange {
 	protectedId?: number;
 	/** A video's still, shown until it starts. */
 	poster?: string;
+	/** What it says, and its parts, when the list gives it any. */
+	tracks?: Array< {
+		src: string;
+		srclang: string;
+		label: string;
+		kind: string;
+		default: boolean;
+	} >;
+	chapters?: Array< { start: number; title: string } >;
 	/** What this track's remembered state is keyed on; stable across loads. */
 	layerKey?: string;
 	/** How this track's plays are reported, when the site counts them. */
