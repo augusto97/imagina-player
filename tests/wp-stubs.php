@@ -97,6 +97,14 @@ function wp_cache_get( $k, $g = '' ) { return false; }
 function wp_cache_set( $k, $v, $g = '', $e = 0 ) { return true; }
 function wp_cache_delete( $k, $g = '' ) { return true; }
 function wp_schedule_single_event( $t, $h, $a = array() ) { $GLOBALS['stub_scheduled'][] = array( $h, $a ); $GLOBALS['stub_scheduled_at'][] = $t; return true; }
+if ( ! function_exists( 'wp_unschedule_event' ) ) {
+	function wp_unschedule_event( $timestamp, $hook, $args = array() ) {
+		foreach ( $GLOBALS['stub_scheduled'] ?? array() as $index => $event ) {
+			if ( $event[0] === $hook && $event[1] === $args ) { unset( $GLOBALS['stub_scheduled'][ $index ], $GLOBALS['stub_scheduled_at'][ $index ] ); return true; }
+		}
+		return false;
+	}
+}
 if ( ! function_exists( 'wp_next_scheduled' ) ) {
 	function wp_next_scheduled( $hook, $args = array() ) {
 		foreach ( $GLOBALS['stub_scheduled'] ?? array() as $event ) {
@@ -432,6 +440,14 @@ function get_posts( $args = array() ) {
 		foreach ( (array) ( $GLOBALS['stub_posts'] ?? array() ) as $id => $post ) {
 			// The search term is honoured, because a stub that returned every
 			// post let a search for the wrong word pass.
+			if ( isset( $args['post_parent'] ) && (int) $args['post_parent'] !== (int) ( $post['post_parent'] ?? 0 ) ) {
+				continue;
+			}
+
+			if ( isset( $args['post_mime_type'] ) && $args['post_mime_type'] !== ( $post['mime'] ?? '' ) ) {
+				continue;
+			}
+
 			if ( '' === $needle || str_contains( (string) ( $post['post_content'] ?? '' ), $needle ) ) {
 				$found[] = (int) $id;
 			}
@@ -739,6 +755,24 @@ if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
 
 		return 0;
 	}
+}
+
+// Every event of a hook, whatever it carries; the one above only finds the
+// ones that carry what it is given.
+if ( ! function_exists( 'wp_unschedule_hook' ) ) {
+	function wp_unschedule_hook( $hook ) {
+		$GLOBALS['stub_unscheduled'][] = $hook;
+
+		return 0;
+	}
+}
+
+if ( ! function_exists( 'delete_site_transient' ) ) {
+	function delete_site_transient( $key ) { return true; }
+}
+
+if ( ! function_exists( 'wp_cache_flush' ) ) {
+	function wp_cache_flush() { return true; }
 }
 
 if ( ! function_exists( 'wp_delete_file' ) ) {

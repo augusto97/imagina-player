@@ -25,6 +25,7 @@ use ImaginaPlayer\Player\Access;
 use ImaginaPlayer\Player\Attributes;
 use ImaginaPlayer\Player\Config;
 use ImaginaPlayer\Player\CourseProgress;
+use ImaginaPlayer\Player\Skins;
 use ImaginaPlayer\Protection\ProtectedMedia;
 use ImaginaPlayer\Protection\Vault;
 use ImaginaPlayer\Settings;
@@ -169,7 +170,15 @@ final class PlaylistRenderer {
 			+ $access
 		);
 
-		$tracks     = array_map( array( $this, 'client_track' ), $items );
+		$config = Config::resolve( Attributes::sanitize( array( 'preset' => (string) ( $atts['preset'] ?? Settings::DEFAULT_PRESET ) ) ) );
+
+		/*
+		 * Whether the player draws a waveform, which is whether its tracks
+		 * need theirs. Said by the first item, as the player itself does: the
+		 * list plays one medium at a time through one player.
+		 */
+		$waves      = ! $first['video'] && Skins::uses_waveform( Skins::resolve( (string) $config['skin'], false ) );
+		$tracks     = array_map( fn( array $item ): array => $this->client_track( $item, $waves ), $items );
 		$horizontal = in_array( $layout, self::HORIZONTAL, true );
 
 		/*
@@ -178,9 +187,7 @@ final class PlaylistRenderer {
 		 * accent that was not defined there, and came out as nothing at all.
 		 */
 		$style = Config::style_attribute(
-			Config::shared_variables(
-				Config::resolve( Attributes::sanitize( array( 'preset' => (string) ( $atts['preset'] ?? Settings::DEFAULT_PRESET ) ) ) )
-			)
+			Config::shared_variables( $config )
 		);
 
 		ob_start();
@@ -316,15 +323,26 @@ final class PlaylistRenderer {
 	 * alternative is a request per track as the listener clicks through an
 	 * album, and the whole waveform pipeline exists to avoid exactly that.
 	 *
-	 * @param array<string, mixed> $item Sanitised item.
+	 * @param array<string, mixed> $item  Sanitised item.
+	 * @param bool                 $waves Whether the player draws a waveform.
 	 * @return array<string, mixed>
 	 */
-	private function client_track( array $item ): array {
-		$key    = (string) $item['peaksKey'];
+	private function client_track( array $item, bool $waves ): array {
+		$key    = $waves && ! $item['video'] ? (string) $item['peaksKey'] : '';
 		$record = '' === $key ? null : $this->peaks->get( $key );
+		$peaks  = is_array( $record ) ? (string) $record['peaks'] : '';
+
+		if ( '' === $peaks && $item['stream'] ) {
+			$key = '';
+		}
+
+		if ( '' !== $key && '' === $peaks && $item['id'] > 0 ) {
+			PeaksRepository::schedule_generation( $item['id'] );
+		}
 
 		$layer_key = substr( md5( (string) $item['stableKey'] ), 0, 12 );
-		$stats     = Stats::client( $layer_key, Stats::current_post() );
+		$duration  = $item['duration'] > 0 ? (float) $item['duration'] : (float) ( $record['duration'] ?? 0 );
+		$stats     = Stats::client( $layer_key, Stats::current_post(), (string) $item['title'], $duration );
 
 		$track = array(
 			'layerKey'    => $layer_key,
@@ -333,14 +351,18 @@ final class PlaylistRenderer {
 			'artist'      => $item['artist'],
 			'thumbnail'   => $item['thumbnail'],
 			'poster'      => $item['poster'],
-			'duration'    => $item['duration'],
+			'duration'    => $duration,
 			'peaksKey'    => $key,
-			'peaks'       => is_array( $record ) ? (string) $record['peaks'] : '',
+			'peaks'       => $peaks,
 			'protectedId' => Vault::is_protected( $item['id'] ) ? $item['id'] : 0,
 		);
 
+		if ( '' !== $key && '' === $peaks ) {
+			$track['peaksToken'] = PlayerRenderer::peaks_token( $key );
+		}
+
 		if ( null !== $stats ) {
-			$track['stats'] = $stats + array( 'title' => (string) $item['title'] );
+			$track['stats'] = $stats;
 		}
 
 		// A provider's video is switched through the provider's own player,
@@ -386,6 +408,7 @@ final class PlaylistRenderer {
 			$item,
 			array(
 				'video'        => $track->is_video(),
+				'stream'       => $track->is_stream(),
 				'poster'       => $track->poster,
 				'provider'     => $track->is_provider() && null !== $track->provider ? $track->provider->name : '',
 				'providerId'   => null !== $track->provider ? $track->provider->id : '',

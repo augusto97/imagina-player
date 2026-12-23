@@ -171,7 +171,14 @@ final class SelfCheck {
 			);
 		}
 
-		if ( 200 !== $response['code'] ) {
+		/*
+		 * 206 as well as 200. Only the first bytes are asked for, and a server
+		 * that does as it is told answers "partial content" — with the whole
+		 * decoy in it. nginx is one, and nginx is the server that ignores the
+		 * deny rules: on the very sites this check is for it read the 206 as
+		 * a refusal and reported the vault as closed.
+		 */
+		if ( ! in_array( $response['code'], array( 200, 206 ), true ) ) {
 			return self::result(
 				'direct',
 				$label,
@@ -202,6 +209,11 @@ final class SelfCheck {
 		);
 	}
 
+	/** Whether a file in the vault can be fetched by its plain address. */
+	public static function exposed(): bool {
+		return self::FAIL === self::check_direct_access()['status'];
+	}
+
 	/**
 	 * A listable vault would hand out every filename in it.
 	 */
@@ -213,7 +225,7 @@ final class SelfCheck {
 			return self::result( 'listing', $label, self::SKIP, __( 'Not checked: this site could not make a request to itself.', 'imagina-player' ) );
 		}
 
-		if ( 200 !== $response['code'] ) {
+		if ( ! in_array( $response['code'], array( 200, 206 ), true ) ) {
 			/* translators: %d: HTTP status code. */
 			return self::result( 'listing', $label, self::PASS, sprintf( __( 'The server answered %d.', 'imagina-player' ), $response['code'] ) );
 		}

@@ -272,7 +272,25 @@ setTimeout(function () {
 						// what this player's default does at the end.
 						out.stillPlaying = root.classList.contains('is-playing');
 
-						report(out);
+						// The same moment in the one set to loop.
+						var looping = document.querySelector('#autostart .imgp');
+						window.__ytState.time = 5;
+
+						if (!looping.classList.contains('is-playing')) {
+							looping.querySelector('.imgp__play').click();
+						}
+
+						window.setTimeout(function () {
+							window.__calls.length = 0;
+							window.__ytState.time = window.__ytState.duration - 0.1;
+
+							window.setTimeout(function () {
+								out.loopCalls = window.__calls.slice();
+								out.looped = out.loopCalls.join(',').indexOf('seek:0,play') === 0 && out.loopCalls.indexOf('pause') === -1 && looping.classList.contains('is-playing');
+
+								report(out);
+							}, 700);
+						}, 400);
 					}, 700);
 				}, 300);
 			}, 300);
@@ -362,16 +380,18 @@ $vars = (array) ( $r['ytVars'] ?? array() );
 
 check( 'is built with autoplay on', 1 === (int) ( $vars['autoplay'] ?? 0 ), wp_json_encode( $vars['autoplay'] ?? null ) );
 check( 'and muted, which is the only way a browser allows it', 1 === (int) ( $vars['mute'] ?? 0 ), wp_json_encode( $vars['mute'] ?? null ) );
-check( 'and looping', 1 === (int) ( $vars['loop'] ?? 0 ), wp_json_encode( $vars['loop'] ?? null ) );
 
 /*
- * YouTube loops a playlist rather than a video, so `loop=1` on its own is
- * quietly ignored — which looks exactly like a broken switch.
+ * Not a frame parameter. YouTube loops a playlist rather than a video, so
+ * `loop=1` took a playlist of the one video, and then said it had ended each
+ * time round: this player believed it, wound back to where it had stopped and
+ * played the last instant again. It goes back to the beginning itself now.
  */
+check( 'YouTube is not asked to loop, which it does by saying the video ended', ! isset( $vars['loop'] ) && ! isset( $vars['playlist'] ), wp_json_encode( $vars ) );
 check(
-	'as a playlist of itself, which is the only way YouTube loops one video',
-	'dQw4w9WgXcQ' === ( $vars['playlist'] ?? '' ),
-	wp_json_encode( $vars['playlist'] ?? null )
+	'a looping video goes back to its beginning and carries on',
+	true === ( $r['looped'] ?? null ),
+	wp_json_encode( $r['loopCalls'] ?? null )
 );
 
 check( 'and it is playing without anybody pressing anything', true === ( $r['autostarted'] ?? false ) );

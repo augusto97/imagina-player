@@ -82,7 +82,11 @@ $budgets = array(
 	 * the loader for the chunk that switches qualities and keeps a
 	 * soundtrack in step with the picture, which is not in here.
 	 */
-	'the video chunk' => array( $video, 20.5 ),
+	/*
+	 * And to 21.0 in 1.59.0, for three lines: the subtitles of a protected
+	 * video ask for the chunk that renews their links.
+	 */
+	'the video chunk' => array( $video, 21.0 ),
 	'the HLS glue'    => array( $glue, 6.0 ),
 	'the layer chunk' => array( $layers, 8.0 ),
 	'the playlist'    => array( $playlist, 6.0 ),
@@ -161,7 +165,12 @@ $budgets = array(
 	 * edge while a station connects. Plus the rule that stops a block
 	 * theme's focus ring showing after a click.
 	 */
-	'the stylesheet'  => array( $css, 62.0 ),
+	/*
+	 * And to 66.0 in 1.59.0: the message a player shows when it cannot play,
+	 * in each of the three places it has room for one, and the space a
+	 * player keeps from the first paint so that the page does not jump.
+	 */
+	'the stylesheet'  => array( $css, 66.0 ),
 );
 
 foreach ( $budgets as $label => $budget ) {
@@ -195,15 +204,23 @@ $compressed = array(
 	 * fetch each of those, which live in chunks of their own and cost a
 	 * page nothing until it uses them.
 	 */
-	'the core bundle' => array( $core, 9.0 ),
+	/*
+	 * To 9.5 in 1.59.0, and the readme's figure with it. What a player says
+	 * when it cannot play, and the way to try again; coming back to life when
+	 * the page moves it; letting go of a live station instead of holding it
+	 * open. None of that can wait for a chunk: a chunk is one of the things
+	 * that fail to arrive. What could wait went to one, the waveform lookup
+	 * and link renewal with it, and the raw figure above did not move.
+	 */
+	'the core bundle' => array( $core, 9.5 ),
 	// Tightened from 6.5 in 1.19.0. Today's stylesheet compresses to 5.7 KB,
 	// and the raw budget above has now been raised twice; this is the half of
 	// the pair that has to hold.
 	// Raised to 6.5 in 1.43.0, 7.5 in 1.44.0, 8.0 in 1.45.0 and 10.0 in
 	// 1.48.0, with the raw budget above; see there for what to do about it.
 	// And to 10.5 in 1.51.0, with the raw one, to 11.0 in 1.57.0 and to
-	// 11.5 in 1.58.1.
-	'the stylesheet'  => array( $css, 11.5 ),
+	// 11.5 in 1.58.1. To 12.0 in 1.59.0.
+	'the stylesheet'  => array( $css, 12.0 ),
 );
 
 foreach ( $compressed as $label => $budget ) {

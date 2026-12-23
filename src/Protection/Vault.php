@@ -30,17 +30,43 @@ final class Vault {
 
 	public const META_PROTECTED = '_imagina_protected';
 
+	/** The folder's name, once there is one. */
+	public const OPTION = 'imagina_player_vault';
+
+	/** Set while the plugin is off, on a site that protects files. */
+	public const WAS_OFF = 'imagina_player_vault_unwatched';
+
+	/** What a transcription is kept as. */
+	private const SUBTITLES = 'text/vtt';
+
+	/** @var array<int, string> By site, on a network. */
+	private static array $names = array();
+
 	/**
 	 * Directory name inside `wp-content/uploads`, stable for a given site.
+	 *
+	 * Written down the first time it is used. It was worked out from the
+	 * site's salts every time, and a site that changes them — which is what
+	 * one does after a break-in — was left with a second vault, and its files
+	 * in the first with no way back out.
 	 */
 	public static function directory_name(): string {
-		static $name = null;
+		$site = function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1;
 
-		if ( null === $name ) {
-			$name = 'imagina-protected-' . substr( hash_hmac( 'sha256', 'vault-directory', wp_salt( 'imagina_player_vault' ) ), 0, 12 );
+		if ( ! isset( self::$names[ $site ] ) ) {
+			$kept = get_option( self::OPTION, '' );
+
+			self::$names[ $site ] = is_string( $kept ) && preg_match( '/^imagina-protected-[a-f0-9]{12}$/', $kept )
+				? $kept
+				: 'imagina-protected-' . substr( hash_hmac( 'sha256', 'vault-directory', wp_salt( 'imagina_player_vault' ) ), 0, 12 );
 		}
 
-		return $name;
+		return self::$names[ $site ];
+	}
+
+	private static function call_it( string $name ): void {
+		update_option( self::OPTION, $name, true );
+		self::$names = array();
 	}
 
 	public static function base_dir(): string {
@@ -68,6 +94,10 @@ final class Vault {
 
 		if ( ! wp_mkdir_p( $dir ) ) {
 			return false;
+		}
+
+		if ( '' === (string) get_option( self::OPTION, '' ) ) {
+			self::call_it( self::directory_name() );
 		}
 
 		$guards = array(
@@ -123,6 +153,104 @@ final class Vault {
 	}
 
 	/**
+	 * The subtitles kept beside a file: what the transcription service heard
+	 * in it, which for a lesson is the lesson.
+	 *
+	 * @return array<int, int>
+	 */
+	public static function subtitles( int $attachment_id ): array {
+		return array_map(
+			'intval',
+			get_posts(
+				array(
+					'post_type'      => 'attachment',
+					'post_status'    => 'inherit',
+					'post_parent'    => $attachment_id,
+					'post_mime_type' => self::SUBTITLES,
+					'posts_per_page' => 50,
+					'fields'         => 'ids',
+				)
+			)
+		);
+	}
+
+	/** Whether this is the subtitles of a file that is protected. */
+	public static function goes_with_a_protected_file( int $attachment_id ): bool {
+		return self::SUBTITLES === (string) get_post_mime_type( $attachment_id )
+			&& self::is_protected( (int) get_post_field( 'post_parent', $attachment_id ) );
+	}
+
+	/** Bring in the subtitles of every file that is already in the vault. */
+	public static function gather_subtitles(): void {
+		$protected = get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_key'       => self::META_PROTECTED, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- once, on one update.
+				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
+			)
+		);
+
+		foreach ( $protected as $attachment_id ) {
+			array_map( array( self::class, 'protect' ), self::subtitles( (int) $attachment_id ) );
+		}
+	}
+
+	/**
+	 * Give the folder another name.
+	 *
+	 * With the plugin off nothing stands in front of its address: WordPress
+	 * prints it wherever the file is shown, and on a server that does not read
+	 * the deny rules the name is all there was to keep it closed. Only then,
+	 * though — on a server told about this folder by hand, another name would
+	 * take the files out from under the rule.
+	 *
+	 * @return bool Whether it was moved.
+	 */
+	public static function move_house(): bool {
+		global $wpdb;
+
+		$old  = self::directory_name();
+		$from = self::base_dir();
+
+		if ( ! is_dir( $from ) || 'php' !== ( \ImaginaPlayer\Settings::protection()['delivery'] ?? 'php' ) || ! SelfCheck::exposed() ) {
+			return false;
+		}
+
+		$new = 'imagina-protected-' . bin2hex( random_bytes( 6 ) );
+		$to  = trailingslashit( dirname( $from ) ) . $new;
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors -- within the uploads directory; failure is handled.
+		if ( ! @rename( $from, $to ) ) {
+			return false;
+		}
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- every file at once, or none.
+		$pointed = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->postmeta} SET meta_value = CONCAT( %s, SUBSTRING( meta_value, %d ) ) WHERE meta_key = '_wp_attached_file' AND meta_value LIKE %s",
+				$new,
+				strlen( $old ) + 1,
+				$wpdb->esc_like( $old . '/' ) . '%'
+			)
+		);
+		// phpcs:enable
+
+		if ( false === $pointed ) {
+			rename( $to, $from ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- back where it was.
+
+			return false;
+		}
+
+		self::call_it( $new );
+		wp_cache_flush();
+
+		return true;
+	}
+
+	/**
 	 * Move an attachment into the vault.
 	 *
 	 * @return true|WP_Error
@@ -139,14 +267,16 @@ final class Vault {
 		 * Files already in the vault keep being served: switching it off must
 		 * not turn every protected lesson into a 404.
 		 */
-		if ( ! ProtectedMedia::is_enabled() ) {
+		$beside = self::goes_with_a_protected_file( $attachment_id );
+
+		if ( ! $beside && ! ProtectedMedia::is_enabled() ) {
 			return new WP_Error(
 				'imagina_player_protection_off',
 				__( 'Protection is switched off in Settings → Imagina Player. Turn it on to protect files.', 'imagina-player' )
 			);
 		}
 
-		if ( ! self::is_eligible( $attachment_id ) ) {
+		if ( ! $beside && ! self::is_eligible( $attachment_id ) ) {
 			return new WP_Error(
 				'imagina_player_not_eligible',
 				__( 'Only audio and video files can be protected.', 'imagina-player' )
@@ -214,7 +344,8 @@ final class Vault {
 
 		$relative = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
 		$source   = get_attached_file( $attachment_id );
-		$prefix   = self::directory_name() . '/';
+		// Whichever vault it is in: see `directory_name()`.
+		$prefix   = preg_match( '#^imagina-protected-[a-f0-9]{12}/#', $relative, $m ) ? $m[0] : self::directory_name() . '/';
 
 		if ( ! str_starts_with( $relative, $prefix ) || ! is_string( $source ) || ! file_exists( $source ) ) {
 			// Nothing sane to move back; just clear the flag so the UI is honest.
@@ -305,7 +436,7 @@ final class Vault {
 			return $data;
 		}
 
-		if ( str_contains( (string) $data['file'], self::directory_name() ) ) {
+		if ( str_contains( (string) $data['file'], 'imagina-protected-' ) ) {
 			unset( $data['file'] );
 		}
 

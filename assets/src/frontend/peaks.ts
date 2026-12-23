@@ -1,6 +1,6 @@
 /**
- * Waveform data: decoding what the server cached, and computing it in the
- * browser when the server could not.
+ * Waveform data: decoding what the server stored, and fitting it to a width.
+ * Finding one the page did not bring is in `waveless.ts`.
  */
 
 const decodeCache = new Map< string, Float32Array >();
@@ -74,100 +74,4 @@ export function resample( peaks: Float32Array, bars: number ): Float32Array {
 	}
 
 	return out;
-}
-
-/**
- * Hand computed peaks back to the site. Failure is silent: a waveform that did
- * not persist is a cache miss for the next visitor, not a user-facing error.
- * @param restUrl
- * @param token
- * @param peaks
- * @param duration
- */
-export async function storePeaks(
-	restUrl: string,
-	token: string,
-	peaks: Float32Array,
-	duration: number
-): Promise< void > {
-	if ( ! token || ! restUrl ) {
-		return;
-	}
-
-	try {
-		await fetch( `${ restUrl }/peaks`, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify( {
-				token,
-				duration,
-				peaks: Array.from(
-					peaks,
-					( value ) => Math.round( value * 1000 ) / 1000
-				),
-			} ),
-		} );
-	} catch {
-		// Ignored on purpose.
-	}
-}
-
-/**
- * Peaks already loaded this page, and loads still in flight, keyed by track.
- *
- * Several players can share one track — an inline player plus a sticky one, a
- * track repeated down an archive page — and without this each of them would
- * fetch the waveform, and on a cold cache download and decode the whole file,
- * for a result they all end up with anyway.
- */
-const resolvedPeaks = new Map< string, Float32Array >();
-
-const pendingPeaks = new Map< string, Promise< Float32Array | null > >();
-
-export function rememberPeaks( key: string, peaks: Float32Array ): void {
-	if ( key && peaks.length > 0 ) {
-		resolvedPeaks.set( key, peaks );
-	}
-}
-
-/**
- * Run `load` at most once per key, sharing the result with every caller.
- * @param key
- * @param load
- */
-export function sharedPeaks(
-	key: string,
-	load: () => Promise< Float32Array | null >
-): Promise< Float32Array | null > {
-	const done = resolvedPeaks.get( key );
-
-	if ( done ) {
-		return Promise.resolve( done );
-	}
-
-	const inFlight = pendingPeaks.get( key );
-
-	if ( inFlight ) {
-		return inFlight;
-	}
-
-	const promise = load()
-		.then( ( peaks ) => {
-			pendingPeaks.delete( key );
-
-			if ( peaks && peaks.length > 0 ) {
-				resolvedPeaks.set( key, peaks );
-			}
-
-			return peaks;
-		} )
-		.catch( () => {
-			pendingPeaks.delete( key );
-
-			return null;
-		} );
-
-	pendingPeaks.set( key, promise );
-
-	return promise;
 }

@@ -20,8 +20,10 @@ declare( strict_types = 1 );
 namespace ImaginaPlayer\Rest;
 
 use ImaginaPlayer\Leads\Delivery;
+use ImaginaPlayer\Leads\Integrations;
 use ImaginaPlayer\Leads\LeadRepository;
 use ImaginaPlayer\Protection\ProtectedMedia;
+use ImaginaPlayer\Support\RateLimit;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -131,6 +133,20 @@ final class LeadController {
 
 		register_rest_route(
 			PeaksController::REST_NAMESPACE,
+			'/leads/resend',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'resend' ),
+				'permission_callback' => $can_manage,
+				'args'                => array(
+					// None for every one that has not got there.
+					'id' => array( 'type' => 'integer', 'minimum' => 0, 'default' => 0 ),
+				),
+			)
+		);
+
+		register_rest_route(
+			PeaksController::REST_NAMESPACE,
 			'/leads/export',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -226,16 +242,7 @@ final class LeadController {
 	 * address, which is the shape the abuse actually takes.
 	 */
 	private function within_limit( string $email ): bool {
-		$key   = 'imgp_lead_' . md5( strtolower( $email ) );
-		$count = (int) get_transient( $key );
-
-		if ( $count >= self::LIMIT ) {
-			return false;
-		}
-
-		set_transient( $key, $count + 1, self::WINDOW );
-
-		return true;
+		return RateLimit::allows( 'lead', strtolower( $email ), self::LIMIT, self::WINDOW );
 	}
 
 	/**
@@ -255,16 +262,7 @@ final class LeadController {
 			return true;
 		}
 
-		$key   = 'imgp_lead_net_' . md5( $network );
-		$count = (int) get_transient( $key );
-
-		if ( $count >= self::NETWORK_LIMIT ) {
-			return false;
-		}
-
-		set_transient( $key, $count + 1, self::WINDOW );
-
-		return true;
+		return RateLimit::allows( 'lead_net', $network, self::NETWORK_LIMIT, self::WINDOW );
 	}
 
 	/**
@@ -276,16 +274,7 @@ final class LeadController {
 	 * running a launch.
 	 */
 	private function site_within_limit(): bool {
-		$key   = 'imgp_lead_site';
-		$count = (int) get_transient( $key );
-
-		if ( $count >= (int) apply_filters( 'imagina_player_lead_site_limit', self::SITE_LIMIT ) ) {
-			return false;
-		}
-
-		set_transient( $key, $count + 1, self::WINDOW );
-
-		return true;
+		return RateLimit::allows( 'lead_site', '', (int) apply_filters( 'imagina_player_lead_site_limit', self::SITE_LIMIT ), self::WINDOW );
 	}
 
 	/**
@@ -320,14 +309,50 @@ final class LeadController {
 
 		$result = $this->leads->page( $per, ( $page - 1 ) * $per, $list );
 
+		// Somebody is looking: a good moment to make sure what is waiting
+		// has somebody coming for it.
+		Delivery::nudge( $this->leads );
+
 		return new WP_REST_Response(
 			array(
-				'rows'  => $result['rows'],
-				'total' => $result['total'],
-				'lists' => $this->leads->lists(),
+				'rows'    => array_map(
+					static function ( array $row ): array {
+						$row['id']       = (int) $row['id'];
+						$row['delivery'] = (object) array_map(
+							static fn( array $entry ): array => array(
+								'state'   => (string) ( $entry['state'] ?? '' ),
+								'message' => (string) ( $entry['message'] ?? '' ),
+							),
+							LeadRepository::delivery( $row['delivery'] ?? '' )
+						);
+						// Asked for, and on its way with the next run.
+						$row['queued'] = in_array( (int) ( $row['deliver_after'] ?? 0 ), array( LeadRepository::JUST_IN, LeadRepository::AGAIN ), true );
+
+						unset( $row['deliver_after'] );
+
+						return $row;
+					},
+					$result['rows']
+				),
+				'total'   => $result['total'],
+				'lists'   => $this->leads->lists(),
+				'unsent'  => $this->leads->unsent(),
+				// Whether there is anywhere to send them.
+				'sending' => Integrations::any_enabled(),
 			),
 			200
 		);
+	}
+
+	/**
+	 * Send again: one address, or all of those that did not get there.
+	 */
+	public function resend( WP_REST_Request $request ): WP_REST_Response {
+		$queued = $this->leads->line_up_again( (int) $request->get_param( 'id' ) );
+
+		Delivery::nudge( $this->leads );
+
+		return new WP_REST_Response( array( 'queued' => $queued ), 200 );
 	}
 
 	public function remove( WP_REST_Request $request ): WP_REST_Response {
@@ -337,13 +362,18 @@ final class LeadController {
 		);
 	}
 
-	/**
-	 * A CSV, streamed rather than assembled: an export of a hundred thousand
-	 * rows should not be a hundred thousand rows held in memory first.
-	 */
+	/** A CSV, written out as it is read. */
 	public function export( WP_REST_Request $request ): void {
 		$list = sanitize_text_field( (string) $request->get_param( 'list' ) );
-		$rows = $this->leads->export( $list );
+
+		// A long list takes longer than a page is allowed.
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- some hosts forbid it, and it is not worth a warning in the file.
+		}
+
+		while ( ob_get_level() > 0 ) {
+			ob_end_clean();
+		}
 
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
@@ -355,8 +385,12 @@ final class LeadController {
 			exit;
 		}
 
-		foreach ( $rows as $row ) {
+		foreach ( $this->leads->export( $list ) as $number => $row ) {
 			fputcsv( $out, $row, ',', '"', '\\' );
+
+			if ( 0 === $number % 1000 ) {
+				flush();
+			}
 		}
 
 		fclose( $out );

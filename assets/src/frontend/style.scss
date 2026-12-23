@@ -80,10 +80,38 @@
 	width: 100%;
 }
 
-/* Once the script has run the native controls are redundant. Until then
-   they are the entire player, so they must stay visible. */
+/* Once the script has run the native controls are redundant. Without it they
+   are the entire player, so they stay for a visitor who runs none. */
 .imgp.is-enhanced .imgp__media {
 	display: none;
+}
+
+/* With a script on its way they are not shown at all: the browser's bar stood
+   on the page for a moment and left, and everything under it jumped up by its
+   fifty pixels, on every page with audio.
+
+   They come back by themselves if the script never says it is there —
+   blocked, or lost on the way — which it says to the whole page at once, so a
+   player further down that waits to be scrolled to is not taken for one that
+   failed. */
+@media (scripting: enabled) {
+
+	.imgp:not(.is-enhanced, .imgp--native) > audio.imgp__media {
+		max-height: 0;
+		visibility: hidden;
+	}
+
+	html:not(.imgp-js) .imgp:not(.is-enhanced) > audio.imgp__media {
+		animation: imgp-native 1ms 6s forwards;
+	}
+}
+
+@keyframes imgp-native {
+
+	to {
+		max-height: 54px;
+		visibility: visible;
+	}
 }
 
 .imgp.is-enhanced video.imgp__media {
@@ -184,6 +212,16 @@
 
 .imgp.is-scrubbing .imgp__seek .imgp__time--total {
 	opacity: 0;
+}
+
+/* A station has no end, nothing to skip to and no speed but its own: what
+   says otherwise goes once the stream turns out to be one. */
+.imgp.is-live :is(.imgp__time--total, .imgp__clock-sep, .imgp__skip, .imgp__speed) {
+	display: none;
+}
+
+.imgp.is-live .imgp__seek {
+	pointer-events: none;
 }
 
 /* --- Control bar ------------------------------------------------------- */
@@ -488,6 +526,106 @@
 
 .imgp.has-error .imgp__scrubber {
 	opacity: 0.4;
+}
+
+/* It did not play, and what to do about it. A line of its own under an audio
+   player, over the picture of a video. */
+.imgp__trouble {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 0.75rem;
+	margin: 0.6rem 0 0;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid color-mix(in srgb, #dc2626 45%, transparent);
+	border-radius: 0.5rem;
+	background: color-mix(in srgb, #dc2626 9%, transparent);
+	color: inherit;
+	font-size: 0.85rem;
+	line-height: 1.4;
+
+	> span {
+		flex: 1 1 12rem;
+		min-width: 0;
+	}
+}
+
+.imgp .imgp__trouble :is(button, a) {
+	flex: 0 0 auto;
+	margin: 0 !important;
+	padding: 0.3rem 0.75rem !important;
+	border: 1px solid currentcolor !important;
+	border-radius: 999px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: inherit !important;
+	font: inherit !important;
+	font-weight: 600 !important;
+	text-decoration: none !important;
+	cursor: pointer;
+}
+
+.imgp .imgp__trouble :is(button, a):is(:hover, :focus-visible) {
+	background: color-mix(in srgb, currentcolor 14%, transparent) !important;
+}
+
+.imgp__stage > .imgp__trouble {
+	position: absolute;
+	inset: 0;
+	z-index: 14;
+	flex-direction: column;
+	justify-content: center;
+	margin: 0;
+	padding: 1rem;
+	border: 0;
+	border-radius: 0;
+	background: rgb(10 10 12 / 86%);
+	color: #fff;
+	text-align: center;
+
+	> span {
+		flex: 0 0 auto;
+		max-width: 30rem;
+	}
+}
+
+/* Beside a button that is the whole player there is no line to put it on: a
+   small card hangs from it instead. */
+.imgp--skin-button > .imgp__trouble {
+	position: absolute;
+	top: calc(100% + 0.4rem);
+	inset-inline-start: 0;
+	z-index: 20;
+	width: max-content;
+	max-width: min(17rem, 90vw);
+	margin: 0;
+	border-color: transparent;
+	background: #1c1d22;
+	box-shadow: 0 6px 24px rgb(0 0 0 / 28%);
+	color: #fff;
+}
+
+.imgp--skin-button.imgp--button-center > .imgp__trouble {
+	inset-inline-start: 50%;
+	transform: translateX(-50%);
+}
+
+.imgp--skin-button.imgp--button-right > .imgp__trouble {
+	inset-inline: auto 0;
+}
+
+/* The part that draws the controls never arrived. What it would have taken
+   away is taken away here, and what is under it can be used. */
+.imgp--bare :is(.imgp__poster, .imgp__bigplay, .imgp__chrome, .imgp__top) {
+	display: none !important;
+}
+
+.imgp--bare .imgp__embed-link {
+	inset: 0;
+	display: grid;
+	place-items: center;
+	background: #14151a;
+	font-size: 1rem;
 }
 
 .imgp--empty {
@@ -977,10 +1115,10 @@
 :is(.imgp--button-labelled, .imgp--button-rounded, .imgp--button-square).is-playing.is-buffering .imgp__play::after {
 	border-color: var(--imgp-accent);
 	border-radius: inherit;
-	animation-name: imgp-pulse;
+	animation-name: imgp-waiting;
 }
 
-@keyframes imgp-pulse {
+@keyframes imgp-waiting {
 
 	50% {
 		opacity: 0.2;
@@ -2567,7 +2705,11 @@
 	}
 }
 
+/* A block: on the text line it stood on the baseline, with a gap under it the
+   height of a descender — ten pixels below every cover, and a frame that stuck
+   out past its picture in a grid. */
 .imgp-playlist__art {
+	display: block;
 	flex: 0 0 auto;
 	width: 3rem;
 	height: 3rem;
@@ -4474,6 +4616,14 @@ button.imgp-time:focus-visible {
 	text-decoration: underline !important;
 	cursor: pointer;
 	min-height: 0 !important;
+}
+
+.imgp-playlist .imgp-playlist__restart.is-asking {
+	padding: 0.15rem 0.6rem !important;
+	border-radius: 999px !important;
+	background: #b91c1c !important;
+	color: #fff !important;
+	text-decoration: none !important;
 }
 
 .imgp-playlist__restart[hidden],

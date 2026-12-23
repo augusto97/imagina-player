@@ -23,6 +23,7 @@ use ImaginaPlayer\Render\PlayerRenderer;
 use ImaginaPlayer\Rest\PeaksController;
 use ImaginaPlayer\Settings;
 use ImaginaPlayer\Share\Clip;
+use ImaginaPlayer\Support\RateLimit;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -60,7 +61,7 @@ final class Stats {
 	 *
 	 * @return array{key: string, post: int, token: string}|null
 	 */
-	public static function client( string $key, int $post ): ?array {
+	public static function client( string $key, int $post, string $title, float $length ): ?array {
 		if ( ! self::enabled() || ! preg_match( '/^[a-f0-9]{12}$/', $key ) ) {
 			return null;
 		}
@@ -72,11 +73,21 @@ final class Stats {
 			return null;
 		}
 
+		// As the screen will show it, so what is signed is what is stored.
+		$title  = self::title( $title );
+		$length = round( max( 0.0, min( 86400.0, $length ) ), 1 );
+
 		return array(
-			'key'   => $key,
-			'post'  => $post,
-			'token' => self::token( $key, $post ),
+			'key'    => $key,
+			'post'   => $post,
+			'title'  => $title,
+			'length' => $length,
+			'token'  => self::token( $key, $post, $title, $length ),
 		);
+	}
+
+	private static function title( string $title ): string {
+		return trim( mb_substr( sanitize_text_field( $title ), 0, 200 ) );
 	}
 
 	/** A page being edited, shown in a builder's or the Customizer's frame. */
@@ -89,8 +100,16 @@ final class Stats {
 		return function_exists( 'is_customize_preview' ) && is_customize_preview();
 	}
 
-	public static function token( string $key, int $post ): string {
-		return substr( hash_hmac( 'sha256', $key . '|' . $post, wp_salt( 'nonce' ) ), 0, 16 );
+	/**
+	 * What this site says about a player, signed.
+	 *
+	 * Its name and its length are in it, because both come back from the
+	 * browser and both end up on the owner's screen: signed as a pair of
+	 * numbers alone, anybody could take a token from the page and rename a
+	 * track there, or make it a day long and add days of listening to it.
+	 */
+	public static function token( string $key, int $post, string $title, float $length ): string {
+		return substr( hash_hmac( 'sha256', implode( '|', array( $key, $post, number_format( $length, 1, '.', '' ), $title ) ), wp_salt( 'nonce' ) ), 0, 16 );
 	}
 
 	/** The page a player is drawn on, when there is one. */
@@ -170,7 +189,7 @@ final class Stats {
 
 		$report = self::clean( $data );
 
-		if ( null === $report || ! hash_equals( self::token( $report['key'], $report['post'] ), (string) ( $data['token'] ?? '' ) ) ) {
+		if ( null === $report || ! hash_equals( self::token( $report['key'], $report['post'], $report['title'], $report['length'] ), (string) ( $data['token'] ?? '' ) ) ) {
 			return new WP_REST_Response( null, 400 );
 		}
 
@@ -178,6 +197,7 @@ final class Stats {
 			return new WP_REST_Response( null, 429 );
 		}
 
+		unset( $report['length'] );
 		StatsRepository::add( $report );
 
 		return $ok;
@@ -187,7 +207,7 @@ final class Stats {
 	 * What a report may say, and nothing else.
 	 *
 	 * @param array<string, mixed> $data
-	 * @return array{key: string, post: int, play: int, seconds: float, complete: int, from: int, to: int, clicks: array<int, int>, title: string, duration: float}|null
+	 * @return array{key: string, post: int, play: int, seconds: float, complete: int, from: int, to: int, clicks: array<int, int>, title: string, length: float, duration: float}|null
 	 */
 	public static function clean( array $data ): ?array {
 		$key = (string) ( $data['key'] ?? '' );
@@ -196,7 +216,10 @@ final class Stats {
 			return null;
 		}
 
-		$duration = max( 0.0, min( 86400.0, (float) ( $data['duration'] ?? 0 ) ) );
+		$length   = max( 0.0, min( 86400.0, (float) ( $data['length'] ?? 0 ) ) );
+		// What this site knows of the file before what the browser says of it,
+		// which is all there is for one nobody has measured.
+		$duration = $length > 0 ? $length : max( 0.0, min( 86400.0, (float) ( $data['duration'] ?? 0 ) ) );
 		$to       = (int) ( $data['to'] ?? -1 );
 		$from     = (int) ( $data['from'] ?? -1 );
 		$clicks   = array();
@@ -218,7 +241,8 @@ final class Stats {
 			'from'     => max( -1, min( StatsRepository::BUCKETS - 1, $from ) ),
 			'to'       => max( -1, min( StatsRepository::BUCKETS - 1, $to ) ),
 			'clicks'   => array_filter( $clicks ),
-			'title'    => mb_substr( sanitize_text_field( (string) ( $data['title'] ?? '' ) ), 0, 200 ),
+			'title'    => self::title( (string) ( $data['title'] ?? '' ) ),
+			'length'   => $length,
 			'duration' => $duration,
 		);
 	}
@@ -234,16 +258,7 @@ final class Stats {
 			return true;
 		}
 
-		$key   = 'imgp_stats_net_' . md5( $network );
-		$count = (int) get_transient( $key );
-
-		if ( $count >= (int) apply_filters( 'imagina_player_stats_network_limit', self::NETWORK_LIMIT ) ) {
-			return false;
-		}
-
-		set_transient( $key, $count + 1, 10 * MINUTE_IN_SECONDS );
-
-		return true;
+		return RateLimit::allows( 'stats_net', $network, (int) apply_filters( 'imagina_player_stats_network_limit', self::NETWORK_LIMIT ), 10 * MINUTE_IN_SECONDS );
 	}
 
 	public function summary( WP_REST_Request $request ): WP_REST_Response {

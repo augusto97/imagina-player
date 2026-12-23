@@ -2,9 +2,9 @@
 Contributors: imagina
 Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.58.3
+Stable tag: 1.59.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ A fast, accessible waveform audio player for WordPress, built for the block edit
 Imagina Player renders an audio player with a real waveform, a Gutenberg block, and
 reusable presets so a whole site can be restyled from one screen.
 
-It is deliberately small. The front-end bundle is under 9 KB gzipped with no
+It is deliberately small. The front-end bundle is under 10 KB gzipped with no
 runtime dependencies — no jQuery, no player framework — and a page only loads it
 when it actually contains a player.
 
@@ -232,6 +232,24 @@ Imagina Player → Integrations — OpenAI's Whisper, Groq or your own Whisper
 server — and use "Transcribe automatically". Chapters can be pasted as they
 appear in a YouTube description.
 
+= How do I get new versions? =
+
+From **1.59.0** on, like any other plugin: the Plugins screen says when there is
+one and updates it with a button, or by itself if you switch on its automatic
+updates there.
+
+To know, the site reads one small public file from this plugin’s repository on
+GitHub, a couple of times a day. The request says nothing about the site: not its
+address, not its version. Return an empty string from the
+`imagina_player_update_url` filter to turn it off.
+
+= An address did not reach my mail service. Is it lost? =
+
+No. Every address is kept on your site first. Under **Emails**, the “Sent to”
+column says how each one stands with each service and why it failed. What fails is
+tried again after five minutes, half an hour and two hours; after that there is a
+button beside it, and one for all of them.
+
 = Does it count plays? =
 
 Yes, under Imagina Player → Statistics: plays, time watched, how much of each
@@ -291,6 +309,55 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.59.0 =
+What happens when something goes wrong: the network, a mail service, a station
+that drops, a file that is gone. And new versions reach a site by themselves.
+
+* New: **updates from the Plugins screen**. A site is told when there is a new
+  version, with its button and its “View details”, and installs it by itself
+  where automatic updates are switched on for this plugin. This is the last
+  version that has to be uploaded by hand.
+* New: a player that cannot play **says so**, and offers to try again. No
+  connection, a file that is gone and a video its owner took down each get
+  their own words; without a connection it carries on by itself when it is back.
+* Fixed: when many people signed up at once, most addresses never reached
+  Mailchimp, Brevo, MailerLite, FluentCRM or the webhook. They were all kept, and
+  they still are. How each one stands with each service is now written beside it
+  under **Emails**, with the reason when it failed and a button to send it again.
+* Fixed: a player moved to another place in the page by a theme or a page
+  builder answered twice to each press, or not at all.
+* Fixed: play pressed before the page had finished loading is remembered.
+* Fixed: opening a page with a radio station on it no longer opens the station:
+  it counted a listener for everybody who only passed by. One that is playing
+  shows no length, no speed and no skipping.
+* Fixed: a playlist could keep the waveform of one track under another.
+* Fixed: “Download” and “Copy link to this moment” in a playlist follow the
+  track that is playing, and a clip made from the third track opens the third.
+* Fixed: a YouTube or Vimeo video set to repeat did not.
+* Fixed: the page jumped while a player was getting ready. It keeps its space
+  from the first moment.
+* Fixed: “Start over” in a course erased the progress at the first touch. It
+  asks.
+* Protected files: subtitles made from a protected file — by the transcription
+  service, or pasted in the editor — were in a public folder. They now go in and
+  out of the vault with it, and those already made are taken in on updating.
+* Protected files: the self-check said “refuses direct access” on nginx servers
+  that did not. If yours is one, run it again under **Protection**.
+* Protected files: the folder keeps its name when the site’s security keys are
+  changed. Where the server does not close the folder, it gets another name when
+  the plugin is switched back on, because the old one was in sight meanwhile.
+* Statistics: the title and the length of what was played are signed by the
+  site; a page can no longer be made to report names or lengths of its own.
+* Faster: a page with twenty players makes a fraction of the queries it did,
+  and one job for all the waveforms it is missing.
+* The limits on how often a form or a link may be asked for hold when the
+  requests come all at once.
+* Settings: one button saves everything, connections included, and what was
+  typed is still there after a look at another section.
+* Uninstalling takes its scheduled tasks with it, whatever they carry.
+* After updating, known page caches are emptied once. If yours is another, or a
+  CDN, empty it yourself: plays from pages saved before are not counted.
 
 = 1.58.3 =
 Security release. If you protect files, or lock players for customers or members,

@@ -130,6 +130,8 @@ export function SubtitleTools( { attributes, setAttributes }: ToolProps ) {
 				new window.File( [ toVtt( cues ) ], name, { type: 'text/vtt' } )
 			);
 			form.append( 'title', label || name );
+			// Kept with the video: private when it is.
+			form.append( 'imagina_for', String( attachment ) );
 
 			const media = ( await apiFetch( {
 				path: '/wp/v2/media',
@@ -139,7 +141,12 @@ export function SubtitleTools( { attributes, setAttributes }: ToolProps ) {
 
 			setAttributes( {
 				tracks: withTrack( attributes, {
-					src: media.source_url ?? '',
+					// Without the link of whoever is editing: it is theirs, and
+					// it runs out. The page prints one for each visitor.
+					src: ( media.source_url ?? '' ).replace(
+						/&imgpt=[^&]*/,
+						''
+					),
 					srclang: code,
 					label: label || code,
 				} ),

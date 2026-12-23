@@ -15,6 +15,7 @@ use ImaginaPlayer\Render\PlayerRenderer;
 use ImaginaPlayer\Rest\LeadController;
 use ImaginaPlayer\Rest\SettingsController;
 use ImaginaPlayer\Rest\StreamController;
+use ImaginaPlayer\Support\RateLimit;
 use ImaginaPlayer\Support\Signature;
 
 $failures = 0;
@@ -167,10 +168,20 @@ check( 'a site’s own check can turn an address away', $answer instanceof WP_Er
 unset( $GLOBALS['stub_filters']['imagina_player_lead_allowed'] );
 
 $site_limit = new ReflectionMethod( LeadController::class, 'site_within_limit' );
-set_transient( 'imgp_lead_site', 300, 600 );
-check( 'past the site’s ceiling, nothing more is taken', false === $site_limit->invoke( $leads ) );
-delete_transient( 'imgp_lead_site' );
-check( 'below it, it is', true === $site_limit->invoke( $leads ) );
+check( 'below the site’s ceiling, an address is taken', true === $site_limit->invoke( $leads ) );
+add_filter( 'imagina_player_lead_site_limit', static fn() => 1 );
+check( 'past it, nothing more is', false === $site_limit->invoke( $leads ) );
+unset( $GLOBALS['stub_filters']['imagina_player_lead_site_limit'] );
+
+/*
+ * Each count is of one window, and says so in its name. They were written
+ * again for a whole window on every hit, so on a busy site they never ran out:
+ * they went up for days and closed the form.
+ */
+$GLOBALS['stub_transients'] = array();
+check( 'three allowed are three', array( true, true, true, false ) === array( RateLimit::allows( 'x', 'a', 3 ), RateLimit::allows( 'x', 'a', 3 ), RateLimit::allows( 'x', 'a', 3 ), RateLimit::allows( 'x', 'a', 3 ) ) );
+check( 'for each of whoever asks', true === RateLimit::allows( 'x', 'b', 3 ) );
+check( 'and the next window starts from nothing', true === RateLimit::allows( 'x', 'a', 3, 601 ) );
 
 echo PHP_EOL . '# Saying who may play' . PHP_EOL;
 

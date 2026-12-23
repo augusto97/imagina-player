@@ -1,7 +1,8 @@
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
-import { loadSettings, saveSettings } from './api';
+import { loadSettings, saveIntegrations, saveSettings } from './api';
+import type { IntegrationsPayload } from './api';
 import {
 	AdvancedPanel,
 	BrandingPanel,
@@ -47,6 +48,9 @@ export function App() {
 	);
 	const [ section, setSection ] = useState< Section >( 'presets' );
 	const [ dirty, setDirty ] = useState( false );
+	const [ connections, setConnections ] =
+		useState< IntegrationsPayload | null >( null );
+	const [ connectionsDirty, setConnectionsDirty ] = useState( false );
 	const [ saving, setSaving ] = useState( false );
 	const [ message, setMessage ] = useState( '' );
 	// What the site saved differently from what was on screen, and why.
@@ -65,7 +69,7 @@ export function App() {
 
 	// Leaving with unsaved changes loses them, and this screen has no autosave.
 	useEffect( () => {
-		if ( ! dirty ) {
+		if ( ! dirty && ! connectionsDirty ) {
 			return;
 		}
 
@@ -77,7 +81,7 @@ export function App() {
 		window.addEventListener( 'beforeunload', warn );
 
 		return () => window.removeEventListener( 'beforeunload', warn );
-	}, [ dirty ] );
+	}, [ dirty, connectionsDirty ] );
 
 	const patch = ( changes: Partial< SettingsPayload > ): void => {
 		setSettings( ( current ) =>
@@ -88,15 +92,30 @@ export function App() {
 		setAdjusted( [] );
 	};
 
-	const save = async (): Promise< void > => {
-		if ( ! settings ) {
-			return;
+	/** Both halves, whichever of them has changed. Says whether it worked. */
+	const save = async (): Promise< boolean > => {
+		if ( ! settings || ( ! dirty && ! connectionsDirty ) ) {
+			return true;
 		}
 
 		setSaving( true );
 		setError( '' );
 
 		try {
+			if ( connections && connectionsDirty ) {
+				setConnections(
+					await saveIntegrations( connections.services )
+				);
+				setConnectionsDirty( false );
+			}
+
+			if ( ! dirty ) {
+				setAdjusted( [] );
+				setMessage( __( 'Saved.', 'imagina-player' ) );
+
+				return true;
+			}
+
 			/*
 			 * Everything, not a list of groups.
 			 *
@@ -119,6 +138,8 @@ export function App() {
 					? __( 'Saved, with changes:', 'imagina-player' )
 					: __( 'Saved.', 'imagina-player' )
 			);
+
+			return true;
 		} catch ( failure ) {
 			/*
 			 * The site's own reason when it gave one — an expired session, a
@@ -139,6 +160,8 @@ export function App() {
 					  )
 					: __( 'The settings could not be saved.', 'imagina-player' )
 			);
+
+			return false;
 		} finally {
 			setSaving( false );
 		}
@@ -190,8 +213,8 @@ export function App() {
 					<button
 						type="button"
 						className="imgpa-btn imgpa-btn--primary"
-						onClick={ save }
-						disabled={ saving || ! dirty }
+						onClick={ () => void save() }
+						disabled={ saving || ( ! dirty && ! connectionsDirty ) }
 					>
 						{ saving
 							? __( 'Saving…', 'imagina-player' )
@@ -270,7 +293,18 @@ export function App() {
 						<StatsPanel settings={ settings } onChange={ patch } />
 					) }
 					{ 'leads' === section && <LeadsPanel /> }
-					{ 'integrations' === section && <IntegrationsPanel /> }
+					{ 'integrations' === section && (
+						<IntegrationsPanel
+							data={ connections }
+							onLoad={ setConnections }
+							onChange={ ( changed ) => {
+								setConnections( changed );
+								setConnectionsDirty( true );
+								setMessage( '' );
+							} }
+							save={ save }
+						/>
+					) }
 					{ 'advanced' === section && (
 						<AdvancedPanel
 							settings={ settings }

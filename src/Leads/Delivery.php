@@ -6,8 +6,11 @@
  * Never while the visitor waits. The address is in this site's own table
  * before anything here runs, and the sending happens on the next cron run, so
  * a service that is slow or down costs the visitor nothing and loses nobody's
- * address: what fails is tried again later, three times, and the last result
- * of each service is kept for the settings screen to show.
+ * address: what fails is tried again later, three times.
+ *
+ * What has been sent where, and what is left to do, is written beside each
+ * address. One cron event, with nothing in it, goes through whatever is due;
+ * the last result of each service is kept as well, for the settings screen.
  *
  * @package ImaginaPlayer
  */
@@ -24,7 +27,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Delivery {
 
-	public const HOOK = 'imagina_player_deliver_lead';
+	public const HOOK = 'imagina_player_deliver_leads';
+
+	/** Before 1.59.0: one event for each address, with the address in it. */
+	public const OLD_HOOK = 'imagina_player_deliver_lead';
 
 	public const LOG = 'imagina_player_integration_log';
 
@@ -35,25 +41,65 @@ final class Delivery {
 
 	private const TIMEOUT = 10;
 
+	/** Seconds one run may go on for before leaving the rest to the next. */
+	private const BUDGET = 25;
+
+	/** How long a run holds an address. Past that it died, and it is anybody's. */
+	private const HELD = 10 * MINUTE_IN_SECONDS;
+
+	/**
+	 * Services that did not answer at all in this run. They are not asked
+	 * again in it: at ten seconds each, one that is down would take the whole
+	 * run away from those that are not.
+	 *
+	 * @var array<string, string>
+	 */
+	private static array $silent = array();
+
 	public function hooks(): void {
-		add_action( self::HOOK, array( self::class, 'deliver' ), 10, 3 );
+		add_action( self::HOOK, array( self::class, 'run' ), 10, 0 );
+		add_action( self::OLD_HOOK, array( self::class, 'queue' ) );
+
+		// Once a day, in case the event was lost on the way.
+		add_action( \ImaginaPlayer\Rest\LeadController::PURGE_HOOK, array( self::class, 'nudge' ), 10, 0 );
 	}
 
 	/**
 	 * Put an address in line for every service that is switched on.
 	 *
-	 * @param array<string, mixed> $lead email, list, source_id, source_url, position.
+	 * @param array<string, mixed> $lead email and list, as they were stored.
 	 */
 	public static function queue( array $lead ): void {
-		$services = self::enabled();
-
-		if ( array() === $services ) {
+		if ( array() === self::enabled() ) {
 			return;
 		}
 
-		$lead['captured_at'] = gmdate( 'c' );
+		( new LeadRepository() )->line_up( (string) ( $lead['email'] ?? '' ), (string) ( $lead['list'] ?? '' ) );
+		self::wake( time() );
+	}
 
-		wp_schedule_single_event( time(), self::HOOK, array( $lead, $services, 1 ) );
+	/** Make sure somebody comes for what is waiting. */
+	public static function nudge( ?LeadRepository $leads = null ): void {
+		$next = ( $leads ?? new LeadRepository() )->next_due();
+
+		if ( $next > 0 ) {
+			self::wake( max( $next, time() ) );
+		}
+	}
+
+	/** One event, at the earliest moment anybody asked for. */
+	private static function wake( int $at ): void {
+		$set = wp_next_scheduled( self::HOOK );
+
+		if ( false !== $set && $set <= $at ) {
+			return;
+		}
+
+		if ( false !== $set ) {
+			wp_unschedule_event( $set, self::HOOK );
+		}
+
+		wp_schedule_single_event( $at, self::HOOK );
 	}
 
 	/** @return array<int, string> */
@@ -64,38 +110,121 @@ final class Delivery {
 	}
 
 	/**
-	 * Send one address to the services named, and line up another try for
-	 * those that failed.
-	 *
-	 * @param array<string, mixed> $lead
-	 * @param array<int, string>   $services
-	 * @return array<string, array{ok: bool, message: string}>
+	 * Go through what is due, for as long as one run may take.
 	 */
-	public static function deliver( array $lead, array $services, int $attempt = 1 ): array {
-		$all     = Integrations::get();
-		$results = array();
-		$failed  = array();
+	public static function run( ?LeadRepository $leads = null ): void {
+		$leads      ??= new LeadRepository();
+		$until        = time() + self::BUDGET;
+		self::$silent = array();
 
-		foreach ( array_intersect( $services, self::SERVICES ) as $service ) {
+		while ( time() < $until ) {
+			$rows = $leads->due( 20 );
+
+			if ( array() === $rows ) {
+				break;
+			}
+
+			foreach ( $rows as $row ) {
+				if ( time() >= $until ) {
+					break;
+				}
+
+				$held = time() + self::HELD;
+
+				// Another run may be on it already.
+				if ( $leads->claim( (int) $row['id'], (int) $row['deliver_after'], $held ) ) {
+					[ $delivery, $next ] = self::deliver( $row );
+					$leads->settle( (int) $row['id'], $held, $delivery, $next );
+				}
+			}
+		}
+
+		self::nudge( $leads );
+	}
+
+	/**
+	 * Send one address to every service that is due it.
+	 *
+	 * @param array<string, mixed> $row From the table.
+	 * @return array{0: array<string, array<string, mixed>>, 1: int} How it stands with each service, and when to come back, 0 for never.
+	 */
+	public static function deliver( array $row ): array {
+		$all      = Integrations::get();
+		$delivery = LeadRepository::delivery( $row['delivery'] ?? '' );
+		$afresh   = (int) ( $row['deliver_after'] ?? 0 ) <= LeadRepository::AGAIN;
+		$next     = 0;
+		$lead     = array(
+			'email'       => (string) ( $row['email'] ?? '' ),
+			'list'        => (string) ( $row['list'] ?? '' ),
+			'source_id'   => (int) ( $row['source_id'] ?? 0 ),
+			'source_url'  => (string) ( $row['source_url'] ?? '' ),
+			'position'    => (float) ( $row['position'] ?? 0 ),
+			'captured_at' => gmdate( 'c', (int) strtotime( (string) ( $row['created_at'] ?? 'now' ) . ' UTC' ) ),
+		);
+
+		foreach ( self::SERVICES as $service ) {
+			$entry = $delivery[ $service ] ?? null;
+			$state = (string) ( $entry['state'] ?? '' );
+
 			if ( empty( $all[ $service ]['enabled'] ) ) {
+				// Switched off since: nobody is waiting for it any more.
+				if ( 'waiting' === $state ) {
+					unset( $delivery[ $service ] );
+				}
+
 				continue;
 			}
 
-			$result              = self::send( $service, $all[ $service ], $lead );
-			$results[ $service ] = $result;
+			if ( 'sent' === $state || ( ! $afresh && 'waiting' !== $state ) ) {
+				continue;
+			}
 
-			self::log( $service, $result, (string) ( $lead['email'] ?? '' ), $attempt );
+			$tries = $afresh ? 0 : (int) $entry['tries'];
 
-			if ( ! $result['ok'] ) {
-				$failed[] = $service;
+			if ( $afresh || (int) $entry['at'] <= time() ) {
+				$delivery[ $service ] = self::attempt( $service, $all[ $service ], $lead, $tries );
+			}
+
+			if ( 'waiting' === $delivery[ $service ]['state'] ) {
+				$next = 0 === $next ? (int) $delivery[ $service ]['at'] : min( $next, (int) $delivery[ $service ]['at'] );
 			}
 		}
 
-		if ( array() !== $failed && $attempt <= count( self::RETRY_AFTER ) ) {
-			wp_schedule_single_event( time() + self::RETRY_AFTER[ $attempt - 1 ], self::HOOK, array( $lead, $failed, $attempt + 1 ) );
+		return array( $delivery, $next );
+	}
+
+	/**
+	 * @param array<string, mixed> $config
+	 * @param array<string, mixed> $lead
+	 * @param int                  $tries How many have been made already.
+	 * @return array{state: string, tries: int, at: int, message: string}
+	 */
+	private static function attempt( string $service, array $config, array $lead, int $tries ): array {
+		$entry = static fn( string $state, int $tries, int $at, string $message ): array => array(
+			// First: it is how the table is asked for them.
+			'state'   => $state,
+			'tries'   => $tries,
+			'at'      => $at,
+			'message' => mb_substr( $message, 0, 200 ),
+		);
+
+		// It is not this address's turn that failed, so it does not count.
+		if ( isset( self::$silent[ $service ] ) ) {
+			return $entry( 'waiting', $tries, time() + self::RETRY_AFTER[0], self::$silent[ $service ] );
 		}
 
-		return $results;
+		$result = self::send( $service, $config, $lead );
+		$tries++;
+
+		self::log( $service, $result, $lead['email'], $tries );
+
+		if ( $result['ok'] ) {
+			return $entry( 'sent', $tries, time(), '' );
+		}
+
+		return isset( self::RETRY_AFTER[ $tries - 1 ] )
+			? $entry( 'waiting', $tries, time() + self::RETRY_AFTER[ $tries - 1 ], $result['message'] )
+			: $entry( 'failed', $tries, time(), $result['message'] );
 	}
 
 	/**
@@ -399,6 +528,8 @@ final class Delivery {
 		$response = wp_safe_remote_request( $url, $args );
 
 		if ( $response instanceof WP_Error ) {
+			self::$silent[ $service ] = $response->get_error_message();
+
 			return array(
 				'ok'      => false,
 				'message' => $response->get_error_message(),

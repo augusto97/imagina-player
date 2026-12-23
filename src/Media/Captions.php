@@ -116,9 +116,15 @@ final class Captions {
 	 * @return string|null Null when the file is not ours, not there, or too big.
 	 */
 	public static function read( string $url ): ?string {
-		$path = self::local_path( $url );
+		$path     = self::local_path( $url );
+		$contents = null === $path ? null : self::read_file( $path );
 
-		if ( null === $path ) {
+		return null !== $contents && self::is_srt( $url ) ? self::srt_to_vtt( $contents ) : $contents;
+	}
+
+	/** A file that has already been found to be one that may be read. */
+	public static function read_file( string $path ): ?string {
+		if ( ! is_readable( $path ) ) {
 			return null;
 		}
 
@@ -131,11 +137,7 @@ final class Captions {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file, size checked.
 		$contents = file_get_contents( $path );
 
-		if ( ! is_string( $contents ) ) {
-			return null;
-		}
-
-		return self::is_srt( $url ) ? self::srt_to_vtt( $contents ) : $contents;
+		return is_string( $contents ) ? $contents : null;
 	}
 
 	/**

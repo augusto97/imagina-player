@@ -20,7 +20,39 @@ export interface Hit {
 }
 
 /**
- * Every cue of every subtitle track that is loaded, oldest first.
+ * The subtitle track that says what is said, in the language chosen.
+ *
+ * One, not all of them: a video with subtitles in two languages had its
+ * transcript in both, line about. The one on the picture when there is one;
+ * otherwise the one the author marked as the one to start with, the page's
+ * own language, or the first.
+ *
+ * @param element The video element carrying the tracks.
+ */
+export function spoken( element: HTMLMediaElement ): TextTrack | null {
+	const tracks = Array.from( element.textTracks ).filter(
+		( track ) => 'subtitles' === track.kind || 'captions' === track.kind
+	);
+	const marked =
+		element.querySelector< HTMLTrackElement >( 'track[default]' )?.track;
+	const page = ( element.ownerDocument.documentElement.lang || '' )
+		.slice( 0, 2 )
+		.toLowerCase();
+
+	return (
+		tracks.find( ( track ) => 'showing' === track.mode ) ??
+		tracks.find( ( track ) => track === marked ) ??
+		tracks.find(
+			( track ) =>
+				'' !== page && track.language.toLowerCase().startsWith( page )
+		) ??
+		tracks[ 0 ] ??
+		null
+	);
+}
+
+/**
+ * Every line of that track, once it is loaded, oldest first.
  *
  * A track only has cues once the browser has fetched it, which for a track
  * that has never been shown may not have happened. Setting `hidden` asks for
@@ -28,40 +60,26 @@ export interface Hit {
  *
  * @param element The video element carrying the tracks.
  */
-export function collect( element: HTMLVideoElement ): Hit[] {
+export function collect( element: HTMLMediaElement ): Hit[] {
 	const hits: Hit[] = [];
+	const track = spoken( element );
 
-	for ( let i = 0; i < element.textTracks.length; i++ ) {
-		const track = element.textTracks[ i ];
+	// Loads the cues without showing them. A track left `disabled` never
+	// fetches its file, so there would be nothing to search.
+	if ( track && 'disabled' === track.mode ) {
+		track.mode = 'hidden';
+	}
 
-		if ( 'subtitles' !== track.kind && 'captions' !== track.kind ) {
-			continue;
-		}
+	for ( const cue of Array.from( track?.cues ?? [] ) as VTTCue[] ) {
+		const text = String( cue.text ?? '' )
+			// Cues carry their own markup — <v Speaker>, <i>, <c.classname>
+			// — which nobody is searching for.
+			.replace( /<[^>]*>/g, '' )
+			.replace( /\s+/g, ' ' )
+			.trim();
 
-		// Loads the cues without showing them. A track left `disabled` never
-		// fetches its file, so there would be nothing to search.
-		if ( 'disabled' === track.mode ) {
-			track.mode = 'hidden';
-		}
-
-		const cues = track.cues;
-
-		if ( ! cues ) {
-			continue;
-		}
-
-		for ( let c = 0; c < cues.length; c++ ) {
-			const cue = cues[ c ] as VTTCue;
-			const text = String( cue.text ?? '' )
-				// Cues carry their own markup — <v Speaker>, <i>, <c.classname>
-				// — which nobody is searching for.
-				.replace( /<[^>]*>/g, '' )
-				.replace( /\s+/g, ' ' )
-				.trim();
-
-			if ( text ) {
-				hits.push( { at: cue.startTime, text } );
-			}
+		if ( text ) {
+			hits.push( { at: cue.startTime, text } );
 		}
 	}
 

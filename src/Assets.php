@@ -318,6 +318,11 @@ final class Assets {
 				'resumeFrom' => __( 'Resume from %s', 'imagina-player' ),
 				'startOver' => __( 'Start over', 'imagina-player' ),
 				'dismiss' => __( 'Dismiss', 'imagina-player' ),
+				'failed' => __( 'This could not be played.', 'imagina-player' ),
+				'offline' => __( 'There is no connection. It carries on by itself when it is back.', 'imagina-player' ),
+				'retry' => __( 'Try again', 'imagina-player' ),
+				'watchThere' => __( 'Open it where it is published', 'imagina-player' ),
+				'courseErase' => __( 'Erase my progress?', 'imagina-player' ),
 			),
 		);
 	}

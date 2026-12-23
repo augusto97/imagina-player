@@ -17,8 +17,10 @@ import type {
 	AudioChoices,
 	MediaCapabilities,
 	PlayerMedia,
+	RuntimeData,
 	VideoConfig,
 } from './types';
+import { momentUrl } from './address';
 
 /** How long a tap counts as part of a double tap. */
 const DOUBLE_TAP_MS = 300;
@@ -51,6 +53,7 @@ interface Host {
 	refreshSource?: () => void;
 	/** Another file for the same video, from the same moment. */
 	switchSource: ( src: string, protectedId: number ) => void;
+	runtime: RuntimeData;
 }
 
 /** What the speed list offers. */
@@ -1095,6 +1098,15 @@ export class VideoChrome {
 
 		button.hidden = false;
 
+		// Subtitles kept with a protected video: their links run out too.
+		if ( this.root.querySelector( 'track[src*="imgpt="]' ) ) {
+			void import(
+				/* webpackChunkName: "imagina-renew" */ './renew'
+			).then( ( { renewTracks } ) =>
+				renewTracks( this.root, this.host.runtime )
+			);
+		}
+
 		// A track marked `default` is showing already; anything else starts off.
 		for ( const track of tracks ) {
 			track.mode = 'showing' === track.mode ? 'showing' : 'disabled';
@@ -1552,15 +1564,16 @@ export class VideoChrome {
 		 * `hidden` loads the text without putting it on the picture, so this
 		 * does not turn subtitles on for anybody.
 		 */
-		for ( let i = 0; i < element.textTracks.length; i++ ) {
-			const track = element.textTracks[ i ];
+		const spoken = Array.from( element.textTracks ).filter(
+			( track ) => 'subtitles' === track.kind || 'captions' === track.kind
+		);
 
-			if (
-				( 'subtitles' === track.kind || 'captions' === track.kind ) &&
-				'disabled' === track.mode
-			) {
-				track.mode = 'hidden';
-			}
+		// One of them: the others are the same words in another language.
+		if (
+			spoken[ 0 ] &&
+			spoken.every( ( track ) => 'disabled' === track.mode )
+		) {
+			spoken[ 0 ].mode = 'hidden';
 		}
 
 		let hits: import('./search').Hit[] | null = null;
@@ -1948,28 +1961,15 @@ export class VideoChrome {
 	 */
 	private async copyMomentLink(): Promise< void > {
 		const win = this.root.ownerDocument.defaultView ?? window;
-		const url = new URL( win.location.href );
-		const name = this.root.closest< HTMLElement >( '.imgp-block' )?.id;
-
-		url.searchParams.set(
-			't',
-			String( Math.floor( this.media.currentTime ) )
-		);
-		url.hash = '';
-
-		if ( name ) {
-			url.searchParams.set( 'player', name );
-		} else {
-			url.searchParams.delete( 'player' );
-		}
+		const url = momentUrl( this.root, this.media.currentTime );
 
 		try {
-			await win.navigator.clipboard.writeText( url.toString() );
+			await win.navigator.clipboard.writeText( url );
 			this.toast( this.i18n( 'linkCopied', 'Link copied' ) );
 		} catch {
 			// No clipboard — an insecure page, or permission refused. Show
 			// the link so it can still be copied by hand.
-			this.toast( url.toString() );
+			this.toast( url );
 		}
 	}
 

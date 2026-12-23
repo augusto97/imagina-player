@@ -7,6 +7,7 @@
  * it, plays from the start and stops at the end (see `moments.ts`).
  */
 
+import { momentUrl } from './address';
 import { parseMoment } from './moments';
 import { formatTime } from './utils';
 
@@ -22,38 +23,6 @@ interface ClipHost {
 
 /** How long a clip is when nobody has said yet. */
 const DEFAULT_LENGTH = 30;
-
-/**
- * This page's address for a clip of this player.
- *
- * Whole seconds, the start rounded down and the end up, so that the clip
- * never loses the edge of what was chosen. The player is named by the
- * block's HTML anchor when it has one, as a link to a moment names it.
- * @param root
- * @param start
- * @param end
- */
-export function clipUrl(
-	root: HTMLElement,
-	start: number,
-	end: number
-): string {
-	const win = root.ownerDocument.defaultView ?? window;
-	const url = new URL( win.location.href );
-	const name = root.closest< HTMLElement >( '.imgp-block' )?.id;
-
-	url.hash = '';
-	url.searchParams.set( 't', String( Math.floor( start ) ) );
-	url.searchParams.set( 'end', String( Math.ceil( end ) ) );
-
-	if ( name ) {
-		url.searchParams.set( 'player', name );
-	} else {
-		url.searchParams.delete( 'player' );
-	}
-
-	return url.toString();
-}
 
 /**
  * The form: start and end, each with a "now" button, and the link to copy.
@@ -149,7 +118,7 @@ export function clipForm( host: ClipHost ): HTMLFormElement {
 
 		note.hidden = true;
 
-		const url = clipUrl( host.root, a, b );
+		const url = momentUrl( host.root, a, b );
 		const clipboard = ( doc.defaultView ?? window ).navigator.clipboard;
 
 		void (

@@ -206,7 +206,7 @@ if ( '' === $node ) {
 echo PHP_EOL . '# The export says its time zone' . PHP_EOL;
 
 $repository = new ImaginaPlayer\Leads\LeadRepository();
-$rows       = $repository->export();
+$rows       = iterator_to_array( $repository->export() );
 check( 'the CSV’s date column says it is UTC', 'captured (UTC)' === ( $rows[0][3] ?? null ), wp_json_encode( $rows[0] ?? null ) );
 
 echo PHP_EOL . ( $failures ? "{$failures} FAILURE(S)" : 'All checks passed.' ) . PHP_EOL;

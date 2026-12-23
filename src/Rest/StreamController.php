@@ -16,6 +16,7 @@ namespace ImaginaPlayer\Rest;
 
 use ImaginaPlayer\Protection\ProtectedMedia;
 use ImaginaPlayer\Protection\Vault;
+use ImaginaPlayer\Support\RateLimit;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -154,15 +155,6 @@ final class StreamController {
 			return true;
 		}
 
-		$key   = 'imgp_stream_net_' . md5( $network );
-		$count = (int) get_transient( $key );
-
-		if ( $count >= (int) apply_filters( 'imagina_player_stream_refresh_limit', 120 ) ) {
-			return false;
-		}
-
-		set_transient( $key, $count + 1, 10 * MINUTE_IN_SECONDS );
-
-		return true;
+		return RateLimit::allows( 'stream_net', $network, (int) apply_filters( 'imagina_player_stream_refresh_limit', 120 ), 10 * MINUTE_IN_SECONDS );
 	}
 }

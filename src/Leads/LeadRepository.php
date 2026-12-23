@@ -19,11 +19,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class LeadRepository {
+class LeadRepository {
 
 	private const DB_VERSION_OPTION = 'imagina_player_leads_db';
 
-	public const DB_VERSION = 1;
+	/** 2 added where each address has been sent, and when to try again. */
+	public const DB_VERSION = 2;
+
+	/*
+	 * `deliver_after` is a time, except for these two: an address just given,
+	 * and one somebody asked to send again. Both are before any real time, so
+	 * they come first, and the new ones before the old.
+	 */
+	public const JUST_IN = 1;
+	public const AGAIN   = 2;
+
+	/** Rows read at a time for the export. */
+	private const CHUNK = 1000;
 
 	public static function table_name(): string {
 		global $wpdb;
@@ -60,10 +72,13 @@ final class LeadRepository {
 			source_url varchar(255) NOT NULL DEFAULT '',
 			position float NOT NULL DEFAULT 0,
 			created_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+			delivery text,
+			deliver_after int(10) unsigned NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			UNIQUE KEY email_list (email, list),
 			KEY created_at (created_at),
-			KEY list (list)
+			KEY list (list),
+			KEY deliver_after (deliver_after)
 		) {$collate};";
 
 		dbDelta( $sql );
@@ -71,15 +86,6 @@ final class LeadRepository {
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION, false );
 	}
 
-	/**
-	 * Record an address.
-	 *
-	 * Submitting the same address twice is not an error and is not reported as
-	 * one: the person did what was asked, and whether we already had it is our
-	 * business, not theirs.
-	 *
-	 * @param array{email: string, list: string, source_id: int, source_url: string, position: float} $lead Lead.
-	 */
 	/**
 	 * Seconds into a track that can be written to a FLOAT column.
 	 *
@@ -93,6 +99,15 @@ final class LeadRepository {
 		return min( $position, (float) DAY_IN_SECONDS );
 	}
 
+	/**
+	 * Record an address.
+	 *
+	 * Submitting the same address twice is not an error and is not reported as
+	 * one: the person did what was asked, and whether we already had it is our
+	 * business, not theirs.
+	 *
+	 * @param array{email: string, list: string, source_id: int, source_url: string, position: float} $lead Lead.
+	 */
 	public function save( array $lead ): bool {
 		global $wpdb;
 
@@ -191,31 +206,157 @@ final class LeadRepository {
 	}
 
 	/**
-	 * Everything, as CSV rows.
+	 * Put an address in line to be sent on, from the beginning.
 	 *
-	 * @return array<int, array<int, string>>
+	 * In the row itself. Each address used to be a cron event of its own, and
+	 * WordPress keeps every event of the site in one option that is read,
+	 * added to and written back whole: of thirty people signing up at the same
+	 * moment, five were sent on and the rest were lost without a word.
 	 */
-	public function export( string $list = '' ): array {
+	public function line_up( string $email, string $list ): void {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- own table.
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE ' . self::table_name() . " SET delivery = '', deliver_after = %d WHERE email = %s AND list = %s",
+				self::JUST_IN,
+				$email,
+				substr( $list, 0, 100 )
+			)
+		);
+		// phpcs:enable
+	}
+
+	/**
+	 * Send again what did not get there: one address, or every one that is
+	 * waiting for another try or was given up on.
+	 *
+	 * @return int How many were put in line.
+	 */
+	public function line_up_again( int $id = 0 ): int {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table.
+		$update = 'UPDATE ' . self::table_name() . ' SET deliver_after = ' . self::AGAIN . ' WHERE ';
+
+		return (int) $wpdb->query( $id > 0 ? $wpdb->prepare( $update . 'id = %d', $id ) : $update . self::undelivered() );
+		// phpcs:enable
+	}
+
+	/** How many addresses some service has not taken yet. */
+	public function unsent(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- own table.
+		return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table_name() . ' WHERE ' . self::undelivered() );
+	}
+
+	/** As `encode()` writes them. Fixed text, nothing from outside. */
+	private static function undelivered(): string {
+		return "( delivery LIKE '%{\"state\":\"failed\"%' OR delivery LIKE '%{\"state\":\"waiting\"%' )";
+	}
+
+	/**
+	 * What is due to be sent.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function due( int $limit ): array {
 		global $wpdb;
 
 		$table = self::table_name();
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE deliver_after BETWEEN 1 AND %d ORDER BY deliver_after, id LIMIT %d", time(), $limit ), ARRAY_A );
+
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/** When the next one is due, or 0 when nothing is waiting. */
+	public function next_due(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- own table.
+		return (int) $wpdb->get_var( 'SELECT MIN(deliver_after) FROM ' . self::table_name() . ' WHERE deliver_after > 0' );
+	}
+
+	/**
+	 * Take a row, unless somebody else has.
+	 *
+	 * In one statement, which the database lets only one of two workers win.
+	 * It comes back by itself at `$until` if this one dies half way.
+	 */
+	public function claim( int $id, int $seen, int $until ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- own table.
+		return 1 === (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::table_name() . ' SET deliver_after = %d WHERE id = %d AND deliver_after = %d', $until, $id, $seen ) );
+	}
+
+	/**
+	 * Write down how it went, and when to try again.
+	 *
+	 * Only on a row still held: the same person may have signed up again
+	 * meanwhile, which starts it over.
+	 *
+	 * @param array<string, array<string, mixed>> $delivery By service.
+	 */
+	public function settle( int $id, int $claimed, array $delivery, int $next ): void {
+		global $wpdb;
+
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- own table.
-		if ( '' !== $list ) {
-			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT email, list, source_url, created_at FROM {$table} WHERE list = %s ORDER BY id DESC", $list ), ARRAY_A );
-		} else {
-			$rows = $wpdb->get_results( "SELECT email, list, source_url, created_at FROM {$table} ORDER BY id DESC", ARRAY_A );
-		}
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE ' . self::table_name() . ' SET delivery = %s, deliver_after = %d WHERE id = %d AND deliver_after = %d',
+				array() === $delivery ? '' : (string) wp_json_encode( $delivery ),
+				$next,
+				$id,
+				$claimed
+			)
+		);
 		// phpcs:enable
+	}
+
+	/** @return array<string, array<string, mixed>> By service: state, tries, at, message. */
+	public static function delivery( mixed $stored ): array {
+		$delivery = json_decode( (string) $stored, true );
+
+		return is_array( $delivery ) ? array_filter( $delivery, 'is_array' ) : array();
+	}
+
+	/**
+	 * Everything, as CSV rows, a thousand at a time.
+	 *
+	 * Handed over as they are read: a list of a hundred thousand addresses is
+	 * not a hundred thousand rows in memory.
+	 *
+	 * @return \Generator<int, array<int, string>>
+	 */
+	public function export( string $list = '' ): \Generator {
+		global $wpdb;
 
 		// Stored in UTC, and said so: a spreadsheet has no way to know.
-		$out = array( array( 'email', 'list', 'source', 'captured (UTC)' ) );
+		yield array( 'email', 'list', 'source', 'captured (UTC)' );
 
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$out[] = array_map( array( self::class, 'csv_cell' ), array_values( $row ) );
-		}
+		$table = self::table_name();
+		$last  = PHP_INT_MAX;
 
-		return $out;
+		do {
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table.
+			$rows = '' !== $list
+				? $wpdb->get_results( $wpdb->prepare( "SELECT id, email, list, source_url, created_at FROM {$table} WHERE id < %d AND list = %s ORDER BY id DESC LIMIT %d", $last, $list, self::CHUNK ), ARRAY_A )
+				: $wpdb->get_results( $wpdb->prepare( "SELECT id, email, list, source_url, created_at FROM {$table} WHERE id < %d ORDER BY id DESC LIMIT %d", $last, self::CHUNK ), ARRAY_A );
+			// phpcs:enable
+
+			$rows = is_array( $rows ) ? $rows : array();
+
+			foreach ( $rows as $row ) {
+				$last = (int) $row['id'];
+
+				yield array_map( array( self::class, 'csv_cell' ), array( $row['email'], $row['list'], $row['source_url'], $row['created_at'] ) );
+			}
+		} while ( self::CHUNK === count( $rows ) );
 	}
 
 	/**

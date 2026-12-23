@@ -136,18 +136,31 @@ export function runProtectionSelfCheck(): Promise< SelfCheckResult > {
 	} ) as Promise< SelfCheckResult >;
 }
 
+/** How an address stands with one of the services it is sent on to. */
+export interface LeadDelivery {
+	state: 'sent' | 'waiting' | 'failed';
+	message: string;
+}
+
 export interface Lead {
 	id: number;
 	email: string;
 	list: string;
 	source_url: string;
 	created_at: string;
+	delivery: Record< string, LeadDelivery >;
+	/** In line, for the next run. */
+	queued: boolean;
 }
 
 export interface LeadPage {
 	rows: Lead[];
 	total: number;
 	lists: string[];
+	/** How many some service has not taken yet. */
+	unsent: number;
+	/** Whether any service is switched on. */
+	sending: boolean;
 }
 
 export function listLeads( page = 1, list = '' ): Promise< LeadPage > {
@@ -163,6 +176,18 @@ export function listLeads( page = 1, list = '' ): Promise< LeadPage > {
 	return apiFetch( {
 		path: '/imagina-player/v1/leads?' + query.toString(),
 	} ) as Promise< LeadPage >;
+}
+
+/**
+ * Send an address on again, or every one that did not get there.
+ * @param id 0 for all of them.
+ */
+export function resendLeads( id = 0 ): Promise< { queued: number } > {
+	return apiFetch( {
+		path: '/imagina-player/v1/leads/resend',
+		method: 'POST',
+		data: { id },
+	} ) as Promise< { queued: number } >;
 }
 
 export function deleteLead( id: number ): Promise< unknown > {

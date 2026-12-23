@@ -60,7 +60,7 @@ final class Clip {
 	 * The clip a query string asks for, or null when it asks for none.
 	 *
 	 * @param array<string, mixed> $query
-	 * @return array{start: float, end: float, player: string}|null End is 0 for a moment rather than a clip.
+	 * @return array{start: float, end: float, player: string, track: int}|null End is 0 for a moment rather than a clip; the track counts from one, 0 when the address names none.
 	 */
 	public static function from_query( array $query ): ?array {
 		$t = $query['t'] ?? null;
@@ -82,6 +82,7 @@ final class Clip {
 			'start'  => $start,
 			'end'    => $end > $start ? $end : 0.0,
 			'player' => self::name( is_string( $query['player'] ?? null ) ? (string) $query['player'] : '' ),
+			'track'  => is_string( $query['track'] ?? null ) ? max( 0, min( 9999, (int) $query['track'] ) ) : 0,
 		);
 	}
 
@@ -129,6 +130,37 @@ final class Clip {
 	}
 
 	/**
+	 * The track of a list the address names, in place of its first.
+	 *
+	 * Apart from finding the list, which is known by its first track wherever
+	 * it is looked for on the page.
+	 *
+	 * @param array<string, mixed> $attributes From `player()`.
+	 * @return array<string, mixed>
+	 */
+	public static function track( array $attributes, int $track ): array {
+		$items = (array) ( $attributes['listed'] ?? array() );
+		$item  = $track > 1 ? ( $items[ $track - 1 ] ?? null ) : null;
+
+		unset( $attributes['listed'] );
+
+		return is_array( $item ) ? array_merge( $attributes, self::item( $item ) ) : $attributes;
+	}
+
+	/**
+	 * @param array<string, mixed> $item As the list keeps it.
+	 * @return array<string, mixed>
+	 */
+	private static function item( array $item ): array {
+		return array(
+			'src'          => (string) ( $item['src'] ?? '' ),
+			'attachmentId' => (int) ( $item['id'] ?? 0 ),
+			'title'        => (string) ( $item['title'] ?? '' ),
+			'thumbnail'    => (string) ( $item['thumbnail'] ?? '' ),
+		);
+	}
+
+	/**
 	 * Every player in blocks already parsed, in the order they appear.
 	 *
 	 * @param array<int, array<string, mixed>> $blocks
@@ -170,15 +202,12 @@ final class Clip {
 				$attributes = (array) ( $block['attrs'] ?? array() );
 
 				if ( 'imagina/playlist' === $name && ! $whole ) {
-					$first      = (array) ( ( (array) ( $attributes['items'] ?? array() ) )[0] ?? array() );
-					$attributes = array(
-						'src'          => (string) ( $first['src'] ?? '' ),
-						'attachmentId' => (int) ( $first['id'] ?? 0 ),
-						'title'        => (string) ( $first['title'] ?? '' ),
-						'thumbnail'    => (string) ( $first['thumbnail'] ?? '' ),
-						'anchor'       => (string) ( $attributes['anchor'] ?? '' ),
-						'accessRule'   => (string) ( $attributes['accessRule'] ?? '' ),
-						'accessIds'    => (string) ( $attributes['accessIds'] ?? '' ),
+					$items      = array_values( (array) ( $attributes['items'] ?? array() ) );
+					$attributes = self::item( (array) ( $items[0] ?? array() ) ) + array(
+						'anchor'     => (string) ( $attributes['anchor'] ?? '' ),
+						'accessRule' => (string) ( $attributes['accessRule'] ?? '' ),
+						'accessIds'  => (string) ( $attributes['accessIds'] ?? '' ),
+						'listed'     => $items,
 					);
 				}
 
@@ -239,7 +268,7 @@ final class Clip {
 	/**
 	 * The clip's own address: the post's, with the clip and nothing else.
 	 *
-	 * @param array{start: float, end: float, player: string} $clip
+	 * @param array{start: float, end: float, player: string, track?: int} $clip
 	 */
 	public static function url( WP_Post $post, array $clip, bool $embed = false ): string {
 		$args = array( 't' => (string) floor( $clip['start'] ) );
@@ -250,6 +279,10 @@ final class Clip {
 
 		if ( '' !== $clip['player'] ) {
 			$args['player'] = rawurlencode( $clip['player'] );
+		}
+
+		if ( ( $clip['track'] ?? 0 ) > 0 ) {
+			$args['track'] = (string) $clip['track'];
 		}
 
 		if ( $embed ) {

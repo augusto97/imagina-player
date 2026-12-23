@@ -1,6 +1,8 @@
 import './public-path';
 import { Player } from './player';
+import type { Playlist } from './playlist';
 import type { RuntimeData, TrackChange, VideoConfig } from './types';
+import { twice } from './utils';
 import './style.scss';
 
 const SELECTOR = '[data-imagina-player]';
@@ -13,7 +15,7 @@ const initialised = new WeakSet< HTMLElement >();
 const players = new WeakMap< HTMLElement, Player >();
 
 /** Playlists by root element, so one that leaves the page can be let go. */
-const playlists = new WeakMap< HTMLElement, { destroy: () => void } >();
+const playlists = new WeakMap< HTMLElement, Playlist >();
 
 function runtime(): RuntimeData {
 	return (
@@ -45,7 +47,10 @@ function create( root: HTMLElement ): void {
 		config = JSON.parse( root.dataset.imaginaPlayer || '{}' );
 	} catch {
 		// One player with a mangled attribute — a filter, a minifier — is one
-		// player that does not start, not a batch of them.
+		// player that does not start, not a batch of them. The browser's own
+		// controls are there for it.
+		root.classList.add( 'imgp--native' );
+
 		return;
 	}
 
@@ -60,8 +65,11 @@ function create( root: HTMLElement ): void {
 
 async function start( root: HTMLElement, video: VideoConfig ): Promise< void > {
 	try {
-		const { createProviderMedia } = await import(
-			/* webpackChunkName: "imagina-provider" */ './provider'
+		const { createProviderMedia } = await twice(
+			() =>
+				import(
+					/* webpackChunkName: "imagina-provider" */ './provider'
+				)
 		);
 
 		const standIn = createProviderMedia( root, video );
@@ -72,8 +80,17 @@ async function start( root: HTMLElement, video: VideoConfig ): Promise< void > {
 		// first `play` arrives.
 		void standIn?.start();
 	} catch ( error ) {
-		// The still image and the link under it are already in the page, so a
-		// failure here leaves something that works rather than a blank box.
+		// Without the part that plays it, the video's own page. The link was
+		// in the markup all along, inside a `<noscript>` nobody with a script
+		// ever sees, under a play button that did nothing.
+		const link = document.createElement( 'a' );
+
+		link.className = 'imgp__embed-link';
+		link.href = video.watchUrl ?? '';
+		link.textContent = runtime().i18n.watchThere ?? 'Watch it there';
+		root.classList.add( 'imgp--bare' );
+		root.querySelector( '.imgp__embed' )?.replaceChildren( link );
+
 		if ( window.console ) {
 			window.console.warn( 'Imagina Player:', error );
 		}
@@ -101,7 +118,10 @@ function build(
 
 		waiting.delete( root );
 	} catch ( error ) {
-		// A single broken player must not take the rest of the page with it.
+		// A single broken player must not take the rest of the page with it,
+		// and has the browser's own controls to fall back on.
+		root.classList.add( 'imgp--native' );
+
 		if ( window.console ) {
 			window.console.warn( 'Imagina Player:', error );
 		}
@@ -184,14 +204,69 @@ function wire( root: HTMLElement ): void {
 	 * never got its runtime at all.
 	 */
 	withPlayer( host, ( player ) => {
-		import( /* webpackChunkName: "imagina-playlist" */ './playlist' )
-			.then( ( { Playlist } ) => {
-				if ( root.isConnected ) {
-					playlists.set( root, new Playlist( root, player, tracks ) );
+		twice(
+			() =>
+				import(
+					/* webpackChunkName: "imagina-playlist" */ './playlist'
+				)
+		)
+			.then( ( module ) => {
+				if ( ! root.isConnected ) {
+					return;
 				}
+
+				const playlist = new module.Playlist( root, player, tracks );
+
+				playlists.set( root, playlist );
+
+				void playlist.settled.then( () => {
+					for ( const callback of waitingLists.get( root ) ?? [] ) {
+						callback( playlist );
+					}
+
+					waitingLists.delete( root );
+				} );
 			} )
 			.catch( () => undefined );
 	} );
+}
+
+/** Callers waiting for a list that is still on its way. */
+const waitingLists = new WeakMap<
+	HTMLElement,
+	Array< ( playlist: Playlist ) => void >
+>();
+
+/**
+ * Run something against a list, once it is where it opens.
+ *
+ * Also builds the player in it, if that is still waiting to be scrolled to:
+ * the list is made only once there is one.
+ * @param root
+ * @param callback
+ */
+function withPlaylist(
+	root: HTMLElement,
+	callback: ( playlist: Playlist ) => void
+): void {
+	const existing = playlists.get( root );
+
+	if ( existing ) {
+		void existing.settled.then( () => callback( existing ) );
+
+		return;
+	}
+
+	waitingLists.set( root, [
+		...( waitingLists.get( root ) ?? [] ),
+		callback,
+	] );
+
+	const host = root.querySelector< HTMLElement >( SELECTOR );
+
+	if ( host ) {
+		withPlayer( host, () => undefined );
+	}
 }
 
 /**
@@ -244,7 +319,7 @@ function bindMoments(): void {
 
 	if ( /[?#&]t=/.test( window.location.search + window.location.hash ) ) {
 		moments()
-			.then( ( m ) => m.followDeepLink( withPlayer ) )
+			.then( ( m ) => m.followDeepLink( withPlayer, withPlaylist ) )
 			.catch( () => undefined );
 	}
 
@@ -314,6 +389,9 @@ function forget( node: HTMLElement ): void {
 }
 
 function boot(): void {
+	// Said to the stylesheet, which brings the browser's own controls back
+	// when nobody says it: see `.imgp__media`.
+	document.documentElement.classList.add( 'imgp-js' );
 	scan();
 	bindMoments();
 

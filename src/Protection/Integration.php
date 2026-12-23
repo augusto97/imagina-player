@@ -24,6 +24,44 @@ final class Integration {
 		add_filter( 'wp_get_attachment_metadata', array( Vault::class, 'strip_metadata' ), 10, 2 );
 		add_filter( 'attachment_fields_to_edit', array( $this, 'add_field' ), 10, 2 );
 		add_filter( 'attachment_fields_to_save', array( $this, 'save_field' ), 10, 2 );
+
+		// A file's subtitles go in and out with it.
+		add_action( 'add_attachment', array( $this, 'keep_subtitles' ) );
+		add_action( 'rest_after_insert_attachment', array( $this, 'attach_subtitles' ), 10, 2 );
+		add_action( 'imagina_player_media_protected', static fn( $id ) => array_map( array( Vault::class, 'protect' ), Vault::subtitles( (int) $id ) ) );
+		add_action( 'imagina_player_media_unprotected', static fn( $id ) => array_map( array( Vault::class, 'unprotect' ), Vault::subtitles( (int) $id ) ) );
+	}
+
+	/** Subtitles just written for a protected file are protected with it. */
+	public function keep_subtitles( $attachment_id ): void {
+		if ( Vault::goes_with_a_protected_file( (int) $attachment_id ) ) {
+			Vault::protect( (int) $attachment_id );
+		}
+	}
+
+	/**
+	 * Subtitles the editor made say which file they are for.
+	 *
+	 * In a field of this plugin's own: the media endpoint does not take an
+	 * attachment for a parent.
+	 *
+	 * @param WP_Post          $post    What was uploaded.
+	 * @param \WP_REST_Request $request How.
+	 */
+	public function attach_subtitles( $post, $request ): void {
+		$media = (int) $request->get_param( 'imagina_for' );
+
+		if ( $media <= 0 || 'text/vtt' !== $post->post_mime_type || ! Vault::is_eligible( $media ) || ! current_user_can( 'edit_post', $media ) ) {
+			return;
+		}
+
+		wp_update_post(
+			array(
+				'ID'          => (int) $post->ID,
+				'post_parent' => $media,
+			)
+		);
+		$this->keep_subtitles( (int) $post->ID );
 	}
 
 	/**

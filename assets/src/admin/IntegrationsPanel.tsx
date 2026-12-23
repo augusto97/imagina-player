@@ -11,7 +11,7 @@ import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { dateI18n } from '@wordpress/date';
 
-import { loadIntegrations, saveIntegrations, testIntegration } from './api';
+import { loadIntegrations, testIntegration } from './api';
 import type { IntegrationsPayload, ServiceName } from './api';
 import { Card, Field, Notice, TextInput, Toggle } from './controls';
 
@@ -232,23 +232,43 @@ function services(): ServiceDef[] {
 	];
 }
 
-export function IntegrationsPanel() {
-	const [ data, setData ] = useState< IntegrationsPayload | null >( null );
-	const [ dirty, setDirty ] = useState( false );
-	const [ saving, setSaving ] = useState( false );
+/**
+ * Kept by the screen, not here: there is one button to save everything, and
+ * what was typed is still there after a look at another section.
+ * @param props
+ * @param props.data     The connections as they stand on screen.
+ * @param props.onLoad   They have been read from the site.
+ * @param props.onChange Somebody changed one.
+ * @param props.save     Save what is on screen; says whether it was.
+ */
+export function IntegrationsPanel( {
+	data,
+	onLoad,
+	onChange,
+	save,
+}: {
+	data: IntegrationsPayload | null;
+	onLoad: ( data: IntegrationsPayload ) => void;
+	onChange: ( data: IntegrationsPayload ) => void;
+	save: () => Promise< boolean >;
+} ) {
 	const [ error, setError ] = useState( '' );
-	const [ saved, setSaved ] = useState( false );
 	const [ results, setResults ] = useState<
 		Partial< Record< ServiceName, { ok: boolean; message: string } > >
 	>( {} );
 	const [ testing, setTesting ] = useState< ServiceName | '' >( '' );
 
 	useEffect( () => {
+		if ( data ) {
+			return;
+		}
+
 		loadIntegrations()
-			.then( setData )
+			.then( onLoad )
 			.catch( () =>
 				setError( __( 'These could not be loaded.', 'imagina-player' ) )
 			);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the way in.
 	}, [] );
 
 	if ( ! data ) {
@@ -260,41 +280,18 @@ export function IntegrationsPanel() {
 		key: string,
 		value: string | boolean
 	): void => {
-		setData( {
+		onChange( {
 			...data,
 			services: {
 				...data.services,
 				[ service ]: { ...data.services[ service ], [ key ]: value },
 			},
 		} );
-		setDirty( true );
-		setSaved( false );
-	};
-
-	const save = async (): Promise< boolean > => {
-		setSaving( true );
-		setError( '' );
-
-		try {
-			setData( await saveIntegrations( data.services ) );
-			setDirty( false );
-			setSaved( true );
-
-			return true;
-		} catch {
-			setError(
-				__( 'These could not be saved. Try again.', 'imagina-player' )
-			);
-
-			return false;
-		} finally {
-			setSaving( false );
-		}
 	};
 
 	// What is tried is what is saved, so unsaved changes are saved first.
 	const test = async ( service: ServiceName ): Promise< void > => {
-		if ( dirty && ! ( await save() ) ) {
+		if ( ! ( await save() ) ) {
 			return;
 		}
 
@@ -331,26 +328,7 @@ export function IntegrationsPanel() {
 					'Every address is kept here first. Then it is sent to each service switched on below, in the background, and tried again three times if a service does not answer.',
 					'imagina-player'
 				) }
-			>
-				<div className="imgpa-row">
-					<button
-						type="button"
-						className="imgpa-btn imgpa-btn--primary"
-						onClick={ () => void save() }
-						disabled={ saving || ! dirty }
-					>
-						{ saving
-							? __( 'Saving…', 'imagina-player' )
-							: __( 'Save connections', 'imagina-player' ) }
-					</button>
-					{ saved && (
-						<span className="imgpa-saved">
-							{ __( 'Saved.', 'imagina-player' ) }
-						</span>
-					) }
-					{ error && <span className="imgpa-error">{ error }</span> }
-				</div>
-			</Card>
+			/>
 
 			{ services().map( ( service ) => {
 				const values = data.services[ service.id ] ?? {};

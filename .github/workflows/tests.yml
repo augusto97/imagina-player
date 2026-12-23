@@ -1,0 +1,59 @@
+# The same checks a release goes through, on every push.
+name: Tests
+
+on:
+  push:
+    branches-ignore: [release]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest the plugin says it runs on, and a current one.
+        php: ['8.0', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+      - run: npm ci
+      - name: Browser
+        run: echo "CHROMIUM_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - run: sh tests/run.sh
+
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint:js -- assets/src
+      - run: npm run lint:css -- "assets/src/**/*.scss"
+      - run: npm run typecheck
+      # What ships is what is built: it lives in the repository.
+      - run: npm run build
+      - name: The build that was committed is this one
+        run: git diff --exit-code --stat -- build

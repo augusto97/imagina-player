@@ -86,11 +86,12 @@ check( 'and a year and a bit is kept', 400 === (int) Settings::all()['stats']['k
 echo PHP_EOL . '# What a page hands a player' . PHP_EOL;
 
 $GLOBALS['stub_current_post'] = 42;
-$client                       = Stats::client( $key, Stats::current_post() );
+$client                       = Stats::client( $key, Stats::current_post(), 'Clase', 40 );
 check( 'the player, the page and a token', is_array( $client ) && $key === $client['key'] && 42 === $client['post'] && 1 === preg_match( '/^[a-f0-9]{16}$/', $client['token'] ) );
-check( 'a token belongs to its page', Stats::token( $key, 42 ) !== Stats::token( $key, 43 ) );
-check( 'and to its player', Stats::token( $key, 42 ) !== Stats::token( substr( md5( 'att_7' ), 0, 12 ), 42 ) );
-check( 'a name that is not one gets nothing', null === Stats::client( 'not-a-key', 42 ) );
+check( 'a token belongs to its page', Stats::token( $key, 42, 'Clase', 40 ) !== Stats::token( $key, 43, 'Clase', 40 ) );
+check( 'and to its player', Stats::token( $key, 42, 'Clase', 40 ) !== Stats::token( substr( md5( 'att_7' ), 0, 12 ), 42, 'Clase', 40 ) );
+check( 'and to its name and length', Stats::token( $key, 42, 'Clase', 40 ) !== Stats::token( $key, 42, 'Otra', 40 ) && Stats::token( $key, 42, 'Clase', 40 ) !== Stats::token( $key, 42, 'Clase', 41 ) );
+check( 'a name that is not one gets nothing', null === Stats::client( 'not-a-key', 42, '', 0 ) );
 
 unset( $GLOBALS['stub_current_post'] );
 $GLOBALS['stub_queried_post'] = 9;
@@ -98,11 +99,11 @@ check( 'outside the loop, the page being shown', 9 === Stats::current_post() );
 unset( $GLOBALS['stub_queried_post'] );
 
 $_GET['elementor-preview'] = '42';
-check( 'nor in Elementor’s preview of the page', null === Stats::client( $key, 42 ) );
+check( 'nor in Elementor’s preview of the page', null === Stats::client( $key, 42, '', 0 ) );
 unset( $_GET['elementor-preview'] );
 
 set_stats( array( 'enabled' => false ) );
-check( 'with counting off, nothing to report with', null === Stats::client( $key, 42 ) );
+check( 'with counting off, nothing to report with', null === Stats::client( $key, 42, '', 0 ) );
 set_stats( array( 'enabled' => true ) );
 
 echo PHP_EOL . '# What a report may say' . PHP_EOL;
@@ -136,12 +137,13 @@ check( 'nothing negative, and no file longer than a day', 0.0 === $clean['second
 echo PHP_EOL . '# A report arriving' . PHP_EOL;
 
 $stats  = new Stats();
-$token  = Stats::token( $key, 42 );
+$token  = Stats::token( $key, 42, 'Clase', 40 );
 $report = array(
 	'key'      => $key,
 	'post'     => 42,
 	'token'    => $token,
 	'title'    => 'Clase',
+	'length'   => 40,
 	'duration' => 40,
 	'play'     => 1,
 	'seconds'  => 12,
@@ -169,7 +171,7 @@ check( 'further on, the same viewing moves its mark rather than adding one', str
 $stats->report( beacon( array_merge( $report, array( 'play' => 0, 'seconds' => 0, 'from' => 55, 'to' => 20, 'clicks' => array() ) ) ) );
 check( 'and never back', array() === array_filter( written(), static fn( $q ) => str_contains( (string) $q, "'reach'" ) ) );
 
-$response = $stats->report( beacon( array_merge( $report, array( 'token' => Stats::token( $key, 43 ) ) ) ) );
+$response = $stats->report( beacon( array_merge( $report, array( 'token' => Stats::token( $key, 43, 'Clase', 40 ) ) ) ) );
 check( 'a token for another page is refused', 400 === $response->get_status() && array() === written() );
 
 $response = $stats->report( beacon( array_merge( $report, array( 'post' => 43 ) ) ) );
@@ -178,6 +180,27 @@ check( 'and so is moving a report to another page', 400 === $response->get_statu
 $response = $stats->report( beacon( array_merge( $report, array( 'key' => substr( md5( 'att_9' ), 0, 12 ) ) ) ) );
 check( 'or to a player the page never showed', 400 === $response->get_status() && array() === written() );
 
+$response = $stats->report( beacon( array_merge( $report, array( 'title' => 'Llame ya' ) ) ) );
+check( 'or giving the track another name', 400 === $response->get_status() && array() === written() );
+
+$response = $stats->report( beacon( array_merge( $report, array( 'length' => 86400 ) ) ) );
+check( 'or making it a day long', 400 === $response->get_status() && array() === written() );
+
+$stats->report( beacon( array_merge( $report, array( 'duration' => 86400, 'seconds' => 80000 ) ) ) );
+$queries = written();
+check( 'the length the site knows is the one that counts, whatever the browser says', str_contains( (string) ( $queries[0] ?? '' ), "'seconds',0,140)" ) && 1 === preg_match( "/'Clase',\s*40(\.0+)?\b/", (string) ( $queries[1] ?? '' ) ), implode( ' ~ ', $queries ) );
+
+$unknown = Stats::client( $key, 42, 'Clase', 0 );
+$response = $stats->report( beacon( array_merge( $report, array( 'length' => 0, 'token' => $unknown['token'] ) ) ) );
+check( 'one nobody has measured is taken at the browser’s word', 204 === $response->get_status() && 2 === count( written() ) );
+
+// What a page prints comes back through JSON, and has to be the same text.
+$odd      = Stats::client( $key, 42, "  Clase  “1” & <b>más</b> 100%20 \\ " . str_repeat( 'ñ ', 150 ), 40.049 );
+$back     = json_decode( (string) json_encode( $odd ), true );
+$response = $stats->report( beacon( array_merge( $report, $back ) ) );
+check( 'a name with anything in it is still its own', 204 === $response->get_status(), (string) json_encode( $odd ) );
+written();
+
 set_stats( array( 'enabled' => false ) );
 $response = $stats->report( beacon( $report ) );
 check( 'with counting off, a page still cached is answered and ignored', 204 === $response->get_status() && array() === written() );
@@ -185,6 +208,8 @@ set_stats( array( 'enabled' => true ) );
 
 add_filter( 'imagina_player_stats_network_limit', static fn() => 5 );
 $codes = array();
+// What the checks above sent counts too: a clean slate for this one.
+$GLOBALS['stub_transients'] = array();
 for ( $i = 0; $i < 8; $i++ ) {
 	$codes[] = $stats->report( beacon( $report ) )->get_status();
 }
@@ -255,7 +280,7 @@ $html     = $renderer->render( array( 'src' => 'https://example.test/clase.mp3',
 preg_match( '/data-imagina-player="([^"]+)"/', $html, $m );
 $config = json_decode( html_entity_decode( $m[1] ?? '', ENT_QUOTES ), true );
 check( 'a player carries what it reports with', isset( $config['stats'] ) && $config['layerKey'] === $config['stats']['key'] && 42 === $config['stats']['post'] && 'Clase' === $config['stats']['title'] );
-check( 'and the token the site will check', Stats::token( (string) $config['layerKey'], 42 ) === ( $config['stats']['token'] ?? '' ) );
+check( 'and the token the site will check', Stats::token( (string) $config['layerKey'], 42, 'Clase', 0 ) === ( $config['stats']['token'] ?? '' ) );
 
 set_stats( array( 'enabled' => false ) );
 $html = $renderer->render( array( 'src' => 'https://example.test/clase.mp3', 'title' => 'Clase' ) );
@@ -279,7 +304,7 @@ echo PHP_EOL . '# Kept and removed' . PHP_EOL;
 
 $uninstall = (string) file_get_contents( $root . '/uninstall.php' );
 check( 'uninstalling drops both tables', str_contains( $uninstall, "'imagina_player_stats', 'imagina_player_stats_media'" ) );
-check( 'their version and the daily clean-up', str_contains( $uninstall, "'imagina_player_stats_db'" ) && str_contains( $uninstall, "wp_clear_scheduled_hook( 'imagina_player_purge_stats' )" ) );
+check( 'their version and the daily clean-up', str_contains( $uninstall, "'imagina_player_stats_db'" ) && in_array( Stats::PURGE_HOOK, ImaginaPlayer\Plugin::EVENTS, true ) && str_contains( $uninstall, 'ImaginaPlayer\Plugin::EVENTS' ) );
 $plugin = (string) file_get_contents( $root . '/src/Plugin.php' );
 check( 'an update builds the tables, as activation does', 2 === substr_count( $plugin, 'Stats\\StatsRepository::install_table();' ) && str_contains( $plugin, "'|' . Stats\\StatsRepository::DB_VERSION" ) );
 
@@ -503,7 +528,7 @@ JS
 echo PHP_EOL . '# Last: nothing counted from the editor' . PHP_EOL;
 
 define( 'REST_REQUEST', true );
-check( 'a player drawn for the editor reports nothing', null === Stats::client( $key, 42 ) );
+check( 'a player drawn for the editor reports nothing', null === Stats::client( $key, 42, '', 0 ) );
 
 echo PHP_EOL . ( $failures ? "{$failures} FAILURE(S)" : 'All checks passed.' ) . PHP_EOL;
 exit( $failures ? 1 : 0 );

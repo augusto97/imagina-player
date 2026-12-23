@@ -167,7 +167,16 @@ final class PlayerRenderer {
 		 * page view carried a request for a waveform that could not exist and
 		 * a 404 in the console for it.
 		 */
-		$draws_waveform = ! $track->is_video() && Skins::uses_waveform( $skin );
+		$draws_waveform = ! $track->is_video() && Skins::uses_waveform( $skin )
+			// Nor may a broadcast: it has no shape, and looking for one opens a
+			// connection to the station.
+			&& ( '' !== $peaks_payload['peaks'] || ! $track->is_stream() );
+
+		// The length found when the waveform was measured, for a file that
+		// lives elsewhere and says nothing about itself here.
+		if ( $track->duration <= 0 ) {
+			$track->duration = (float) $peaks_payload['duration'];
+		}
 
 		// Resolved once: the site's video settings with this block's own
 		// answers over them. Every reader below takes it rather than going back
@@ -325,6 +334,7 @@ final class PlayerRenderer {
 				$client_config['video']['provider']     = $track->provider->name;
 				$client_config['video']['providerId']   = $track->provider->id;
 				$client_config['video']['providerHash'] = $track->provider->hash;
+				$client_config['video']['watchUrl']     = $track->src;
 				$client_config['video']['embedUrl']     = $track->provider->embed_url(
 					(bool) ( $video_config['provider_privacy'] ?? true )
 				);
@@ -352,13 +362,13 @@ final class PlayerRenderer {
 
 		/*
 		 * Counting plays: the player's name, the page it is on, and a token
-		 * for the pair, so the report can be told from an invented one. Absent
+		 * for both, so the report can be told from an invented one. Absent
 		 * when counting is off, which keeps the counting chunk unloaded.
 		 */
-		$stats = '' === $client_config['layerKey'] ? null : Stats::client( (string) $client_config['layerKey'], Stats::current_post() );
+		$stats = '' === $client_config['layerKey'] ? null : Stats::client( (string) $client_config['layerKey'], Stats::current_post(), $track->title, (float) $client_config['duration'] );
 
 		if ( null !== $stats ) {
-			$client_config['stats'] = $stats + array( 'title' => $track->title );
+			$client_config['stats'] = $stats;
 		}
 
 		/**
@@ -664,7 +674,18 @@ final class PlayerRenderer {
 		 * loads and ask for its segments unsigned, to be refused, before the
 		 * script takes over.
 		 */
-		$preload = $track->is_hls() && str_contains( $track->src, '?' ) ? 'none' : (string) $config['preload'];
+		$preload = (string) $config['preload'];
+
+		if ( $track->is_hls() && str_contains( $track->src, '?' ) ) {
+			$preload = 'none';
+		} elseif ( $track->is_stream() ) {
+			// A listener the station would count who never pressed play.
+			$preload = 'none';
+		} elseif ( ! $is_video && 'metadata' === $preload && $track->duration > 0 ) {
+			// Asked for to know the length, which is already known: a hundred
+			// kilobytes of every file on the page, for nothing.
+			$preload = 'none';
+		}
 
 		// Everything here is what the visitor gets if our JavaScript never
 		// arrives: a real media element with native controls. The enhancement
@@ -715,10 +736,15 @@ final class PlayerRenderer {
 				continue;
 			}
 
-			$src = esc_url( CaptionController::track_url( (string) $subtitle['src'] ) );
+			/*
+			 * The subtitles of a protected file are in the vault with it, and
+			 * are asked for as it is: with a link, for somebody it opens for.
+			 */
+			$kept = ProtectedMedia::subtitle( (string) $subtitle['src'], $track->attachment_id );
+			$src  = esc_url( $kept > 0 ? (string) wp_get_attachment_url( $kept ) : CaptionController::track_url( (string) $subtitle['src'] ) );
 
 			if ( self::$inline_captions ) {
-				$vtt = Captions::read( (string) $subtitle['src'] );
+				$vtt = $kept > 0 ? Captions::read_file( (string) get_attached_file( $kept ) ) : Captions::read( (string) $subtitle['src'] );
 
 				if ( null === $vtt ) {
 					++self::$linked_captions;
@@ -1924,6 +1950,7 @@ final class PlayerRenderer {
 				'peaks'       => '',
 				'token'       => '',
 				'can_compute' => false,
+				'duration'    => 0.0,
 			);
 		}
 
@@ -1934,6 +1961,7 @@ final class PlayerRenderer {
 				'peaks'       => '',
 				'token'       => '',
 				'can_compute' => false,
+				'duration'    => 0.0,
 			);
 		}
 
@@ -1944,6 +1972,7 @@ final class PlayerRenderer {
 				'peaks'       => (string) $record['peaks'],
 				'token'       => '',
 				'can_compute' => false,
+				'duration'    => (float) $record['duration'],
 			);
 		}
 
@@ -1953,14 +1982,25 @@ final class PlayerRenderer {
 			PeaksRepository::schedule_generation( $track->attachment_id );
 		}
 
-		$peaks_settings  = Settings::peaks_settings();
-		$client_fallback = ! empty( $peaks_settings['client_fallback'] );
+		$token = $track->is_stream() ? '' : self::peaks_token( $key );
 
 		return array(
 			'peaks'       => '',
-			'token'       => $client_fallback ? PeaksToken::create( $key, PeaksRepository::resolution() ) : '',
-			'can_compute' => $client_fallback,
+			'token'       => $token,
+			'can_compute' => '' !== $token,
+			'duration'    => 0.0,
 		);
+	}
+
+	/**
+	 * Leave for a visitor's browser to measure one file, when the site lets
+	 * them. Each file has its own: with the first one's, what a browser
+	 * measured for the second track of a list was stored as the first's.
+	 */
+	public static function peaks_token( string $key ): string {
+		return '' !== $key && ! empty( Settings::peaks_settings()['client_fallback'] )
+			? PeaksToken::create( $key, PeaksRepository::resolution() )
+			: '';
 	}
 
 	/**

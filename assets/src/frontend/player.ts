@@ -1,4 +1,4 @@
-import { decodePeaks, rememberPeaks, sharedPeaks, storePeaks } from './peaks';
+import { decodePeaks } from './peaks';
 import type {
 	MediaCapabilities,
 	PlayerConfig,
@@ -15,7 +15,7 @@ type ProviderStandIn = PlayerMedia & {
 	/** Switch to another of the provider's videos inside the same frame. */
 	load?: ( id: string, hash: string, play: boolean ) => void;
 };
-import { clamp, formatTime, rafThrottle } from './utils';
+import { clamp, formatTime, rafThrottle, twice } from './utils';
 import { Waveform } from './waveform';
 
 /** What the audio button cycles through; the video chrome offers a list. */
@@ -44,28 +44,6 @@ function isBenignRefusal( error: unknown ): boolean {
 	return 'AbortError' === name || 'NotAllowedError' === name;
 }
 
-/**
- * Whether the grant to store a waveform has run out.
- *
- * A page held in a full-page cache outlives the week the grant lasts; past
- * that, measuring the file in the visitor's browser only ends in a refusal
- * when the result is sent. The grant says when it expires in its own
- * payload, so that is checked first and the work is not done.
- * @param token
- */
-function grantExpired( token: string ): boolean {
-	try {
-		const payload = token.split( '.' )[ 0 ] ?? '';
-		const claims = JSON.parse(
-			atob( payload.replace( /-/g, '+' ).replace( /_/g, '/' ) )
-		) as { exp?: number };
-
-		return 'number' === typeof claims.exp && claims.exp * 1000 < Date.now();
-	} catch {
-		return false;
-	}
-}
-
 /** How long a refreshed link must play before another refresh is allowed. */
 const SOURCE_REFRESH_GRACE = 60000;
 
@@ -83,9 +61,6 @@ function isLight( color: string ): boolean {
 
 	return undefined !== b && 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3;
 }
-
-/** How long the browser may spend downloading and decoding a file. */
-const ANALYZE_TIMEOUT = 30000;
 
 /** How long the "analysing" highlight may run before it gives up visually. */
 const ANALYZE_UI_TIMEOUT = 20000;
@@ -131,11 +106,33 @@ export class Player {
 
 	private speedIndex = 0;
 
-	private peaksRequested = false;
+	/** Waiting for the length of the file before measuring its waveform. */
+	private peaksWaiting = false;
 
 	private sourceRefreshed = false;
 
+	/** A fresh link being asked for: one failure is reported more than once. */
+	private recovering: Promise< boolean > | null = null;
+
+	/** Somebody asked for it to play, and nobody has asked it to stop. */
+	private wanted = false;
+
+	/** What says that it did not play, while it is up. */
+	private trouble: HTMLElement | null = null;
+
+	/** Where it was when it stopped by itself. */
+	private heldAt = 0;
+
+	/** A broadcast: it has no length and no place to go back to. */
+	private live = false;
+
+	/** Where on the bar was pressed before the length was known. */
+	private pressedAt: number | null = null;
+
 	private destroyed = false;
+
+	/** Undone when the player leaves the page. */
+	private readonly undo: Array< () => void > = [];
 
 	/**
 	 * The real element, when there is one. A video on YouTube has no element,
@@ -145,9 +142,6 @@ export class Player {
 	private readonly element: HTMLMediaElement | null;
 
 	private readonly standIn: ProviderStandIn | null;
-
-	/** The window resize fallback, when there is no ResizeObserver. */
-	private onWindowResize: ( () => void ) | null = null;
 
 	/** Set once the video chunk has loaded; absent for audio, always. */
 	private video: {
@@ -169,8 +163,6 @@ export class Player {
 
 	/** The last whole second written to storage, so it is not written twice. */
 	private lastSaved = -1;
-
-	private unbindPositionSaving: ( () => void ) | null = null;
 
 	/** Set once the layer chunk has loaded; absent unless one was configured. */
 	private layers: { destroy: () => void } | null = null;
@@ -227,6 +219,35 @@ export class Player {
 		this.speedButton = root.querySelector( '.imgp__speed' );
 
 		this.enhance();
+	}
+
+	/**
+	 * Listen for as long as the player lasts.
+	 *
+	 * A player taken out of the page and put back — a popup, a tab that
+	 * empties itself — is built again on the same buttons. The old one's
+	 * listeners were still on them, so every press played and paused at once.
+	 * @param target
+	 * @param type
+	 * @param run
+	 */
+	listen(
+		target: EventTarget | null | undefined,
+		type: string,
+		run: ( event: never ) => void
+	): void {
+		const handler = run as EventListener;
+
+		target?.addEventListener( type, handler );
+		this.onDestroy( () => target?.removeEventListener( type, handler ) );
+	}
+
+	/**
+	 * Something else to undo when the player leaves the page.
+	 * @param run
+	 */
+	onDestroy( run: () => void ): void {
+		this.undo.push( run );
 	}
 
 	private enhance(): void {
@@ -310,8 +331,9 @@ export class Player {
 		}
 
 		try {
-			const { VideoChrome } = await import(
-				/* webpackChunkName: "imagina-video" */ './video'
+			const { VideoChrome } = await twice(
+				() =>
+					import( /* webpackChunkName: "imagina-video" */ './video' )
 			);
 
 			if ( this.destroyed ) {
@@ -338,44 +360,54 @@ export class Player {
 					refreshSource: () => void this.recoverSource(),
 					switchSource: ( src: string, protectedId: number ) =>
 						this.switchSource( src, protectedId ),
+					runtime: this.runtime,
 				},
 				config
 			);
 		} catch {
-			// The video plays without its chrome. Leave the native controls on
-			// rather than leaving the visitor with nothing to press.
+			// The video plays without its chrome. The browser's own controls
+			// instead of nothing to press, and the still taken off: the sound
+			// used to play behind a picture nothing would ever remove.
 			this.media.setAttribute( 'controls', 'controls' );
+			this.root.classList.add( 'imgp--bare' );
 		}
 	}
 
 	private bindMedia(): void {
-		const media = this.media;
+		const on = ( type: string, run: () => void ): void =>
+			this.listen( this.media, type, run );
 
-		media.addEventListener( 'loadedmetadata', () =>
-			this.onDurationKnown()
-		);
-		media.addEventListener( 'durationchange', () =>
-			this.onDurationKnown()
-		);
-		media.addEventListener( 'timeupdate', this.onTimeUpdate );
-		media.addEventListener( 'play', () => this.onPlay() );
-		media.addEventListener( 'pause', () => this.onPause() );
-		media.addEventListener( 'ended', () => this.onEnded() );
-		media.addEventListener( 'waiting', () =>
-			this.root.classList.add( 'is-buffering' )
-		);
+		on( 'loadedmetadata', () => this.onDurationKnown() );
+		on( 'durationchange', () => this.onDurationKnown() );
+		on( 'timeupdate', this.onTimeUpdate );
+		on( 'play', () => this.onPlay() );
+		on( 'pause', () => this.onPause() );
+		on( 'ended', () => this.onEnded() );
+		on( 'waiting', () => this.root.classList.add( 'is-buffering' ) );
+		on( 'playing', () => {
+			this.clearTrouble();
+			this.heldAt = 0;
+		} );
 		/*
 		 * Not only `playing`. A YouTube video sought while paused reports
 		 * buffering and then simply pauses again, and the spinner stayed on
 		 * a video that was not loading anything.
 		 */
 		for ( const type of [ 'playing', 'pause', 'seeked', 'canplay' ] ) {
-			media.addEventListener( type, () =>
-				this.root.classList.remove( 'is-buffering' )
-			);
+			on( type, () => this.root.classList.remove( 'is-buffering' ) );
 		}
-		media.addEventListener( 'error', () => {
-			void this.recoverSource();
+		on( 'error', () => void this.recoverSource() );
+
+		// Back on the network: what was asked for goes on from where it
+		// stopped, without being asked for again.
+		this.listen( window, 'online', () => {
+			if (
+				this.wanted &&
+				( this.trouble ||
+					this.root.classList.contains( 'is-buffering' ) )
+			) {
+				this.retry();
+			}
 		} );
 
 		if ( this.config.duration > 0 && this.totalTimeEl ) {
@@ -391,14 +423,14 @@ export class Player {
 	}
 
 	private bindControls(): void {
-		this.playButton?.addEventListener( 'click', () => this.toggle() );
+		this.listen( this.playButton, 'click', () => this.toggle() );
 
-		this.muteButton?.addEventListener( 'click', () => {
+		this.listen( this.muteButton, 'click', () => {
 			this.media.muted = ! this.media.muted;
 			this.syncVolumeUi();
 		} );
 
-		this.volumeSlider?.addEventListener( 'input', () => {
+		this.listen( this.volumeSlider, 'input', () => {
 			const value = Number( this.volumeSlider?.value ?? 1 );
 
 			this.media.volume = clamp( value, 0, 1 );
@@ -406,7 +438,7 @@ export class Player {
 			this.syncVolumeUi();
 		} );
 
-		this.speedButton?.addEventListener( 'click', () => {
+		this.listen( this.speedButton, 'click', () => {
 			// A video offers a list; pressing through five speeds to reach
 			// the one before is fine for a button in an audio bar and not for
 			// a picture somebody is watching.
@@ -418,27 +450,29 @@ export class Player {
 			this.setSpeed( SPEEDS[ this.speedIndex ] );
 		} );
 
-		this.root
-			.querySelector( '.imgp__skip--back' )
-			?.addEventListener( 'click', () => {
-				this.seekTo( this.media.currentTime - this.config.skipSeconds );
-			} );
+		for ( const [ name, sign ] of [
+			[ 'back', -1 ],
+			[ 'forward', 1 ],
+		] as const ) {
+			this.listen(
+				this.root.querySelector( `.imgp__skip--${ name }` ),
+				'click',
+				() =>
+					this.seekTo(
+						this.media.currentTime + sign * this.config.skipSeconds
+					)
+			);
+		}
 
-		this.root
-			.querySelector( '.imgp__skip--forward' )
-			?.addEventListener( 'click', () => {
-				this.seekTo( this.media.currentTime + this.config.skipSeconds );
-			} );
+		const more =
+			this.root.querySelector< HTMLButtonElement >( '.imgp__more' );
 
-		this.root
-			.querySelector< HTMLButtonElement >( '.imgp__more' )
-			?.addEventListener( 'click', ( event ) => {
-				const button = event.currentTarget as HTMLButtonElement;
-
-				void import(
-					/* webpackChunkName: "imagina-extras" */ './extras'
-				).then( ( { openExtras } ) => openExtras( this, button ) );
-			} );
+		this.listen( more, 'click', () => {
+			import( /* webpackChunkName: "imagina-extras" */ './extras' )
+				.then( ( { openExtras } ) => more && openExtras( this, more ) )
+				// Not fetched this time: the next press asks again.
+				.catch( () => undefined );
+		} );
 
 		// The listener's speed, on a player that lets them change it back.
 		try {
@@ -470,7 +504,7 @@ export class Player {
 				: 0;
 		};
 
-		seek.addEventListener( 'pointerdown', ( event: PointerEvent ) => {
+		this.listen( seek, 'pointerdown', ( event: PointerEvent ) => {
 			// Let the browser handle secondary buttons and modified clicks.
 			if ( event.button !== 0 ) {
 				return;
@@ -482,7 +516,7 @@ export class Player {
 			this.previewProgress( positionFromEvent( event ) );
 		} );
 
-		seek.addEventListener( 'pointermove', ( event: PointerEvent ) => {
+		this.listen( seek, 'pointermove', ( event: PointerEvent ) => {
 			if ( ! this.scrubbing ) {
 				return;
 			}
@@ -498,26 +532,31 @@ export class Player {
 			this.scrubbing = false;
 			this.root.classList.remove( 'is-scrubbing' );
 
-			const duration = this.duration();
+			const ratio = positionFromEvent( event );
 
-			if ( duration > 0 ) {
-				this.seekTo( positionFromEvent( event ) * duration );
+			if ( this.duration() > 0 ) {
+				this.seekTo( ratio * this.duration() );
+			} else if ( this.element && ! this.live ) {
+				// How long it is has not been asked yet: asked now, and gone
+				// to as soon as it is known.
+				this.pressedAt = ratio;
+				this.element.preload = 'metadata';
 			}
 		};
 
-		seek.addEventListener( 'pointerup', release );
+		this.listen( seek, 'pointerup', release );
 
 		/*
 		 * The browser took the gesture back: the finger is moving the page.
 		 * Nobody chose a moment, so the bar goes back to where it was.
 		 */
-		seek.addEventListener( 'pointercancel', () => {
+		this.listen( seek, 'pointercancel', () => {
 			this.scrubbing = false;
 			this.root.classList.remove( 'is-scrubbing' );
 			this.render();
 		} );
 
-		seek.addEventListener( 'keydown', ( event: KeyboardEvent ) => {
+		this.listen( seek, 'keydown', ( event: KeyboardEvent ) => {
 			const duration = this.duration();
 			const step = event.shiftKey ? 30 : 5;
 			let handled = true;
@@ -575,10 +614,7 @@ export class Player {
 		const inline = this.root.dataset.peaks;
 
 		if ( inline ) {
-			const peaks = decodePeaks( inline );
-
-			rememberPeaks( this.config.peaksKey, peaks );
-			this.waveform.setPeaks( peaks );
+			this.waveform.setPeaks( decodePeaks( inline ) );
 		} else {
 			void this.loadPeaks();
 		}
@@ -591,13 +627,10 @@ export class Player {
 
 			this.resizeObserver.observe( canvas );
 		} else {
-			// Kept, so destroy() can take it off again.
-			this.onWindowResize = () => {
+			this.listen( window, 'resize', () => {
 				this.waveform?.resize();
 				this.render();
-			};
-
-			window.addEventListener( 'resize', this.onWindowResize );
+			} );
 		}
 	}
 
@@ -612,123 +645,79 @@ export class Player {
 
 	/**
 	 * Fill in a waveform the server did not have.
+	 *
+	 * Everything about the track is read before the first wait. A list moves
+	 * on to the next one while this is out, and what was read afterwards was
+	 * the next one's file, measured and stored for good under the name of the
+	 * one before.
+	 * @param ask Whether the site has yet to be asked for it.
 	 */
-	private async loadPeaks(): Promise< void > {
-		if ( this.peaksRequested || ! this.config.peaksKey ) {
-			this.root.classList.add( 'imgp--no-peaks' );
+	private async loadPeaks( ask = true ): Promise< void > {
+		const { peaksKey: key, peaksToken, canCompute } = this.config;
+		const { classList } = this.root;
+		const current = (): boolean =>
+			! this.destroyed && key === this.config.peaksKey;
+
+		if ( ! key ) {
+			classList.add( 'imgp--no-peaks' );
 
 			return;
 		}
 
-		this.peaksRequested = true;
-		this.root.classList.add( 'is-analyzing' );
+		classList.add( 'is-analyzing' );
 
 		// The analysing state drives a moving highlight. Whatever happens below,
 		// that highlight stops: an animation with no end looks like a broken page.
-		const stopAnalyzing = window.setTimeout( () => {
-			this.root.classList.remove( 'is-analyzing' );
-		}, ANALYZE_UI_TIMEOUT );
+		const stopAnalyzing = window.setTimeout(
+			() => classList.remove( 'is-analyzing' ),
+			ANALYZE_UI_TIMEOUT
+		);
 
-		let peaks: Float32Array | null = null;
+		const peaks = await import(
+			/* webpackChunkName: "imagina-peaks" */ './waveless'
+		)
+			.then( ( { find } ) =>
+				find( {
+					runtime: this.runtime,
+					key,
+					token: canCompute ? peaksToken : '',
+					src: this.signedSrc || this.media.src,
+					resolution: this.config.resolution,
+					ask,
+					current,
+					/*
+					 * Only a file with an end can be measured, and until its
+					 * length has arrived this may be a radio station: asking
+					 * one for its size opens a connection, and counts a
+					 * listener who is not there.
+					 */
+					measurable: () => {
+						this.peaksWaiting = ! this.live && ! this.duration();
 
-		try {
-			// `sharedPeaks` collapses every player showing this track into one
-			// request — and, on a cold cache, one download and decode.
-			peaks = await sharedPeaks( this.config.peaksKey, () =>
-				this.fetchOrComputePeaks()
-			);
-		} finally {
-			window.clearTimeout( stopAnalyzing );
-			this.root.classList.remove( 'is-analyzing' );
-		}
+						return this.duration() > 0;
+					},
+				} )
+			)
+			.catch( () => null );
 
-		if ( this.destroyed ) {
+		window.clearTimeout( stopAnalyzing );
+
+		// Another track has taken its place meanwhile. This shape is the
+		// other one's, and so is the highlight.
+		if ( ! current() ) {
 			return;
 		}
 
-		if ( peaks && peaks.length > 0 ) {
-			this.waveform?.setPeaks( peaks );
-
-			return;
-		}
-
-		// No waveform available. Show a plain progress bar rather than a row of
+		classList.remove( 'is-analyzing' );
+		// No waveform available: a plain progress bar rather than a row of
 		// stubs that reads as a player that failed to load.
-		this.root.classList.add( 'imgp--no-peaks' );
-		this.waveform?.setPlaceholder();
-	}
+		classList.toggle( 'imgp--no-peaks', ! peaks?.length );
 
-	/**
-	 * Ask the REST cache first — the waveform may have been generated since this
-	 * page was rendered — then fall back to decoding the file here and handing
-	 * the result back to the site.
-	 */
-	private async fetchOrComputePeaks(): Promise< Float32Array | null > {
-		try {
-			const url = `${
-				this.runtime.restUrl
-			}/peaks?key=${ encodeURIComponent( this.config.peaksKey ) }`;
-			const response = await fetch( url );
-
-			if ( response.ok ) {
-				const data = ( await response.json() ) as {
-					peaks?: string | null;
-				};
-
-				if ( data.peaks ) {
-					return decodePeaks( data.peaks );
-				}
-			}
-		} catch {
-			// Fall through to client-side computation.
+		if ( peaks?.length ) {
+			this.waveform?.setPeaks( peaks );
+		} else {
+			this.waveform?.setPlaceholder();
 		}
-
-		if (
-			! this.config.canCompute ||
-			! this.config.peaksToken ||
-			grantExpired( this.config.peaksToken )
-		) {
-			return null;
-		}
-
-		let compute: typeof import('./compute');
-
-		try {
-			compute = await import(
-				/* webpackChunkName: "imagina-compute" */ './compute'
-			);
-		} catch {
-			return null;
-		}
-
-		if ( this.destroyed ) {
-			return null;
-		}
-
-		const computed = await compute.computePeaks(
-			this.media.currentSrc || this.media.src,
-			this.config.resolution,
-			{
-				maxBytes: this.runtime.maxComputeBytes,
-				timeoutMs: ANALYZE_TIMEOUT,
-			}
-		);
-
-		if ( typeof computed === 'string' ) {
-			// Why, said once in the console, by the chunk that knows.
-			compute.explain( computed );
-
-			return null;
-		}
-
-		void storePeaks(
-			this.runtime.restUrl,
-			this.config.peaksToken,
-			computed.peaks,
-			computed.duration
-		);
-
-		return computed.peaks;
 	}
 
 	/**
@@ -765,6 +754,40 @@ export class Player {
 
 	private onDurationKnown(): void {
 		const duration = this.duration();
+		const element = this.element;
+
+		/*
+		 * A radio station. A browser told to fetch a file's details keeps the
+		 * broadcast open for as long as it cares to, and the station counted
+		 * a listener for everybody who only opened the page. Let go of, until
+		 * somebody presses play. A stream hls.js plays is a blob, and its own
+		 * affair.
+		 */
+		if (
+			element &&
+			Infinity === element.duration &&
+			! element.src.startsWith( 'blob:' )
+		) {
+			this.live = true;
+			this.root.classList.add( 'is-live' );
+
+			if ( ! this.wanted && element.paused ) {
+				element.preload = 'none';
+				element.src = this.signedSrc || element.src;
+			}
+		}
+
+		if ( null !== this.pressedAt && duration > 0 ) {
+			const at = this.pressedAt * duration;
+
+			this.pressedAt = null;
+			this.seekTo( at );
+		}
+
+		if ( this.peaksWaiting && duration > 0 ) {
+			this.peaksWaiting = false;
+			void this.loadPeaks( false );
+		}
 
 		if ( this.totalTimeEl && duration > 0 ) {
 			this.totalTimeEl.textContent = formatTime( duration );
@@ -807,6 +830,7 @@ export class Player {
 			}
 		}
 
+		this.wanted = true;
 		this.root.classList.add( 'is-playing' );
 		this.pressed( true );
 
@@ -833,6 +857,7 @@ export class Player {
 	}
 
 	private onPause(): void {
+		this.wanted = false;
 		this.root.classList.remove( 'is-playing' );
 		this.pressed( false );
 	}
@@ -886,7 +911,7 @@ export class Player {
 
 		if ( 'loop' === this.config.onEnd && ! this.holdAtEnd ) {
 			this.seekTo( 0 );
-			void this.media.play().catch( () => undefined );
+			this.start();
 
 			return;
 		}
@@ -916,7 +941,9 @@ export class Player {
 	private render(): void {
 		const duration = this.duration();
 		const ratio =
-			duration > 0 ? clamp( this.media.currentTime / duration, 0, 1 ) : 0;
+			duration > 0
+				? clamp( this.media.currentTime / duration, 0, 1 )
+				: this.pressedAt ?? 0;
 
 		this.waveform?.setProgress( ratio );
 
@@ -1069,17 +1096,10 @@ export class Player {
 		};
 		const closing = (): void => this.savePosition( true );
 
-		this.media.addEventListener( 'timeupdate', save );
-		this.media.addEventListener( 'pause', closing );
-		document.addEventListener( 'visibilitychange', leaving );
-		window.addEventListener( 'pagehide', closing );
-
-		this.unbindPositionSaving = () => {
-			this.media.removeEventListener( 'timeupdate', save );
-			this.media.removeEventListener( 'pause', closing );
-			document.removeEventListener( 'visibilitychange', leaving );
-			window.removeEventListener( 'pagehide', closing );
-		};
+		this.listen( this.media, 'timeupdate', save );
+		this.listen( this.media, 'pause', closing );
+		this.listen( document, 'visibilitychange', leaving );
+		this.listen( window, 'pagehide', closing );
 	}
 
 	private savePosition( force = false ): void {
@@ -1231,7 +1251,9 @@ export class Player {
 	toggle(): void {
 		const element = this.element;
 
-		if ( this.media.paused ) {
+		if ( this.trouble ) {
+			this.retry();
+		} else if ( this.media.paused ) {
 			/*
 			 * A live stream — a radio station — picks up where the broadcast
 			 * is now, not where it was paused: the browser holds the minutes
@@ -1249,14 +1271,102 @@ export class Player {
 				element.src = this.signedSrc || element.src;
 			}
 
-			void this.media.play().catch( ( error: unknown ) => {
-				if ( ! isBenignRefusal( error ) ) {
-					void this.recoverSource();
-				}
-			} );
+			this.start();
 		} else {
+			this.wanted = false;
 			this.media.pause();
 		}
+	}
+
+	/** Play, and see to it when it does not. */
+	private start(): void {
+		this.wanted = true;
+		this.media.play().catch( ( error: unknown ) => {
+			if ( ! isBenignRefusal( error ) ) {
+				void this.recoverSource();
+			}
+		} );
+	}
+
+	/**
+	 * It did not play, and there is nothing left to try without being asked.
+	 *
+	 * Said only to somebody who pressed play: a file that turns out to be
+	 * missing while the page loads is not yet anybody's problem. It used to be
+	 * said to nobody — the button went down, nothing sounded, and the only
+	 * way to try again was to load the page again.
+	 */
+	private fail(): false {
+		this.heldAt = this.media.currentTime || this.heldAt;
+		this.root.classList.add( 'has-error' );
+		this.root.classList.remove( 'is-buffering', 'is-playing' );
+		this.pressed( false );
+
+		if ( ! this.wanted || this.trouble || this.destroyed ) {
+			return false;
+		}
+
+		const { i18n } = this.runtime;
+		const box = document.createElement( 'div' );
+		const text = document.createElement( 'span' );
+		const again = document.createElement( 'button' );
+		const elsewhere = this.config.video?.watchUrl;
+
+		box.className = 'imgp__trouble';
+		box.setAttribute( 'role', 'alert' );
+		text.textContent =
+			( false === navigator.onLine ? i18n.offline : i18n.failed ) ??
+			'This could not be played.';
+		again.type = 'button';
+		again.textContent = i18n.retry ?? 'Try again';
+		again.addEventListener( 'click', () => {
+			this.retry();
+			// The button goes with the note, and the keyboard with it.
+			this.playButton?.focus();
+		} );
+		box.append( text, again );
+
+		// Somebody else's to serve, and theirs may be the way to it.
+		if ( elsewhere ) {
+			const link = document.createElement( 'a' );
+
+			link.href = elsewhere;
+			link.target = '_blank';
+			link.rel = 'noopener noreferrer';
+			link.textContent = i18n.watchThere ?? 'Watch it there';
+			box.append( link );
+		}
+
+		( this.root.querySelector( '.imgp__stage' ) ?? this.root ).append(
+			box
+		);
+		this.trouble = box;
+
+		return false;
+	}
+
+	private clearTrouble(): void {
+		this.trouble?.remove();
+		this.trouble = null;
+		this.root.classList.remove( 'has-error' );
+	}
+
+	/** The same file again, from where it stopped. */
+	private retry(): void {
+		const src = this.signedSrc || this.media.src;
+
+		this.clearTrouble();
+		this.sourceRefreshed = false;
+
+		// A provider's frame is built again; a stream is taken up again by
+		// what plays it.
+		if ( ! this.element || this.video?.replaceSource?.( src ) ) {
+			this.start();
+
+			return;
+		}
+
+		this.reload( src, this.media.currentTime || this.heldAt, true );
 	}
 
 	/**
@@ -1264,79 +1374,45 @@ export class Player {
 	 * in a full-page cache outlives its own URLs, so rather than shortening the
 	 * cache, ask for a fresh link once and pick up where playback stopped.
 	 */
-	private async recoverSource(): Promise< boolean > {
-		if (
-			! this.config.protectedId ||
-			this.sourceRefreshed ||
-			! this.runtime.restUrl
-		) {
-			this.root.classList.add( 'has-error' );
+	private recoverSource(): Promise< boolean > {
+		/*
+		 * The element's own error and the refusal of the play that ran into
+		 * it are one failure told twice. The second used to find the refresh
+		 * already spent and give up while the first was still asking.
+		 */
+		this.recovering ??= this.refreshLink().finally( () => {
+			this.recovering = null;
+		} );
 
-			return false;
+		return this.recovering;
+	}
+
+	private async refreshLink(): Promise< boolean > {
+		const { protectedId } = this.config;
+
+		if ( ! protectedId || this.sourceRefreshed || ! this.runtime.restUrl ) {
+			return this.fail();
 		}
 
 		this.sourceRefreshed = true;
-
-		const resumeAt = this.media.currentTime;
-		const wasPlaying = ! this.media.paused;
-
-		/*
-		 * The link that expired goes with the request: it is what shows this
-		 * visitor was given the player. The server no longer hands a working
-		 * link to anyone who only knows the file's number.
-		 */
-		let token = '';
+		this.heldAt = this.media.currentTime || this.heldAt;
 
 		try {
-			token =
-				new URL(
-					this.signedSrc,
-					window.location.href
-				).searchParams.get( 'imgpt' ) ?? '';
-		} catch {
-			// No link to prove anything with; the server will say no.
-		}
+			const { freshLink } = await import(
+				/* webpackChunkName: "imagina-renew" */ './renew'
+			);
+			const url = await freshLink(
+				this.runtime,
+				protectedId,
+				this.signedSrc
+			);
 
-		try {
-			const address = `${
-				this.runtime.restUrl
-			}/stream-url?id=${ encodeURIComponent(
-				String( this.config.protectedId )
-			) }&token=${ encodeURIComponent( token ) }`;
-			const ask = ( nonce: boolean ): Promise< Response > =>
-				fetch( address, {
-					credentials: 'same-origin',
-					// As the visitor, when there is one: without the nonce a
-					// logged-in request is treated as anonymous.
-					headers:
-						nonce && this.runtime.nonce
-							? { 'X-WP-Nonce': this.runtime.nonce }
-							: undefined,
-				} );
-
-			/*
-			 * A nonce lasts a day and a tab can stay open for longer; one
-			 * that has run out is refused before anybody looks at the link.
-			 * Asked again without it, the server knows the visitor by their
-			 * cookie, which is all it needs for this.
-			 */
-			let response = await ask( true );
-
-			if ( 403 === response.status && this.runtime.nonce ) {
-				response = await ask( false );
+			// The list moved on while this was being asked.
+			if ( this.destroyed || protectedId !== this.config.protectedId ) {
+				return false;
 			}
 
-			if ( ! response.ok ) {
-				throw new Error( 'stream-url unavailable' );
-			}
-
-			const data = ( await response.json() ) as { url?: string };
-
-			if ( ! data.url ) {
-				throw new Error( 'stream-url empty' );
-			}
-
-			this.root.classList.remove( 'has-error' );
+			this.clearTrouble();
 
 			/*
 			 * A link lasts minutes and a lecture lasts hours, so a long session
@@ -1351,19 +1427,22 @@ export class Player {
 			// A stream is fed by hls.js through a MediaSource; handing the
 			// element the manifest's address would play nothing in any browser
 			// but Safari. The stream takes the new address itself.
-			if ( this.video?.replaceSource?.( data.url ) ) {
-				this.signedSrc = data.url;
+			if ( this.video?.replaceSource?.( url ) ) {
+				this.signedSrc = url;
 
 				return true;
 			}
 
-			this.reload( data.url, resumeAt, wasPlaying );
+			// Playing if it was asked to, not if it was: a press on a link
+			// that had run out never got as far as playing, and had to be
+			// pressed twice.
+			this.reload( url, this.heldAt, this.wanted );
 
 			return true;
 		} catch {
-			this.root.classList.add( 'has-error' );
-
-			return false;
+			return this.destroyed || protectedId !== this.config.protectedId
+				? false
+				: this.fail();
 		}
 	}
 
@@ -1393,7 +1472,8 @@ export class Player {
 		// and never expires, so there is nothing here for a stand-in to do.
 		this.element?.load();
 
-		if ( at > 0 ) {
+		// A broadcast has no moment to go back to.
+		if ( at > 0 && ! this.live ) {
 			this.media.addEventListener(
 				'loadedmetadata',
 				() => this.seekTo( at ),
@@ -1402,9 +1482,7 @@ export class Player {
 		}
 
 		if ( playing ) {
-			void this.media.play().catch( () => {
-				this.root.classList.add( 'has-error' );
-			} );
+			this.start();
 		}
 	}
 
@@ -1416,8 +1494,11 @@ export class Player {
 	 */
 	private async setupLayers(): Promise< void > {
 		try {
-			const { LayerStack } = await import(
-				/* webpackChunkName: "imagina-layers" */ './layers'
+			const { LayerStack } = await twice(
+				() =>
+					import(
+						/* webpackChunkName: "imagina-layers" */ './layers'
+					)
 			);
 
 			if ( this.destroyed ) {
@@ -1442,72 +1523,36 @@ export class Player {
 	 * A playlist that rebuilt the player for every item would lose the volume
 	 * the listener set, the speed they chose and the element they had focused,
 	 * and would flash the whole shell on every click. This changes what is
-	 * playing and leaves everything about the player alone.
+	 * playing and leaves everything about the player alone; the list, which
+	 * knows what each track is called, writes that.
 	 *
 	 * @param track The item to play.
 	 * @param play  Whether to start it. False when restoring a page's last item.
 	 */
-	/**
-	 * Whether this player can take the track without leaving the page.
-	 *
-	 * A file into a file player, or a provider's video into that provider's
-	 * frame. A YouTube video cannot be poured into a `<video>` element, nor
-	 * a file into YouTube's frame; for those the list's own link is the
-	 * honest answer, and the caller leaves it to be one.
-	 * @param track
-	 */
-	canLoad( track: TrackChange ): boolean {
-		const provider = this.config.video?.provider ?? '';
-
-		if ( ! track.provider ) {
-			return '' === provider;
-		}
-
-		return (
-			track.provider === provider &&
-			'function' === typeof this.standIn?.load
-		);
-	}
-
 	loadTrack( track: TrackChange, play = true ): void {
 		this.savePosition();
 		this.hideResume();
 		this.audience?.switchTrack();
 		this.config.stats = track.stats;
 
+		// Its own name and its own grant: a waveform measured for this track
+		// is stored as this track's.
 		this.config.peaksKey = track.peaksKey ?? '';
+		this.config.peaksToken = track.peaksToken ?? '';
+		this.config.canCompute = Boolean( track.peaksToken );
 		this.config.duration = track.duration ?? 0;
 		this.config.protectedId = track.protectedId ?? 0;
 		this.sourceRefreshed = false;
-
-		const title = this.root.querySelector< HTMLElement >( '.imgp__title' );
-		const artist =
-			this.root.querySelector< HTMLElement >( '.imgp__artist' );
-		const thumb =
-			this.root.querySelector< HTMLImageElement >( '.imgp__thumb img' );
-
-		if ( title ) {
-			title.textContent = track.title;
-		}
-
-		if ( artist ) {
-			artist.textContent = track.artist ?? '';
-		}
-
-		if ( thumb && track.thumbnail ) {
-			thumb.src = track.thumbnail;
-		}
-
-		// A video's still comes back up for the new one, and the picture is
-		// "not started" again until it plays.
-		const poster =
-			this.root.querySelector< HTMLImageElement >( '.imgp__poster img' );
-
-		if ( poster && track.poster ) {
-			poster.src = track.poster;
-		}
+		this.peaksWaiting = false;
+		this.pressedAt = null;
+		this.heldAt = 0;
+		this.live = false;
+		this.wanted = play;
+		this.clearTrouble();
+		this.root.classList.remove( 'is-live', 'is-analyzing' );
 
 		if ( this.config.video ) {
+			this.config.video.watchUrl = track.provider ? track.src : '';
 			this.root.classList.remove( 'is-started' );
 		}
 
@@ -1532,7 +1577,6 @@ export class Player {
 		// The waveform belongs to the file, so it goes with it. Cleared before
 		// the new source loads rather than after, or the old shape is on screen
 		// under the new track for as long as the fetch takes.
-		this.peaksRequested = false;
 		this.waveform?.clear();
 		this.root.classList.remove( 'imgp--no-peaks' );
 
@@ -1550,18 +1594,27 @@ export class Player {
 		this.restorePosition();
 
 		if ( play ) {
-			void this.media.play().catch( ( error: unknown ) => {
-				if ( ! isBenignRefusal( error ) ) {
-					void this.recoverSource();
-				}
-			} );
+			this.start();
 		}
 	}
 
 	destroy(): void {
 		this.destroyed = true;
+
+		for ( const undo of this.undo ) {
+			undo();
+		}
+
+		this.undo.length = 0;
+		this.clearTrouble();
+		// A player that stops by leaving the page is not told that it did.
+		this.root.classList.remove(
+			'is-playing',
+			'is-buffering',
+			'is-analyzing'
+		);
+		this.pressed( false );
 		this.hideResume();
-		this.unbindPositionSaving?.();
 		this.sticky?.destroy();
 		this.layers?.destroy();
 		this.audience?.destroy();
@@ -1570,10 +1623,6 @@ export class Player {
 		// A provider stand-in holds an iframe and a polling timer; neither
 		// went away with the player before this.
 		this.standIn?.destroy();
-
-		if ( this.onWindowResize ) {
-			window.removeEventListener( 'resize', this.onWindowResize );
-		}
 
 		instances.delete( this );
 	}

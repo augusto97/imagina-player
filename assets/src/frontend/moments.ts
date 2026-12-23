@@ -7,14 +7,23 @@
  */
 
 import type { Player } from './player';
+import type { Playlist } from './playlist';
 import { formatTime } from './utils';
 
 const SELECTOR = '[data-imagina-player]';
+
+const LIST = '[data-imagina-playlist]';
 
 /** How a page hands over a player that may still be waiting to be built. */
 export type WithPlayer = (
 	root: HTMLElement,
 	callback: ( player: Player ) => void
+) => void;
+
+/** The same for the list a player belongs to, once it is where it opens. */
+export type WithPlaylist = (
+	root: HTMLElement,
+	callback: ( playlist: Playlist ) => void
 ) => void;
 
 /**
@@ -126,9 +135,17 @@ export function jump(
  * address said so is the behaviour browsers block autoplay to stop, and a
  * seeked, paused player with the moment on its scrub bar is what a shared
  * link is for.
+ *
+ * In a list, `track=` says which one, and without it the first is meant: the
+ * list on its own would open the track this visitor last played, and the
+ * moment was of another.
  * @param withPlayer
+ * @param withPlaylist
  */
-export function followDeepLink( withPlayer: WithPlayer ): void {
+export function followDeepLink(
+	withPlayer: WithPlayer,
+	withPlaylist: WithPlaylist
+): void {
 	const sources = [
 		window.location.search,
 		window.location.hash.replace( /^#/, '?' ),
@@ -153,12 +170,36 @@ export function followDeepLink( withPlayer: WithPlayer ): void {
 
 		const root = playerNamed( params.get( 'player' ) ?? '' );
 
-		if ( root ) {
+		if ( ! root ) {
+			return;
+		}
+
+		const go = (): void => {
 			jump( root, seconds, false, withPlayer );
 
 			if ( Number.isFinite( end ) && end > seconds ) {
 				withPlayer( root, ( player ) => clip( player, seconds, end ) );
 			}
+		};
+		const list = root.closest< HTMLElement >( LIST );
+		const track = Math.max( 1, Number( params.get( 'track' ) ) || 1 ) - 1;
+
+		if ( list ) {
+			withPlaylist( list, ( playlist ) => {
+				// A lesson this student has not got to stays shut.
+				if (
+					track !== playlist.index &&
+					( ! playlist.gate || playlist.gate( track ) )
+				) {
+					playlist.play( track, false );
+				}
+
+				if ( track === playlist.index ) {
+					go();
+				}
+			} );
+		} else {
+			go();
 		}
 
 		return;

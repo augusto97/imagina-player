@@ -38,7 +38,6 @@
 	   grey: checked, not chosen by eye. */
 	--ip-chart: #0891b2;
 
-	margin: 0 0 0 -20px;
 	background: var(--ip-ground);
 	color: var(--ip-ink);
 
@@ -67,7 +66,9 @@
 	}
 	font-size: 14px;
 	line-height: 1.55;
-	min-height: calc(100vh - 32px);
+
+	/* The bar above and WordPress's own footer below. */
+	min-height: calc(100vh - 32px - 65px);
 
 	*,
 	*::before,
@@ -1000,6 +1001,63 @@
 
 .imgpa-table__url a {
 	color: var(--ip-accent-strong);
+}
+
+.imgpa-table .imgpa-table__actions {
+	white-space: nowrap;
+	text-align: right;
+}
+
+.imgpa-sentlist {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	/* WordPress puts six pixels under every list item of its own. */
+	.imgpa-sentlist__item {
+		margin: 0;
+	}
+
+	/* The service's own words, which can be a paragraph. */
+	.imgpa-sent__why {
+		display: block;
+		max-width: 16rem;
+		padding-left: 14px;
+		color: var(--ip-muted);
+		font-size: 12px;
+		line-height: 1.4;
+		overflow-wrap: anywhere;
+	}
+}
+
+/* A dot and the word: the colour says it faster, the word says it. */
+.imgpa-sent {
+	white-space: nowrap;
+
+	&::before {
+		content: "";
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		margin-right: 6px;
+		border-radius: 50%;
+		background: var(--ip-muted);
+	}
+}
+
+.imgpa-sent--sent::before {
+	background: var(--ip-good);
+}
+
+.imgpa-sent--failed::before {
+	background: var(--ip-warn);
+}
+
+.imgpa-sent--waiting::before {
+	background: none;
+	box-shadow: inset 0 0 0 2px var(--ip-warn);
 }
 
 /* The preview's medium switch. A preset paints a video as much as it paints a

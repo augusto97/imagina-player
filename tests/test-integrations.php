@@ -14,6 +14,7 @@ require __DIR__ . '/bootstrap.php';
 
 use ImaginaPlayer\Leads\Delivery;
 use ImaginaPlayer\Leads\Integrations;
+use ImaginaPlayer\Leads\LeadRepository;
 use ImaginaPlayer\Rest\IntegrationsController;
 use ImaginaPlayer\Rest\LeadController;
 
@@ -170,10 +171,66 @@ check( 'made through the client that refuses private addresses', str_contains( (
 
 echo PHP_EOL . '# In the background, and again when it fails' . PHP_EOL;
 
+/** The table, kept in an array: what each statement does, without a database. */
+final class PaperLeads extends LeadRepository {
+	/** @var array<int, array<string, mixed>> */
+	public array $rows = array();
+	/** Another worker, which takes this row first. */
+	public int $taken = 0;
+
+	public function put( string $email, string $list = '' ): int {
+		$id                = count( $this->rows ) + 1;
+		$this->rows[ $id ] = array( 'id' => (string) $id, 'email' => $email, 'list' => $list, 'source_id' => '5', 'source_url' => 'https://example.test/clase/', 'position' => '12.5', 'created_at' => '2026-11-11 10:00:00', 'delivery' => '', 'deliver_after' => (string) self::JUST_IN );
+		return $id;
+	}
+	public function due( int $limit ): array {
+		$due = array_filter( $this->rows, static fn( $row ) => $row['deliver_after'] >= 1 && $row['deliver_after'] <= time() );
+		usort( $due, static fn( $a, $b ) => array( (int) $a['deliver_after'], (int) $a['id'] ) <=> array( (int) $b['deliver_after'], (int) $b['id'] ) );
+		return array_slice( $due, 0, $limit );
+	}
+	public function next_due(): int {
+		$times = array_filter( array_map( static fn( $row ) => (int) $row['deliver_after'], $this->rows ) );
+		return array() === $times ? 0 : min( $times );
+	}
+	public function claim( int $id, int $seen, int $until ): bool {
+		if ( $this->taken === $id ) { $this->rows[ $id ]['deliver_after'] = '0'; return false; }
+		if ( $seen !== (int) $this->rows[ $id ]['deliver_after'] ) { return false; }
+		$this->rows[ $id ]['deliver_after'] = (string) $until;
+		return true;
+	}
+	public function settle( int $id, int $claimed, array $delivery, int $next ): void {
+		if ( $claimed !== (int) $this->rows[ $id ]['deliver_after'] ) { return; }
+		$this->rows[ $id ]['delivery']      = array() === $delivery ? '' : (string) json_encode( $delivery );
+		$this->rows[ $id ]['deliver_after'] = (string) $next;
+	}
+	public function state( int $id, string $service ): string { return (string) ( self::delivery( $this->rows[ $id ]['delivery'] )[ $service ]['state'] ?? '' ); }
+	/** As if its time had come. */
+	public function ripen( int $id ): void {
+		$delivery = array_map( static fn( $entry ) => array( 'at' => time() ) + $entry, self::delivery( $this->rows[ $id ]['delivery'] ) );
+		// The state first, as it is written.
+		$this->rows[ $id ]['delivery']      = (string) json_encode( array_map( static fn( $entry ) => array( 'state' => $entry['state'] ) + $entry, $delivery ) );
+		$this->rows[ $id ]['deliver_after'] = (string) time();
+	}
+}
+
+/** The deliveries scheduled, as [when, what is in the event]. */
+function scheduled(): array {
+	$found = array();
+	foreach ( (array) ( $GLOBALS['stub_scheduled'] ?? array() ) as $index => $event ) {
+		if ( Delivery::HOOK === $event[0] ) { $found[] = array( $GLOBALS['stub_scheduled_at'][ $index ] ?? 0, $event[1] ); }
+	}
+	return $found;
+}
+function forget(): void {
+	$GLOBALS['stub_scheduled']    = array();
+	$GLOBALS['stub_scheduled_at'] = array();
+	$GLOBALS['stub_queries']      = array();
+}
+
 $GLOBALS['stub_options'][ Integrations::OPTION ] = array();
-$GLOBALS['stub_scheduled']                      = array();
+forget();
 Delivery::queue( $lead );
-check( 'nothing switched on, nothing queued', array() === $GLOBALS['stub_scheduled'] );
+check( 'nothing switched on, nothing queued', array() === scheduled() && array() === $GLOBALS['stub_queries'] );
 
 Integrations::save(
 	array(
@@ -181,45 +238,114 @@ Integrations::save(
 		'webhook' => array( 'enabled' => true, 'url' => 'https://hooks.example.com/catch', 'secret' => '' ),
 	)
 );
-Delivery::queue( array( 'email' => 'luis@example.com', 'list' => '' ) );
-$queued = $GLOBALS['stub_scheduled'][0] ?? array();
-check( 'queued for the next cron run, not sent while the visitor waits', Delivery::HOOK === ( $queued[0] ?? '' ) && array() === sent() );
-check( 'for the services switched on, as the first attempt, with the moment it was captured', array( 'brevo', 'webhook' ) === ( $queued[1][1] ?? null ) && 1 === ( $queued[1][2] ?? null ) && '' !== (string) ( $queued[1][0]['captured_at'] ?? '' ) );
+forget();
+Delivery::queue( array( 'email' => 'luis@example.com', 'list' => 'curso' ) );
+$line = (string) ( $GLOBALS['stub_queries'][0] ?? '' );
+check( 'put in line in its own row, not sent while the visitor waits', str_contains( $line, "SET delivery = '', deliver_after = 1 WHERE email = 'luis@example.com' AND list = 'curso'" ) && array() === sent(), $line );
+check( 'with one event to come for it, and nobody’s address in it', 1 === count( scheduled() ) && array() === scheduled()[0][1] );
 
-$GLOBALS['stub_scheduled']    = array();
-$GLOBALS['stub_scheduled_at'] = array();
+for ( $i = 0; $i < 30; $i++ ) { Delivery::queue( array( 'email' => "u{$i}@example.com", 'list' => '' ) ); }
+check( 'thirty people at once are thirty rows and still one event', 31 === count( $GLOBALS['stub_queries'] ) && 1 === count( scheduled() ), (string) count( scheduled() ) );
+
+$leads = new PaperLeads();
+for ( $i = 1; $i <= 30; $i++ ) { $leads->put( "u{$i}@example.com" ); }
+forget();
+$GLOBALS['stub_remote_steps'] = array_fill( 0, 60, answer( 200 ) );
+Delivery::run( $leads );
+$calls = sent();
+$there = array_filter( array_keys( $leads->rows ), static fn( $id ) => 'sent' === $leads->state( $id, 'brevo' ) && 'sent' === $leads->state( $id, 'webhook' ) );
+check( 'and one run sends the thirty of them everywhere', 60 === count( $calls ) && 30 === count( $there ), count( $calls ) . ' ' . count( $there ) );
+check( 'after which there is nothing left to come for', array() === scheduled() && 0 === $leads->next_due() );
+Delivery::run( $leads );
+check( 'and nobody is sent twice', array() === sent() );
+$hook = json_decode( (string) ( array_values( array_filter( $calls, static fn( $call ) => str_contains( $call['url'], 'hooks.example' ) ) )[0]['args']['body'] ?? '' ), true );
+check( 'with the moment and the place it was captured', '2026-11-11T10:00:00+00:00' === ( $hook['captured_at'] ?? '' ) && 5 === ( $hook['source_id'] ?? 0 ) && 12.5 === (float) ( $hook['position'] ?? 0 ), (string) json_encode( $hook ) );
+
+$leads = new PaperLeads();
+$id    = $leads->put( 'luis@example.com' );
+forget();
+$now                          = time();
 $GLOBALS['stub_remote_steps'] = array( answer( 503 ), answer( 200 ) );
-$now     = time();
-$results = Delivery::deliver( $queued[1][0], $queued[1][1], 1 );
+Delivery::run( $leads );
 sent();
-$retry = $GLOBALS['stub_scheduled'][0] ?? array();
-check( 'what failed is tried again', false === $results['brevo']['ok'] && true === $results['webhook']['ok'] );
-check( 'only that, in five minutes, as the second attempt', array( 'brevo' ) === ( $retry[1][1] ?? null ) && 2 === ( $retry[1][2] ?? null ) && abs( (int) ( $GLOBALS['stub_scheduled_at'][0] ?? 0 ) - ( $now + 300 ) ) <= 2 );
+check( 'what failed is tried again, and only that', 'waiting' === $leads->state( $id, 'brevo' ) && 'sent' === $leads->state( $id, 'webhook' ), $leads->rows[ $id ]['delivery'] );
+check( 'in five minutes', 1 === count( scheduled() ) && abs( scheduled()[0][0] - ( $now + 300 ) ) <= 2 );
 
-$GLOBALS['stub_scheduled']    = array();
-$GLOBALS['stub_remote_steps'] = array( answer( 503 ) );
-Delivery::deliver( $queued[1][0], array( 'brevo' ), 4 );
-sent();
-check( 'three times, and then left', array() === $GLOBALS['stub_scheduled'] );
+$tries = array();
+foreach ( array( 1800, 7200, 0 ) as $wait ) {
+	$leads->ripen( $id );
+	forget();
+	$GLOBALS['stub_remote_steps'] = array( answer( 503 ) );
+	$now = time();
+	Delivery::run( $leads );
+	$tries[] = array( count( sent() ), 0 === $wait ? array() === scheduled() : abs( ( scheduled()[0][0] ?? 0 ) - ( $now + $wait ) ) <= 2 );
+}
+check( 'then in half an hour, in two hours, and then left', array( array( 1, true ), array( 1, true ), array( 1, true ) ) === $tries && 'failed' === $leads->state( $id, 'brevo' ), (string) json_encode( $tries ) );
+check( 'with the reason written beside it', '' !== ( LeadRepository::delivery( $leads->rows[ $id ]['delivery'] )['brevo']['message'] ?? '' ) );
 
 $log = $GLOBALS['stub_options'][ Delivery::LOG ] ?? array();
 check( 'the last result of each service is kept for the screen', false === ( $log['brevo']['ok'] ?? null ) && 4 === ( $log['brevo']['attempt'] ?? 0 ) && true === ( $log['webhook']['ok'] ?? null ) );
 check( 'without a second copy of the address', 'l…@example.com' === ( $log['webhook']['email'] ?? '' ) );
 
+$leads->rows[ $id ]['deliver_after'] = (string) LeadRepository::AGAIN;
+$GLOBALS['stub_remote_steps']        = array( answer( 200 ) );
+Delivery::run( $leads );
+$calls = sent();
+check( 'sent again by hand, to the one that never got it', 1 === count( $calls ) && str_contains( $calls[0]['url'], 'brevo' ) && 'sent' === $leads->state( $id, 'brevo' ) );
+
+$leads = new PaperLeads();
+$leads->put( 'uno@example.com' );
+$leads->put( 'dos@example.com' );
+$leads->put( 'tres@example.com' );
+$GLOBALS['stub_remote_steps'] = array( new WP_Error( 'http_request_failed', 'Operation timed out' ), answer( 200 ), answer( 200 ), answer( 200 ) );
+Delivery::run( $leads );
+$calls = sent();
+check( 'a service that does not answer is asked once a run, and the other is not kept waiting', 4 === count( $calls ) && 'sent' === $leads->state( 3, 'webhook' ) && 'waiting' === $leads->state( 3, 'brevo' ), (string) count( $calls ) );
+check( 'which is not a try lost for the rest', 1 === ( LeadRepository::delivery( $leads->rows[1]['delivery'] )['brevo']['tries'] ?? -1 ) && 0 === ( LeadRepository::delivery( $leads->rows[3]['delivery'] )['brevo']['tries'] ?? -1 ) );
+
+$leads = new PaperLeads();
+$leads->put( 'uno@example.com' );
+$leads->put( 'dos@example.com' );
+$leads->taken                 = 1;
+$GLOBALS['stub_remote_steps'] = array( answer( 200 ), answer( 200 ) );
+Delivery::run( $leads );
+check( 'one another run has taken is left to it', 2 === count( sent() ) && '' === $leads->rows[1]['delivery'] );
+
 $GLOBALS['stub_options'][ Integrations::OPTION ]['brevo']['enabled'] = false;
-$GLOBALS['stub_remote_steps'] = array( answer( 200 ) );
-check( 'a service switched off since is not sent to', array() === Delivery::deliver( $queued[1][0], array( 'brevo' ), 2 ) && array() === sent() );
+$row = $leads->rows[2];
+$row['delivery']      = '{"brevo":{"state":"waiting","tries":1,"at":1,"message":"x"},"webhook":{"state":"sent","tries":1,"at":1,"message":""}}';
+$row['deliver_after'] = (string) time();
+[ $after, $next ] = Delivery::deliver( $row );
+check( 'a service switched off since is not sent to, nor waited for', array() === sent() && 0 === $next && ! isset( $after['brevo'] ) && 'sent' === ( $after['webhook']['state'] ?? '' ) );
 
 echo PHP_EOL . '# Captured, then queued' . PHP_EOL;
 
-$GLOBALS['stub_scheduled'] = array();
+forget();
 $response = ( new LeadController() )->capture( new WP_REST_Request( array( 'email' => 'eva@example.com', 'list' => 'webinar', 'source' => 9, 'at' => 30 ), array( 'referer' => 'https://example.test/webinar/' ) ) );
-$queued   = array_values( array_filter( (array) $GLOBALS['stub_scheduled'], static fn( $event ) => Delivery::HOOK === $event[0] ) );
-check( 'an address captured is queued for the services', ! is_wp_error( $response ) && 1 === count( $queued ) && 'eva@example.com' === ( $queued[0][1][0]['email'] ?? '' ) && 'webinar' === ( $queued[0][1][0]['list'] ?? '' ) );
+$line     = array_values( array_filter( $GLOBALS['stub_queries'], static fn( $q ) => str_contains( (string) $q, 'deliver_after = 1' ) ) );
+check( 'an address captured is put in line for the services', ! is_wp_error( $response ) && 1 === count( $line ) && str_contains( $line[0], "email = 'eva@example.com' AND list = 'webinar'" ) && 1 === count( scheduled() ) );
 
-$GLOBALS['stub_scheduled'] = array();
+forget();
 ( new LeadController() )->capture( new WP_REST_Request( array( 'email' => 'bot@example.com', 'website' => 'http://spam' ) ) );
-check( 'what the honeypot catches goes nowhere', array() === array_filter( (array) $GLOBALS['stub_scheduled'], static fn( $event ) => Delivery::HOOK === $event[0] ) );
+check( 'what the honeypot catches goes nowhere', array() === scheduled() && array() === $GLOBALS['stub_queries'] );
+
+forget();
+( new Delivery() )->hooks();
+do_action( Delivery::OLD_HOOK, array( 'email' => 'viejo@example.com', 'list' => 'curso' ), array( 'webhook' ), 2 );
+check( 'one queued by the version before is not lost by updating', str_contains( (string) ( $GLOBALS['stub_queries'][0] ?? '' ), "email = 'viejo@example.com'" ) && 1 === count( scheduled() ) );
+
+echo PHP_EOL . '# On the leads screen' . PHP_EOL;
+
+$GLOBALS['stub_rows'] = array( array( 'id' => '7', 'email' => 'a@example.com', 'list' => '', 'source_id' => '1', 'source_url' => '', 'position' => '0', 'created_at' => '2026-11-11 10:00:00', 'delivery' => '{"brevo":{"state":"failed","tries":4,"at":1,"message":"Key not found"}}', 'deliver_after' => '0' ) );
+$listing = ( new LeadController() )->listing( new WP_REST_Request( array() ) )->get_data();
+$first   = json_decode( (string) json_encode( $listing['rows'][0] ?? null ), true );
+check( 'each address says where it got to, and why it did not', 'failed' === ( $first['delivery']['brevo']['state'] ?? '' ) && 'Key not found' === ( $first['delivery']['brevo']['message'] ?? '' ) && true === $listing['sending'], (string) json_encode( $first ) );
+unset( $GLOBALS['stub_rows'] );
+
+forget();
+( new LeadController() )->resend( new WP_REST_Request( array( 'id' => 7 ) ) );
+( new LeadController() )->resend( new WP_REST_Request( array() ) );
+check( 'sent again one by one, or all of those that did not get there', str_contains( $GLOBALS['stub_queries'][0], 'deliver_after = 2 WHERE id = 7' ) && str_contains( $GLOBALS['stub_queries'][1], 'deliver_after = 2 WHERE ( delivery LIKE' ), implode( ' ~ ', $GLOBALS['stub_queries'] ) );
 
 echo PHP_EOL . '# The screen' . PHP_EOL;
 

@@ -141,7 +141,7 @@ final class ClipShare {
 
 		[ 'post' => $post, 'clip' => $clip, 'attributes' => $attributes ] = $found;
 
-		$atts  = Attributes::sanitize( $attributes );
+		$atts  = Attributes::sanitize( Clip::track( $attributes, $clip['track'] ) );
 		$track = Track::from_attributes( $atts );
 		$image = Clip::image( $track, $post );
 		$data  = array(
@@ -253,7 +253,7 @@ final class ClipShare {
 				}
 
 				remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
-				echo $this->card( $post, $clip, $attributes, $text ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in card().
+				echo $this->card( $post, $clip, Clip::track( $attributes, $clip['track'] ), $text ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in card().
 			},
 			1
 		);
@@ -356,7 +356,7 @@ final class ClipShare {
 			exit;
 		}
 
-		$clip       = Clip::from_query( wp_unslash( $_GET ) ) ?? array( 'start' => 0.0, 'end' => 0.0, 'player' => '' ); // phpcs:ignore WordPress.Security.NonceVerification -- a public address, read only.
+		$clip       = Clip::from_query( wp_unslash( $_GET ) ) ?? array( 'start' => 0.0, 'end' => 0.0, 'player' => '', 'track' => 0 ); // phpcs:ignore WordPress.Security.NonceVerification -- a public address, read only.
 		$attributes = Clip::player( $post, $clip['player'] );
 
 		if ( null === $attributes || null === Sighting::text( $post, $attributes ) ) {
@@ -364,7 +364,7 @@ final class ClipShare {
 			exit;
 		}
 
-		echo $this->embed_page( $post, $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
+		echo $this->embed_page( $post, Clip::track( $attributes, $clip['track'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
 		exit;
 	}
 

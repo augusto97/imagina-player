@@ -167,6 +167,40 @@ final class ProtectedMedia {
 	}
 
 	/**
+	 * The subtitle file in the library that an address stands for, when that
+	 * address is not where it is: one of this site's own media addresses, or
+	 * the one it had before the file it goes with was protected, which is the
+	 * one the post still has.
+	 *
+	 * @param string $src      As written in the post.
+	 * @param int    $media_id The file being played.
+	 * @return int 0 when the address is to be used as it is.
+	 */
+	public static function subtitle( string $src, int $media_id ): int {
+		$id = self::id_from_address( $src );
+
+		if ( $id > 0 ) {
+			return 'text/vtt' === get_post_mime_type( $id ) ? $id : 0;
+		}
+
+		if ( ! Vault::is_protected( $media_id ) ) {
+			return 0;
+		}
+
+		$path = rawurldecode( (string) wp_parse_url( $src, PHP_URL_PATH ) );
+
+		foreach ( Vault::subtitles( $media_id ) as $subtitle ) {
+			$file = (string) preg_replace( '#^imagina-protected-[a-f0-9]{12}/#', '', (string) get_post_meta( $subtitle, '_wp_attached_file', true ) );
+
+			if ( '' !== $file && Vault::is_protected( $subtitle ) && str_ends_with( $path, '/' . $file ) ) {
+				return $subtitle;
+			}
+		}
+
+		return 0;
+	}
+
+	/**
 	 * Build a signed streaming URL for an attachment.
 	 *
 	 * Tokens are issued from the start of a fixed window rather than "now", so

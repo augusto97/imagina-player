@@ -233,6 +233,10 @@ setTimeout(function () {
 		// Nothing may stick out sideways.
 		overflow: root ? Math.round(root.scrollWidth - root.clientWidth) : -1,
 		posterOnTop: 0,
+		// What stands over the native controls, when those are all there is.
+		inTheWay: Array.prototype.filter.call(document.querySelectorAll('.imgp__poster, .imgp__bigplay, .imgp__chrome'), function (el) {
+			return el.getBoundingClientRect().height > 0;
+		}).length,
 		keyboard: null
 	};
 
@@ -281,18 +285,19 @@ setTimeout(function () {
 		out.textContent = 'RESULT:' + JSON.stringify(result);
 		document.body.appendChild(out);
 	}, 350);
-}, 1200);
+}, SETTLE);
 </script>
 </body></html>
 HTML;
 
-file_put_contents( $docroot . '/index.html', str_replace( 'ASSET_URL', "'/build/'", $page ) );
+file_put_contents( $docroot . '/index.html', strtr( $page, array( 'ASSET_URL' => "'/build/'", 'SETTLE' => '1200' ) ) );
 
 // The same page pointed at a location with no chunk in it. Loading the video
 // chrome is allowed to fail — a CDN rewrite, an optimisation plugin moving
 // files — and when it does the visitor must still get a usable player rather
-// than a dead rectangle.
-file_put_contents( $docroot . '/broken.html', str_replace( 'ASSET_URL', "'/nowhere/'", $page ) );
+// than a dead rectangle. Later here: it is asked for twice, a second and a
+// half apart, before it is given up for lost.
+file_put_contents( $docroot . '/broken.html', strtr( $page, array( 'ASSET_URL' => "'/nowhere/'", 'SETTLE' => '3500' ) ) );
 
 $probe = stream_socket_server( 'tcp://127.0.0.1:0', $errno, $errstr );
 $port  = (int) explode( ':', (string) stream_socket_get_name( $probe, false ) )[1];
@@ -398,6 +403,8 @@ if ( ! preg_match( '/RESULT:(\{.*?\})</s', $broken, $matches ) ) {
 		! empty( $b['nativeControls'] ),
 		'the visitor must be able to press play even when our chrome is missing'
 	);
+	check( 'with nothing of ours standing over them', 0 === ( $b['inTheWay'] ?? -1 ), (string) ( $b['inTheWay'] ?? '?' ) );
+	check( 'which on a working page there is', ( $r['inTheWay'] ?? 0 ) > 0 );
 	check(
 		'and the video-only buttons stay hidden, since nothing would answer them',
 		empty( $b['fullscreenShown'] )

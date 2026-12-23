@@ -9,7 +9,7 @@
  * Its own chunk, fetched the first time the panel is opened.
  */
 
-import { collect, fold, type Hit } from './search';
+import { collect, fold, spoken, type Hit } from './search';
 import type { PlayerMedia } from './types';
 
 interface Host {
@@ -117,7 +117,11 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 		}
 	};
 
+	/** Whose lines these are, so another language brings its own. */
+	let source: TextTrack | null = null;
+
 	const build = (): void => {
+		source = spoken( host.element );
 		hits = collect( host.element );
 		body.textContent = '';
 		rows = [];
@@ -270,9 +274,18 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 	).filter( ( track ) => 'chapters' !== track.kind );
 	const rebuild = (): void => build();
 
+	// Another language put on the picture is another transcript under it.
+	const relisten = (): void => {
+		if ( spoken( host.element ) !== source ) {
+			build();
+		}
+	};
+
 	for ( const track of tracks ) {
 		track.addEventListener( 'load', rebuild );
 	}
+
+	host.element.textTracks.addEventListener( 'change', relisten );
 
 	const enter = (): void => {
 		hovering = true;
@@ -288,6 +301,8 @@ export function mount( host: Host, panel: HTMLElement ): () => void {
 	host.media.addEventListener( 'seeked', keepUp );
 
 	return () => {
+		host.element.textTracks.removeEventListener( 'change', relisten );
+
 		for ( const track of tracks ) {
 			track.removeEventListener( 'load', rebuild );
 		}

@@ -7,14 +7,73 @@
  */
 
 import { useEffect, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { dateI18n } from '@wordpress/date';
 
-import { deleteLead, downloadLeads, listLeads } from './api';
-import type { Lead } from './api';
+import { deleteLead, downloadLeads, listLeads, resendLeads } from './api';
+import type { Lead, LeadDelivery } from './api';
 import { Card, Notice, Select } from './controls';
 
 const PER_PAGE = 50;
+
+const SERVICES: Record< string, string > = {
+	mailchimp: 'Mailchimp',
+	brevo: 'Brevo',
+	mailerlite: 'MailerLite',
+	fluentcrm: 'FluentCRM',
+	webhook: 'Webhook',
+};
+
+function state( delivery: LeadDelivery ): string {
+	if ( 'sent' === delivery.state ) {
+		return __( 'sent', 'imagina-player' );
+	}
+
+	return 'failed' === delivery.state
+		? __( 'not sent', 'imagina-player' )
+		: __( 'trying again', 'imagina-player' );
+}
+
+/**
+ * Where an address has got to: one line for each service.
+ * @param props
+ * @param props.lead
+ */
+function Sent( { lead }: { lead: Lead } ) {
+	const services = Object.entries( lead.delivery );
+
+	if ( lead.queued ) {
+		return (
+			<span className="imgpa-sent imgpa-sent--waiting">
+				{ __( 'On its way', 'imagina-player' ) }
+			</span>
+		);
+	}
+
+	if ( 0 === services.length ) {
+		return <>—</>;
+	}
+
+	return (
+		<ul className="imgpa-sentlist">
+			{ services.map( ( [ service, delivery ] ) => (
+				<li key={ service } className="imgpa-sentlist__item">
+					<span
+						className={ `imgpa-sent imgpa-sent--${ delivery.state }` }
+					>
+						{ SERVICES[ service ] ?? service }:{ ' ' }
+						{ state( delivery ) }
+					</span>
+					{ delivery.message && (
+						<small className="imgpa-sent__why">
+							{ delivery.message }
+						</small>
+					) }
+				</li>
+			) ) }
+		</ul>
+	);
+}
 
 export function LeadsPanel() {
 	const [ rows, setRows ] = useState< Lead[] >( [] );
@@ -26,6 +85,9 @@ export function LeadsPanel() {
 	const [ error, setError ] = useState( '' );
 	const [ exporting, setExporting ] = useState( false );
 	const [ exportError, setExportError ] = useState( '' );
+	const [ unsent, setUnsent ] = useState( 0 );
+	const [ sending, setSending ] = useState( false );
+	const [ queued, setQueued ] = useState( 0 );
 
 	useEffect( () => {
 		let cancelled = false;
@@ -41,6 +103,8 @@ export function LeadsPanel() {
 				setRows( result.rows );
 				setTotal( result.total );
 				setLists( result.lists.filter( Boolean ) );
+				setUnsent( result.unsent );
+				setSending( result.sending );
 				setError( '' );
 			} )
 			.catch( ( failure ) => {
@@ -100,7 +164,46 @@ export function LeadsPanel() {
 		setTotal( ( current ) => Math.max( 0, current - 1 ) );
 	};
 
+	/** @param id 0 for every one that did not get there. */
+	const resend = async ( id: number ): Promise< void > => {
+		try {
+			const result = await resendLeads( id );
+
+			setQueued( result.queued );
+			setError( '' );
+			setRows( ( current ) =>
+				current.map( ( row ) =>
+					row.id === id ||
+					( ! id &&
+						Object.values( row.delivery ).some(
+							( { state: how } ) => 'sent' !== how
+						) )
+						? { ...row, queued: true }
+						: row
+				)
+			);
+
+			if ( ! id ) {
+				setUnsent( 0 );
+			}
+		} catch ( failure ) {
+			setError(
+				failure instanceof Error
+					? failure.message
+					: __(
+							'That could not be sent. Please try again.',
+							'imagina-player'
+					  )
+			);
+		}
+	};
+
 	const pages = Math.max( 1, Math.ceil( total / PER_PAGE ) );
+
+	// Nowhere to send them and nothing sent: a column of dashes says nothing.
+	const sent =
+		sending ||
+		rows.some( ( row ) => Object.keys( row.delivery ).length > 0 );
 
 	return (
 		<Card
@@ -111,6 +214,45 @@ export function LeadsPanel() {
 			) }
 		>
 			{ '' !== error && <Notice tone="warn">{ error }</Notice> }
+
+			{ sending && unsent > 0 && (
+				<Notice tone="warn">
+					<p>
+						{ sprintf(
+							/* translators: %d: number of addresses. */
+							_n(
+								'%d address has not reached every service yet. What failed is tried again by itself for a couple of hours; the reason is beside each one.',
+								'%d addresses have not reached every service yet. What failed is tried again by itself for a couple of hours; the reason is beside each one.',
+								unsent,
+								'imagina-player'
+							),
+							unsent
+						) }
+					</p>
+					<button
+						type="button"
+						className="imgpa-btn imgpa-btn--ghost"
+						onClick={ () => void resend( 0 ) }
+					>
+						{ __( 'Send them again now', 'imagina-player' ) }
+					</button>
+				</Notice>
+			) }
+
+			{ queued > 0 && (
+				<Notice tone="good">
+					{ sprintf(
+						/* translators: %d: number of addresses. */
+						_n(
+							'%d address is on its way. Reload this screen in a minute to see how it went.',
+							'%d addresses are on their way. Reload this screen in a minute to see how it went.',
+							queued,
+							'imagina-player'
+						),
+						queued
+					) }
+				</Notice>
+			) }
 
 			<div className="imgpa-row">
 				{ lists.length > 0 && (
@@ -200,6 +342,11 @@ export function LeadsPanel() {
 								<th scope="col">
 									{ __( 'When', 'imagina-player' ) }
 								</th>
+								{ sent && (
+									<th scope="col">
+										{ __( 'Sent to', 'imagina-player' ) }
+									</th>
+								) }
 								<th scope="col">
 									<span className="imgpa-sr">
 										{ __( 'Actions', 'imagina-player' ) }
@@ -243,7 +390,33 @@ export function LeadsPanel() {
 											  )
 											: '—' }
 									</td>
-									<td>
+									{ sent && (
+										<td>
+											<Sent lead={ row } />
+										</td>
+									) }
+									<td className="imgpa-table__actions">
+										{ sending && ! row.queued && (
+											<button
+												type="button"
+												className="imgpa-btn imgpa-btn--ghost"
+												onClick={ () =>
+													void resend( row.id )
+												}
+											>
+												{ 0 ===
+												Object.keys( row.delivery )
+													.length
+													? __(
+															'Send',
+															'imagina-player'
+													  )
+													: __(
+															'Send again',
+															'imagina-player'
+													  ) }
+											</button>
+										) }
 										<button
 											type="button"
 											className="imgpa-btn imgpa-btn--danger"

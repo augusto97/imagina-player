@@ -39,8 +39,11 @@ export interface PlayerConfig {
 export interface StatsConfig {
 	key: string;
 	post: number;
+	/** Signs the rest, which comes back with every report. */
 	token: string;
 	title: string;
+	/** What the site knows of the file's length, 0 when nothing. */
+	length: number;
 }
 
 /**
@@ -132,6 +135,8 @@ export interface VideoConfig {
 	providerHash?: string;
 	/** The frame address, built by the server so the privacy setting applies. */
 	embedUrl?: string;
+	/** The video's own page there, offered when its frame does not play. */
+	watchUrl?: string;
 	/* A provider has no element to carry these as attributes, so it is told. */
 	autoplay?: boolean;
 	muted?: boolean;
@@ -181,6 +186,8 @@ export interface TrackChange {
 	peaksKey?: string;
 	/** Base64 peaks, when the server already had them measured. */
 	peaks?: string;
+	/** The grant to store them, when it had not and a visitor may. */
+	peaksToken?: string;
 	protectedId?: number;
 	/** A video's still, shown until it starts. */
 	poster?: string;

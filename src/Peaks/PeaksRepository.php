@@ -55,8 +55,24 @@ final class PeaksRepository {
 
 	public const DB_VERSION_OPTION = 'imagina_player_peaks_db_version';
 
+	public const HOOK = 'imagina_player_generate_peaks';
+
+	/** Which files were asked for, and when, so none is asked for twice in an hour. */
+	private const ASKED = 'imagina_player_peaks_asked';
+
+	/** How long one run measures for before leaving the rest to the next. */
+	private const RUN_FOR = 20;
+
+	/**
+	 * Files this page found without a waveform.
+	 *
+	 * @var array<int, int>
+	 */
+	private static array $queue = array();
+
 	public function hooks(): void {
-		add_action( 'imagina_player_generate_peaks', array( $this, 'handle_scheduled_generation' ) );
+		add_action( self::HOOK, array( $this, 'handle_scheduled_generation' ) );
+		add_action( 'shutdown', array( self::class, 'flush_queue' ) );
 	}
 
 	/**
@@ -64,22 +80,44 @@ final class PeaksRepository {
 	 *
 	 * Rendering a page never blocks on ffmpeg — a player whose peaks are missing
 	 * schedules this and draws a flat placeholder until the job lands.
+	 *
+	 * @param int|array<int, int> $attachment_ids One file, or a page of them.
 	 */
-	public function handle_scheduled_generation( int $attachment_id ): void {
-		$attachment_id = (int) $attachment_id;
+	public function handle_scheduled_generation( int|array $attachment_ids ): void {
+		$ids   = array_values( array_filter( array_map( 'intval', (array) $attachment_ids ) ) );
+		$until = time() + self::RUN_FOR;
 
-		if ( $attachment_id <= 0 ) {
-			return;
+		while ( array() !== $ids ) {
+			PeaksGenerator::generate_for_attachment( (int) array_shift( $ids ), $this );
+
+			if ( time() >= $until ) {
+				break;
+			}
 		}
 
-		PeaksGenerator::generate_for_attachment( $attachment_id, $this );
+		if ( array() !== $ids ) {
+			wp_schedule_single_event( time() + 5, self::HOOK, array( $ids ) );
+		}
 	}
 
 	/**
 	 * Queue background generation for an attachment, at most once per hour.
+	 *
+	 * Noted here and asked for once the page is done: a page of twenty files
+	 * without a waveform read twenty flags and wrote twenty jobs.
 	 */
 	public static function schedule_generation( int $attachment_id ): void {
-		if ( $attachment_id <= 0 ) {
+		if ( $attachment_id > 0 ) {
+			self::$queue[ $attachment_id ] = $attachment_id;
+		}
+	}
+
+	/** One job for everything the page was missing. */
+	public static function flush_queue(): void {
+		$wanted      = self::$queue;
+		self::$queue = array();
+
+		if ( array() === $wanted ) {
 			return;
 		}
 
@@ -87,22 +125,21 @@ final class PeaksRepository {
 		 * The cheap check first. Asking whether ffmpeg is available can mean
 		 * spawning `ffmpeg -version` to find out, and this ran on every view of
 		 * a page whose player had no waveform — one process per page view,
-		 * indefinitely, on a host with no ffmpeg — before the transient that
-		 * would have said "already asked this hour" was even looked at.
+		 * indefinitely, on a host with no ffmpeg — before what says "already
+		 * asked this hour" was even looked at.
 		 */
-		$flag = 'imagina_peaks_queued_' . $attachment_id;
+		$asked  = array_filter(
+			(array) get_option( self::ASKED, array() ),
+			static fn( $when ): bool => is_numeric( $when ) && (int) $when > time() - HOUR_IN_SECONDS
+		);
+		$wanted = array_diff_key( $wanted, $asked );
 
-		if ( get_transient( $flag ) ) {
+		if ( array() === $wanted || ! PeaksGenerator::is_available() ) {
 			return;
 		}
 
-		if ( ! PeaksGenerator::is_available() ) {
-			return;
-		}
-
-		set_transient( $flag, 1, HOUR_IN_SECONDS );
-
-		wp_schedule_single_event( time() + 5, 'imagina_player_generate_peaks', array( $attachment_id ) );
+		update_option( self::ASKED, $asked + array_fill_keys( array_keys( $wanted ), time() ), false );
+		wp_schedule_single_event( time() + 5, self::HOOK, array( array_values( $wanted ) ) );
 	}
 
 	public static function table_name(): string {

@@ -100,6 +100,24 @@ final class Track {
 	}
 
 	/**
+	 * An address that may well be a broadcast rather than a file.
+	 *
+	 * Nothing about `https://radio.example.com:8000/live` says so for certain,
+	 * and asking opens a connection the station counts as a listener. So an
+	 * address elsewhere that names no kind of file, or names a port as the
+	 * streaming servers do, is not asked anything until somebody presses play.
+	 */
+	public function is_stream(): bool {
+		if ( $this->attachment_id > 0 || $this->duration > 0 || $this->is_provider() || $this->is_hls() ) {
+			return false;
+		}
+
+		$port = (int) wp_parse_url( $this->src, PHP_URL_PORT );
+
+		return '' === $this->mime || ! in_array( $port, array( 0, 80, 443 ), true );
+	}
+
+	/**
 	 * An HLS manifest.
 	 *
 	 * Checked by extension, because `.m3u8` is not an upload type WordPress

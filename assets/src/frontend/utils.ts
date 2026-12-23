@@ -56,3 +56,20 @@ export function prefersReducedMotion(): boolean {
 		false
 	);
 }
+
+/**
+ * Fetch a part of the player, and once more if it did not come.
+ *
+ * A dropped request on a phone going through a tunnel left a video without
+ * its controls for as long as the page was open.
+ * @param load
+ */
+export async function twice< T >( load: () => Promise< T > ): Promise< T > {
+	try {
+		return await load();
+	} catch {
+		await new Promise( ( done ) => window.setTimeout( done, 1500 ) );
+
+		return load();
+	}
+}

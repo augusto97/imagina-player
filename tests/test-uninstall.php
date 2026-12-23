@@ -65,7 +65,17 @@ require dirname( __DIR__ ) . '/uninstall.php';
 
 check( 'and gone after', ! is_dir( $vault ), implode( ' ', tree( $vault ) ) );
 check( 'the uploads folder itself is untouched', is_dir( $uploads ) );
-check( 'the scheduled generation hook was cleared', in_array( 'imagina_player_generate_peaks', (array) ( $GLOBALS['stub_cleared_hooks'] ?? array() ), true ) );
+// By name and whatever they carry: these two are scheduled with a file or a
+// lead in them, which is what clearing them without arguments never found.
+$unscheduled = (array) ( $GLOBALS['stub_unscheduled'] ?? array() );
+check( 'every scheduled event was taken off, by name', in_array( 'imagina_player_generate_peaks', $unscheduled, true ) && in_array( 'imagina_player_deliver_leads', $unscheduled, true ), implode( ' ', $unscheduled ) );
+
+$scheduled = array();
+foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ) . '/src', FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+	preg_match_all( "/const (?:\\w+ )?\\w*HOOK\\w*\\s*=\\s*'(imagina_player_[a-z_]+)'/", (string) file_get_contents( (string) $file ), $m );
+	$scheduled = array_merge( $scheduled, $m[1] );
+}
+check( 'none that the code knows of was missed', count( $scheduled ) >= 6 && array() === array_diff( $scheduled, $unscheduled ), implode( ' ', array_diff( $scheduled, $unscheduled ) ) );
 
 echo PHP_EOL . '# A vault that still holds a file keeps its rules' . PHP_EOL;
 

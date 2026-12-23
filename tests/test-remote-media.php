@@ -197,7 +197,7 @@ check(
 // the player hands it the reason.
 check(
 	'the console says which of them happened',
-	str_contains( $peaks, 'unreachable:' ) && str_contains( $peaks, "'too-large':" ) && str_contains( $player, 'compute.explain( computed )' )
+	str_contains( $peaks, 'unreachable:' ) && str_contains( $peaks, "'too-large':" ) && 1 === preg_match( '/explain\( \w+ \)/', (string) file_get_contents( $root . '/assets/src/frontend/waveless.ts' ) )
 );
 
 check(

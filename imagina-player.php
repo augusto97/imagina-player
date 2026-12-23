@@ -3,10 +3,11 @@
  * Plugin Name:       Imagina Player
  * Plugin URI:        https://github.com/augusto97/imagina-player
  * Description:       Modern, fast and accessible audio &amp; video player for WordPress. Waveform audio player, Gutenberg blocks, reusable presets and a shortcode compatibility layer for legacy players.
- * Version:           1.58.3
+ * Version:           1.59.0
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Author:            Imagina
+ * Update URI:        https://github.com/augusto97/imagina-player
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       imagina-player
@@ -23,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION  = '1.58.3';
+const VERSION  = '1.59.0';
 const MIN_PHP  = '8.0';
 const SLUG     = 'imagina-player';
 const PREFIX   = 'imgp';

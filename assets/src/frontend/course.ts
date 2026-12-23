@@ -188,7 +188,34 @@ export class Course {
 			return;
 		}
 
+		const label = button.textContent;
+		let asked = 0;
+
+		const settle = (): void => {
+			window.clearTimeout( asked );
+			asked = 0;
+			button.textContent = label;
+			button.classList.remove( 'is-asking' );
+		};
+
 		const restart = (): void => {
+			/*
+			 * Asked first. One press took away the whole of a student's
+			 * progress, on every device, from a button beside the count of
+			 * it. The question takes the button's own place and goes back to
+			 * what it was if nobody answers.
+			 */
+			if ( ! asked ) {
+				button.textContent =
+					window.imaginaPlayer?.i18n.courseErase ??
+					'Erase my progress?';
+				button.classList.add( 'is-asking' );
+				asked = window.setTimeout( settle, 5000 );
+
+				return;
+			}
+
+			settle();
 			this.state = { w: [], c: '', p: 0, t: now() };
 			this.save( false, true );
 			this.send( false, true );
@@ -198,9 +225,12 @@ export class Course {
 		};
 
 		button.addEventListener( 'click', restart );
-		this.cleanup.push( () =>
-			button.removeEventListener( 'click', restart )
-		);
+		button.addEventListener( 'blur', settle );
+		this.cleanup.push( () => {
+			settle();
+			button.removeEventListener( 'click', restart );
+			button.removeEventListener( 'blur', settle );
+		} );
 	}
 
 	private watch( index: number ): void {

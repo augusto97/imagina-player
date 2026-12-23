@@ -224,6 +224,7 @@ export class Audience {
 			post: stats.post,
 			token: stats.token,
 			title: stats.title,
+			length: stats.length,
 			duration: Math.round( this.host.duration() * 10 ) / 10,
 			play: this.play,
 			seconds,

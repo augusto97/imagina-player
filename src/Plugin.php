@@ -75,10 +75,12 @@ final class Plugin {
 			'settingsApi' => new SettingsController(),
 			'protection'  => new ProtectionIntegration(),
 			'enclosures'  => new Player\Enclosures(),
+			'prefetch'    => new Render\Prefetch(),
 			'blocks'      => new BlockRegistrar(),
 			'patterns'    => new Blocks\Patterns(),
 			'clips'       => new Share\ClipShare(),
 			'stats'       => new Stats\Stats(),
+			'updates'     => new Support\Updates(),
 			'shortcodes'  => new PlayerShortcode(),
 			'timestamps'  => new TimeShortcode(),
 			'dashboard'   => new Dashboard(),
@@ -188,12 +190,21 @@ final class Plugin {
 		LeadRepository::install_table();
 		Stats\StatsRepository::install_table();
 
+		$from = (string) get_option( 'imagina_player_version', '0' );
+
+		if ( version_compare( $from, '1.59.0', '<' ) && Protection\Vault::in_use() ) {
+			// The folder's name is written down from now on, and what was
+			// transcribed from a protected file is protected with it.
+			Protection\Vault::ensure();
+			Protection\Vault::gather_subtitles();
+		}
+
 		/*
-		 * Pages kept in a cache from before links said what they were for
-		 * carry links that will not be renewed: see `ProtectedMedia::renew()`.
-		 * Emptied once, and only on a site that protects something.
+		 * Pages kept in a cache from before carry what this version no longer
+		 * takes: links to protected files that will not be renewed (1.58.3)
+		 * and play counts signed the old way (1.59.0). Emptied once.
 		 */
-		if ( version_compare( (string) get_option( 'imagina_player_version', '0' ), '1.58.3', '<' ) && Protection\Vault::in_use() ) {
+		if ( '0' !== $from && version_compare( $from, '1.59.0', '<' ) ) {
 			Support\PageCache::clear();
 		}
 
@@ -223,11 +234,39 @@ final class Plugin {
 		LeadRepository::install_table();
 		Stats\StatsRepository::install_table();
 
+		// Protected files were left without anybody at the door while this was
+		// off: see `Vault::move_house()`.
+		if ( get_option( Protection\Vault::WAS_OFF ) ) {
+			delete_option( Protection\Vault::WAS_OFF );
+			Protection\Vault::move_house();
+		}
+
 		// Front-end assets are versioned by plugin version; flush page caches that key on rewrite rules.
 		flush_rewrite_rules();
 	}
 
 	public static function on_deactivation(): void {
+		if ( Protection\Vault::in_use() ) {
+			update_option( Protection\Vault::WAS_OFF, 1, false );
+		}
+
+		// Nothing is left to answer them. What they were for is not lost:
+		// it is all in the tables, and is looked for again on the way back.
+		foreach ( self::EVENTS as $hook ) {
+			wp_unschedule_hook( $hook );
+		}
+
 		flush_rewrite_rules();
 	}
+
+	/** Every cron event this plugin has ever scheduled. */
+	public const EVENTS = array(
+		PeaksRepository::HOOK,
+		LeadController::PURGE_HOOK,
+		Media\Providers\VimeoThumbnail::FETCH_HOOK,
+		Leads\Delivery::HOOK,
+		Leads\Delivery::OLD_HOOK,
+		Media\Transcriber::HOOK,
+		Stats\Stats::PURGE_HOOK,
+	);
 }

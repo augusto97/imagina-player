@@ -114,8 +114,10 @@ final class Dashboard {
 			'before'
 		);
 
-		// The screen provides its own chrome; the default admin padding fights it.
-		wp_add_inline_style( self::HANDLE, '#wpcontent{padding-left:0}#wpbody-content{padding-bottom:0}' );
+		// The screen provides its own chrome, edge to edge. The space at the
+		// bottom stays: WordPress lays its footer over it, and without it that
+		// went over the last card.
+		wp_add_inline_style( self::HANDLE, 'body{background:#f7f8fa}#wpcontent,.auto-fold #wpcontent{padding-left:0}' );
 	}
 
 	/**

@@ -148,9 +148,16 @@ function imagina_player_uninstall_site(): void {
 		'imagina_player_integration_log',
 		// The version of the statistics tables.
 		'imagina_player_stats_db',
+		// The vault's name, and whether it was left unwatched.
+		'imagina_player_vault',
+		'imagina_player_vault_unwatched',
+		// Which files have been asked for a waveform.
+		'imagina_player_peaks_asked',
 	) as $option ) {
 		delete_option( $option );
 	}
+
+	delete_site_transient( 'imgp_update' );
 
 	// Waveforms cached against attachments.
 	delete_post_meta_by_key( '_imagina_player_peaks' );
@@ -169,10 +176,10 @@ function imagina_player_uninstall_site(): void {
 	}
 
 	/*
-	 * Transients, by prefix. There is no core call for "every transient starting
+	 * Transients, by the two prefixes every one of them has ever had. There is no core call for "every transient starting
 	 * with", and waiting for them to expire leaves rows behind for up to a month.
 	 */
-	foreach ( array( 'imgp_vimeo_thumb_', 'imagina_peaks_queued_', 'imagina_peaks_lock_', 'imagina_peaks_running_', 'imgp_lead_', 'imgp_stream_net_', 'imgp_proxy_user_', 'imgp_stats_net_', 'imgp_tx_' ) as $prefix ) {
+	foreach ( array( 'imgp_', 'imagina_peaks_' ) as $prefix ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall, runs once.
 		$wpdb->query(
 			$wpdb->prepare(
@@ -183,12 +190,11 @@ function imagina_player_uninstall_site(): void {
 		);
 	}
 
-	wp_clear_scheduled_hook( 'imagina_player_generate_peaks' );
-	wp_clear_scheduled_hook( 'imagina_player_purge_counters' );
-	wp_clear_scheduled_hook( 'imagina_player_vimeo_thumbnail' );
-	wp_clear_scheduled_hook( 'imagina_player_deliver_lead' );
-	wp_clear_scheduled_hook( 'imagina_player_transcribe' );
-	wp_clear_scheduled_hook( 'imagina_player_purge_stats' );
+	// By name, whatever each event carries: asked for without arguments, as
+	// this was, WordPress only finds the ones that have none.
+	foreach ( ImaginaPlayer\Plugin::EVENTS as $hook ) {
+		wp_unschedule_hook( $hook );
+	}
 }
 
 if ( is_multisite() && function_exists( 'get_sites' ) ) {

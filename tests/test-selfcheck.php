@@ -118,6 +118,30 @@ check(
 
 stop( $process, $pipes );
 
+/*
+ * And one that does as it is asked. Only the first bytes are requested; nginx
+ * answers 206 with them, PHP's own server ignores that and says 200 — so the
+ * run above passed for as long as the real thing was read as a refusal.
+ */
+$partial = $uploads . '/partial.php';
+file_put_contents(
+	$partial,
+	'<?php' . PHP_EOL
+	. '$path = __DIR__ . parse_url( $_SERVER["REQUEST_URI"], PHP_URL_PATH );' . PHP_EOL
+	. 'if ( ! is_file( $path ) ) { return false; }' . PHP_EOL
+	. '$body = file_get_contents( $path );' . PHP_EOL
+	. 'http_response_code( 206 ); header( "Content-Range: bytes 0-" . ( strlen( $body ) - 1 ) . "/" . strlen( $body ) ); echo $body;' . PHP_EOL
+);
+
+[ $process, $port, $pipes ] = serve( $uploads, $partial );
+$GLOBALS['stub_uploads_url'] = "http://127.0.0.1:{$port}/wp-content/uploads";
+
+$direct = check_by_id( SelfCheck::run(), 'direct' );
+check( 'so is one served in part, which is how nginx answers', 'fail' === $direct['status'], $direct['status'] . ': ' . $direct['detail'] );
+check( 'and the vault knows it is exposed', SelfCheck::exposed() );
+
+stop( $process, $pipes );
+
 echo PHP_EOL . '# A server that denies the vault (a correct configuration)' . PHP_EOL;
 
 $router = $uploads . '/router.php';

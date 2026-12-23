@@ -202,6 +202,14 @@ abstract class ProviderMedia extends EventTarget implements PlayerMedia {
 		return this.src;
 	}
 
+	get loop(): boolean {
+		return Boolean( this.config.loop );
+	}
+
+	set loop( value: boolean ) {
+		this.config.loop = value;
+	}
+
 	/** The frame being built, so two presses before it is ready build one. */
 	private mounting: Promise< void > | null = null;
 
@@ -337,7 +345,14 @@ function loadScript( src: string ): Promise< void > {
 		tag.src = src;
 		tag.async = true;
 		tag.onload = () => resolve();
-		tag.onerror = () => reject( new Error( 'provider-script-failed' ) );
+		tag.onerror = () => {
+			// Forgotten, so that pressing play again asks for it again. The
+			// failure used to be kept, and one dropped request left every
+			// video on the page dead until it was loaded anew.
+			scripts.delete( src );
+			tag.remove();
+			reject( new Error( 'provider-script-failed' ) );
+		};
 		document.head.appendChild( tag );
 	} );
 
@@ -359,6 +374,12 @@ const END_GUARD = 0.2;
  * milliseconds. A video that has none never says so; it simply never answers.
  */
 const CAPTIONS_WAIT = 4000;
+
+/**
+ * How long a frame has to say it is ready. One that is blocked — by the
+ * network, an extension, a cookie banner — never says anything.
+ */
+const READY_WAIT = 20000;
 
 class YouTubeMedia extends ProviderMedia {
 	capabilities: MediaCapabilities = {
@@ -514,8 +535,13 @@ class YouTubeMedia extends ProviderMedia {
 
 		this.frameHost().replaceChildren( mountPoint );
 
-		await new Promise< void >( ( resolve ) => {
+		await new Promise< void >( ( resolve, reject ) => {
 			const id = this.config.providerId ?? '';
+			const waited = window.setTimeout( () => {
+				this.player?.destroy?.();
+				this.player = null;
+				reject( new Error( 'youtube-not-ready' ) );
+			}, READY_WAIT );
 
 			this.player = new api.Player( mountPoint, {
 				videoId: id,
@@ -550,25 +576,25 @@ class YouTubeMedia extends ProviderMedia {
 					autoplay: this.config.autoplay ? 1 : 0,
 					mute: this.config.muted ? 1 : 0,
 					/*
-					 * YouTube loops a *playlist*, not a video, so looping one
-					 * video means handing it a playlist of that one video.
-					 * Without the second parameter `loop=1` is quietly ignored,
-					 * which is the sort of thing that makes a switch look
-					 * broken rather than unsupported.
+					 * Nothing about looping: YouTube loops a playlist rather
+					 * than a video, and says the video has ended each time
+					 * round, which this player took at its word. It is started
+					 * again from here instead; see `goRound()`.
 					 */
-					loop: this.config.loop ? 1 : 0,
-					...( this.config.loop ? { playlist: id } : {} ),
 				},
 				events: {
 					onApiChange: () => this.apiChanged(),
 					onReady: () => {
+						window.clearTimeout( waited );
 						this.flush();
 						this.tick();
 						resolve();
 					},
 					onStateChange: ( event: YT.OnStateChangeEvent ) => {
 						// 0 ended, 1 playing, 2 paused, 3 buffering.
-						if ( 0 === event.data ) {
+						if ( 0 === event.data && this.loop ) {
+							this.goRound();
+						} else if ( 0 === event.data ) {
 							this.sync();
 							this.stopWatching();
 							this.finish();
@@ -667,9 +693,14 @@ class YouTubeMedia extends ProviderMedia {
 			return;
 		}
 
-		// Nothing to be early for until the length is known, and a looping
-		// video is meant to reach the end and start again.
-		if ( total <= 0 || this.config.loop || at < total - END_GUARD ) {
+		// Nothing to be early for until the length is known.
+		if ( total <= 0 || at < total - END_GUARD ) {
+			return;
+		}
+
+		if ( this.loop ) {
+			this.goRound();
+
 			return;
 		}
 
@@ -680,6 +711,12 @@ class YouTubeMedia extends ProviderMedia {
 		this.player.pauseVideo();
 		this.report( total, total );
 		this.finish();
+	}
+
+	/** Back to the beginning, still playing: what a loop is. */
+	private goRound(): void {
+		this.player?.seekTo( 0, true );
+		this.player?.playVideo();
 	}
 
 	protected command( name: string, value?: number | boolean ): void {

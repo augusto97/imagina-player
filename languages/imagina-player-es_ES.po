@@ -29,7 +29,7 @@ msgstr "%1$d de %2$d generadas."
 
 #. translators: 1: lessons watched, 2: lessons in the course.
 #: src/Assets.php:301
-#: src/Render/PlaylistRenderer.php:214
+#: src/Render/PlaylistRenderer.php:221
 msgid "%1$d of %2$d watched"
 msgstr "%1$d de %2$d vistas"
 
@@ -44,17 +44,31 @@ msgid "%1$d of %2$d — %3$s — %4$s"
 msgstr "%1$d de %2$d — %3$s — %4$s"
 
 #. translators: 1: what is playing, 2: where the clip starts, 3: where it ends.
-#: src/Share/Clip.php:209
+#: src/Share/Clip.php:238
 msgid "%1$s (%2$s–%3$s)"
 msgstr "%1$s (%2$s–%3$s)"
 
 #. translators: 1: what is playing, 2: the moment the link opens at.
-#: src/Share/Clip.php:213
+#: src/Share/Clip.php:242
 msgid "%1$s, from %2$s"
 msgstr "%1$s, desde %2$s"
 
+#. translators: %d: number of addresses.
+#: assets/src/admin/LeadsPanel.tsx:224
+msgid "%d address has not reached every service yet. What failed is tried again by itself for a couple of hours; the reason is beside each one."
+msgid_plural "%d addresses have not reached every service yet. What failed is tried again by itself for a couple of hours; the reason is beside each one."
+msgstr[0] "%d correo todavía no ha llegado a todos los servicios. Lo que falló se reintenta solo durante un par de horas; el motivo está al lado de cada uno."
+msgstr[1] "%d correos todavía no han llegado a todos los servicios. Lo que falló se reintenta solo durante un par de horas; el motivo está al lado de cada uno."
+
+#. translators: %d: number of addresses.
+#: assets/src/admin/LeadsPanel.tsx:247
+msgid "%d address is on its way. Reload this screen in a minute to see how it went."
+msgid_plural "%d addresses are on their way. Reload this screen in a minute to see how it went."
+msgstr[0] "%d correo va en camino. Recarga esta pantalla en un minuto para ver cómo fue."
+msgstr[1] "%d correos van en camino. Recarga esta pantalla en un minuto para ver cómo fue."
+
 #. translators: %d: number of failed checks.
-#: src/Protection/SelfCheck.php:551
+#: src/Protection/SelfCheck.php:563
 msgid "%d check failed. Protected files are not safe yet."
 msgid_plural "%d checks failed. Protected files are not safe yet."
 msgstr[0] "%d comprobación falló. Los archivos protegidos aún no están a salvo."
@@ -82,7 +96,7 @@ msgstr[0] "Hay %d archivo en tu biblioteca que todavía no tiene onda."
 msgstr[1] "Hay %d archivos en tu biblioteca que todavía no tienen onda."
 
 #. translators: %d: number of captured addresses.
-#: assets/src/admin/LeadsPanel.tsx:171
+#: assets/src/admin/LeadsPanel.tsx:313
 msgid "%d in total"
 msgstr "%d en total"
 
@@ -180,7 +194,7 @@ msgid "A box that finds the moment a word is spoken and jumps to it. Uses the su
 msgstr "Una caja que encuentra el momento en que se dice una palabra y salta ahí. Usa los subtítulos que el vídeo ya lleva, así que no hay nada que indexar ni nada extra que descargar."
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:378
+#: src/Protection/SelfCheck.php:390
 msgid "A correctly signed link was answered with %d. Protected media will not play."
 msgstr "Un enlace correctamente firmado respondió %d. Los archivos protegidos no se reproducirán."
 
@@ -188,11 +202,11 @@ msgstr "Un enlace correctamente firmado respondió %d. Los archivos protegidos n
 msgid "A file on another site or a streaming provider."
 msgstr "Un archivo en otro sitio o en un proveedor de streaming."
 
-#: src/Protection/SelfCheck.php:200
+#: src/Protection/SelfCheck.php:207
 msgid "A file placed in the vault was downloaded in full over a plain URL. The deny rules are not being applied — check that AllowOverride lets .htaccess take effect for the uploads directory."
 msgstr "Un archivo guardado en la bóveda se descargó entero por una URL normal. Las reglas de denegación no se están aplicando: comprueba que AllowOverride permita que .htaccess tenga efecto en el directorio de subidas."
 
-#: src/Protection/SelfCheck.php:201
+#: src/Protection/SelfCheck.php:208
 msgid "A file placed in the vault was downloaded in full over a plain URL. This server does not read .htaccess, so the deny rule has to be added to its own configuration — the rule is shown below. Until then, protected files are reachable by anyone who knows or guesses the address."
 msgstr "Un archivo guardado en la bóveda se descargó entero por una URL normal. Este servidor no lee .htaccess, así que la regla de denegación hay que añadirla a su propia configuración: la tienes abajo. Hasta entonces, los archivos protegidos son accesibles para cualquiera que sepa o adivine la dirección."
 
@@ -204,7 +218,7 @@ msgstr "Un titular para lo que muestra el vídeo"
 msgid "A lesson opens once the one before it has been watched. It guides; it does not protect — use “Who can play it” for that."
 msgstr "Una lección se abre cuando se ha visto la anterior. Sirve de guía, no de protección: para eso está «Quién puede reproducirlo»."
 
-#: src/Protection/SelfCheck.php:264
+#: src/Protection/SelfCheck.php:276
 msgid "A link with no token is refused"
 msgstr "Un enlace sin token es rechazado"
 
@@ -246,7 +260,7 @@ msgstr "Una banda sólida se lee sobre cualquier imagen. La sombra es más liger
 msgid "A stream offers its own qualities, and its own languages when it carries them."
 msgstr "Un stream ofrece sus propias calidades, y sus propios idiomas cuando los lleva."
 
-#: src/Protection/SelfCheck.php:269
+#: src/Protection/SelfCheck.php:281
 msgid "A tampered token is refused"
 msgstr "Un token manipulado es rechazado"
 
@@ -254,7 +268,7 @@ msgstr "Un token manipulado es rechazado"
 msgid "A thin progress line and nothing else until the pointer arrives. For a video that is part of the page rather than the point of it."
 msgstr "Una línea de progreso fina y nada más hasta que llega el puntero. Para un vídeo que acompaña a la página en vez de ser el motivo de ella."
 
-#: src/Protection/SelfCheck.php:279
+#: src/Protection/SelfCheck.php:291
 msgid "A token for one file cannot open another"
 msgstr "Un token de un archivo no puede abrir otro"
 
@@ -262,7 +276,7 @@ msgstr "Un token de un archivo no puede abrir otro"
 msgid "A two-letter code. Empty lets the service tell; one given in the block wins."
 msgstr "Un código de dos letras. Vacío, el servicio lo detecta; el que se indique en el bloque tiene prioridad."
 
-#: src/Protection/SelfCheck.php:336
+#: src/Protection/SelfCheck.php:348
 msgid "A valid signed link plays"
 msgstr "Un enlace firmado válido reproduce"
 
@@ -307,7 +321,7 @@ msgstr "Cuenta → Extras → Claves API. Termina en el centro de datos, por eje
 msgid "Across (percent from the left)"
 msgstr "Horizontal (porcentaje desde la izquierda)"
 
-#: assets/src/admin/LeadsPanel.tsx:205
+#: assets/src/admin/LeadsPanel.tsx:352
 msgid "Actions"
 msgstr "Acciones"
 
@@ -356,7 +370,7 @@ msgstr "Se añade después de la hoja de estilos del reproductor, en las página
 msgid "Address"
 msgstr "Dirección"
 
-#: assets/src/admin/LeadsPanel.tsx:109
+#: assets/src/admin/LeadsPanel.tsx:212
 msgid "Addresses given through an email gate on a player. Grouped by the list name set on each one."
 msgstr "Direcciones dadas a través de una puerta de correo en un reproductor. Agrupadas por el nombre de lista de cada una."
 
@@ -376,7 +390,7 @@ msgstr "Añade cada dirección a una audiencia, o la actualiza si ya está."
 msgid "Adds the subscriber, or updates it, and puts it in the groups given."
 msgstr "Añade el suscriptor, o lo actualiza, y lo mete en los grupos indicados."
 
-#: assets/src/admin/App.tsx:41
+#: assets/src/admin/App.tsx:42
 #: assets/src/admin/panels.tsx:1741
 msgid "Advanced"
 msgstr "Avanzado"
@@ -401,7 +415,7 @@ msgstr "Un archivo de audio tan largo como el vídeo, que suena sincronizado con
 msgid "An exercise, a file to download, or a question to think about."
 msgstr "Un ejercicio, un archivo para descargar o una pregunta para pensar."
 
-#: src/Protection/SelfCheck.php:274
+#: src/Protection/SelfCheck.php:286
 msgid "An expired token is refused"
 msgstr "Un token caducado es rechazado"
 
@@ -648,7 +662,7 @@ msgstr "Compró un producto (WooCommerce)"
 msgid "Brand colours"
 msgstr "Colores de marca"
 
-#: assets/src/admin/App.tsx:33
+#: assets/src/admin/App.tsx:34
 msgid "Branding"
 msgstr "Marca"
 
@@ -723,7 +737,7 @@ msgstr "Se puede cerrar"
 msgid "Can be dismissed"
 msgstr "Se puede cerrar"
 
-#: assets/src/admin/LeadsPanel.tsx:107
+#: assets/src/admin/LeadsPanel.tsx:210
 msgid "Captured emails"
 msgstr "Correos capturados"
 
@@ -753,12 +767,12 @@ msgstr "Ciertos roles"
 msgid "Change image"
 msgstr "Cambiar la imagen"
 
-#: assets/src/editor/subtitle-tools.tsx:465
+#: assets/src/editor/subtitle-tools.tsx:472
 #: src/Integrations/Elementor/VideoWidget.php:232
 #: src/Integrations/Elementor/VideoWidget.php:242
 #: src/Integrations/Elementor/VideoWidget.php:322
-#: src/Render/PlayerRenderer.php:765
-#: src/Render/PlayerRenderer.php:1045
+#: src/Render/PlayerRenderer.php:791
+#: src/Render/PlayerRenderer.php:1071
 msgid "Chapters"
 msgstr "Capítulos"
 
@@ -771,7 +785,7 @@ msgstr "Capítulos y vistas previas"
 msgid "Chapters button"
 msgstr "Botón de capítulos"
 
-#: assets/src/editor/subtitle-tools.tsx:414
+#: assets/src/editor/subtitle-tools.tsx:421
 msgid "Chapters replaced."
 msgstr "Capítulos sustituidos."
 
@@ -844,8 +858,8 @@ msgstr "Quitarlos"
 msgid "Clip link copied"
 msgstr "Enlace del clip copiado"
 
-#: src/Render/PlayerRenderer.php:1256
-#: src/Render/PlayerRenderer.php:1389
+#: src/Render/PlayerRenderer.php:1282
+#: src/Render/PlayerRenderer.php:1415
 msgid "Close"
 msgstr "Cerrar"
 
@@ -867,17 +881,17 @@ msgid "Compact, one line"
 msgstr "Compacto, una línea"
 
 #. translators: %s: the account's email address or company name.
-#: src/Leads/Delivery.php:161
+#: src/Leads/Delivery.php:290
 msgid "Connected to the account %s."
 msgstr "Conectado a la cuenta %s."
 
 #. translators: %s: the name of a Mailchimp audience.
-#: src/Leads/Delivery.php:148
+#: src/Leads/Delivery.php:277
 msgid "Connected to the audience “%s”."
 msgstr "Conectado a la audiencia «%s»."
 
-#: src/Leads/Delivery.php:170
-#: src/Media/Transcriber.php:410
+#: src/Leads/Delivery.php:299
+#: src/Media/Transcriber.php:413
 msgid "Connected."
 msgstr "Conectado."
 
@@ -1015,7 +1029,7 @@ msgstr "Por defecto"
 msgid "Default for the kind"
 msgstr "La propia de cada tipo"
 
-#: assets/src/admin/LeadsPanel.tsx:254
+#: assets/src/admin/LeadsPanel.tsx:427
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1023,7 +1037,7 @@ msgstr "Eliminar"
 msgid "Delete preset"
 msgstr "Eliminar preajuste"
 
-#: assets/src/admin/LeadsPanel.tsx:75
+#: assets/src/admin/LeadsPanel.tsx:139
 msgid "Delete this address? This cannot be undone."
 msgstr "¿Eliminar esta dirección? No se puede deshacer."
 
@@ -1063,7 +1077,7 @@ msgstr "Vertical (porcentaje desde arriba)"
 
 #: assets/src/admin/PresetsPanel.tsx:345
 #: src/Integrations/Elementor/AudioWidget.php:142
-#: src/Render/PlayerRenderer.php:1861
+#: src/Render/PlayerRenderer.php:1887
 msgid "Download"
 msgstr "Descargar"
 
@@ -1071,7 +1085,7 @@ msgstr "Descargar"
 msgid "Download URL"
 msgstr "URL de descarga"
 
-#: assets/src/admin/LeadsPanel.tsx:157
+#: assets/src/admin/LeadsPanel.tsx:299
 #: assets/src/admin/StatsPanel.tsx:662
 msgid "Download as CSV"
 msgstr "Descargar como CSV"
@@ -1118,11 +1132,11 @@ msgstr "Editar pistas"
 msgid "Elapsed and total time"
 msgstr "Tiempo transcurrido y total"
 
-#: assets/src/admin/LeadsPanel.tsx:192
+#: assets/src/admin/LeadsPanel.tsx:334
 msgid "Email"
 msgstr "Correo"
 
-#: src/Render/PlayerRenderer.php:1200
+#: src/Render/PlayerRenderer.php:1226
 msgid "Email address"
 msgstr "Dirección de correo"
 
@@ -1131,7 +1145,7 @@ msgstr "Dirección de correo"
 msgid "Email gate"
 msgstr "Puerta de correo"
 
-#: assets/src/admin/App.tsx:39
+#: assets/src/admin/App.tsx:40
 msgid "Emails"
 msgstr "Correos"
 
@@ -1175,21 +1189,21 @@ msgstr "Inglés"
 msgid "Enrolled in a course (LearnDash)"
 msgstr "Inscrito en un curso (LearnDash)"
 
-#: src/Leads/Delivery.php:141
+#: src/Leads/Delivery.php:270
 msgid "Enter an API key and an audience ID first."
 msgstr "Introduce primero una clave de API y un ID de audiencia."
 
 #. translators: %s: the name of a Mailchimp audience.
-#: src/Leads/Delivery.php:155
-#: src/Leads/Delivery.php:165
+#: src/Leads/Delivery.php:284
+#: src/Leads/Delivery.php:294
 msgid "Enter an API key first."
 msgstr "Introduce primero una clave de API."
 
-#: src/Leads/Delivery.php:340
+#: src/Leads/Delivery.php:469
 msgid "Enter the address to send to first."
 msgstr "Introduce primero la dirección a la que enviar."
 
-#: src/Media/Transcriber.php:385
+#: src/Media/Transcriber.php:388
 msgid "Enter the service’s address and an API key first."
 msgstr "Introduce primero la dirección del servicio y una clave de API."
 
@@ -1201,17 +1215,21 @@ msgstr "Episodio 12: el título de este episodio"
 msgid "Episodes as a row of pictures under the player."
 msgstr "Los episodios como una fila de imágenes bajo el reproductor."
 
+#: src/Assets.php:325
+msgid "Erase my progress?"
+msgstr "¿Borrar mi avance?"
+
 #: assets/src/editor/edit.tsx:2072
-#: assets/src/editor/subtitle-tools.tsx:275
+#: assets/src/editor/subtitle-tools.tsx:282
 msgid "Español"
 msgstr "Español"
 
-#: assets/src/admin/IntegrationsPanel.tsx:331
+#: assets/src/admin/IntegrationsPanel.tsx:328
 msgid "Every address is kept here first. Then it is sent to each service switched on below, in the background, and tried again three times if a service does not answer."
 msgstr "Cada dirección se guarda primero aquí. Después se envía, en segundo plano, a cada servicio activado abajo, y se reintenta tres veces si un servicio no responde."
 
 #. translators: %d: number of checks not confirmed.
-#: src/Protection/SelfCheck.php:561
+#: src/Protection/SelfCheck.php:573
 msgid "Every check passed. Files in the vault are reachable only through a valid signed link."
 msgstr "Todas las comprobaciones pasaron. Los archivos de la bóveda sólo son accesibles con un enlace firmado válido."
 
@@ -1219,7 +1237,7 @@ msgstr "Todas las comprobaciones pasaron. Los archivos de la bóveda sólo son a
 msgid "Every file already has a waveform."
 msgstr "Todos los archivos ya tienen onda."
 
-#: assets/src/admin/LeadsPanel.tsx:126
+#: assets/src/admin/LeadsPanel.tsx:268
 msgid "Every list"
 msgstr "Todas las listas"
 
@@ -1283,12 +1301,12 @@ msgstr "Saber más"
 msgid "Finish the one before to open this"
 msgstr "Termina la anterior para abrir esta"
 
-#: src/Leads/Delivery.php:174
+#: src/Leads/Delivery.php:303
 msgid "FluentCRM is active on this site."
 msgstr "FluentCRM está activo en este sitio."
 
-#: assets/src/admin/IntegrationsPanel.tsx:370
-#: src/Leads/Delivery.php:175
+#: assets/src/admin/IntegrationsPanel.tsx:348
+#: src/Leads/Delivery.php:304
 msgid "FluentCRM is not active on this site."
 msgstr "FluentCRM no está activo en este sitio."
 
@@ -1296,7 +1314,7 @@ msgstr "FluentCRM no está activo en este sitio."
 msgid "Focus mode"
 msgstr "Modo concentración"
 
-#: src/Render/PlayerRenderer.php:1422
+#: src/Render/PlayerRenderer.php:1448
 msgid "Follow the video"
 msgstr "Seguir el vídeo"
 
@@ -1317,11 +1335,11 @@ msgid "For the weekly podcast"
 msgstr "Para el pódcast semanal"
 
 #. translators: %d: number of seconds
-#: src/Render/PlayerRenderer.php:1844
+#: src/Render/PlayerRenderer.php:1870
 msgid "Forward %d seconds"
 msgstr "Avanzar %d segundos"
 
-#: assets/src/admin/LeadsPanel.tsx:198
+#: assets/src/admin/LeadsPanel.tsx:340
 msgid "From"
 msgstr "Desde"
 
@@ -1332,11 +1350,11 @@ msgid_plural "From %s viewings."
 msgstr[0] "De %s visionado."
 msgstr[1] "De %s visionados."
 
-#: assets/src/editor/subtitle-tools.tsx:454
+#: assets/src/editor/subtitle-tools.tsx:461
 msgid "From a file…"
 msgstr "Desde un archivo…"
 
-#: assets/src/editor/subtitle-tools.tsx:297
+#: assets/src/editor/subtitle-tools.tsx:304
 msgid "From a transcript…"
 msgstr "Desde una transcripción…"
 
@@ -1350,7 +1368,7 @@ msgstr "Desde el principio, antes de reproducir nada."
 
 #: assets/src/admin/panels.tsx:1317
 #: src/Integrations/Elementor/VideoWidget.php:330
-#: src/Render/PlayerRenderer.php:1090
+#: src/Render/PlayerRenderer.php:1116
 msgid "Full screen"
 msgstr "Pantalla completa"
 
@@ -1536,7 +1554,7 @@ msgstr "Imagen debajo del reproductor"
 msgid "Imagina Audio Player"
 msgstr "Imagina Reproductor de Audio"
 
-#: assets/src/admin/App.tsx:179
+#: assets/src/admin/App.tsx:202
 #: src/Admin/Dashboard.php:37
 #: src/Admin/Dashboard.php:38
 #: src/Blocks/Patterns.php:37
@@ -1545,21 +1563,21 @@ msgid "Imagina Player"
 msgstr "Imagina Player"
 
 #. translators: 1: required PHP version, 2: current PHP version
-#: imagina-player.php:47
+#: imagina-player.php:48
 msgid "Imagina Player requires PHP %1$s or newer. This site runs PHP %2$s."
 msgstr "Imagina Player necesita PHP %1$s o superior. Este sitio usa PHP %2$s."
 
 #. translators: %s: the name of a custom field.
-#: src/Render/PlayerRenderer.php:2010
+#: src/Render/PlayerRenderer.php:2050
 msgid "Imagina Player: no audio file selected."
 msgstr "Imagina Player: no hay ningún archivo de audio seleccionado."
 
 #. translators: %s: the name of a custom field.
-#: src/Render/PlayerRenderer.php:2001
+#: src/Render/PlayerRenderer.php:2041
 msgid "Imagina Player: the file comes from the custom field “%s” of the post this block is shown on. This one has none, so visitors see nothing here."
 msgstr "Imagina Player: el archivo sale del campo personalizado «%s» de la entrada en la que se muestra este bloque. Esta no tiene ninguno, así que los visitantes no ven nada aquí."
 
-#: src/Render/PlaylistRenderer.php:107
+#: src/Render/PlaylistRenderer.php:108
 msgid "Imagina Player: this playlist has no tracks yet."
 msgstr "Imagina Player: esta lista aún no tiene pistas."
 
@@ -1582,7 +1600,7 @@ msgstr "Imagina Reproductor de Vídeo"
 msgid "In this episode"
 msgstr "En este episodio"
 
-#: assets/src/admin/App.tsx:40
+#: assets/src/admin/App.tsx:41
 msgid "Integrations"
 msgstr "Integraciones"
 
@@ -1590,15 +1608,15 @@ msgstr "Integraciones"
 msgid "Integrations → API."
 msgstr "Integraciones → API."
 
-#: src/Protection/SelfCheck.php:328
+#: src/Protection/SelfCheck.php:340
 msgid "It answered a visitor who is not signed in with a link that plays the file. Something on this site is asking for one on their behalf: look for code using the imagina_player_sign_outside_player filter."
 msgstr "Le respondió a un visitante sin sesión iniciada con un enlace que reproduce el archivo. Algo en este sitio lo está pidiendo por él: busca código que use el filtro imagina_player_sign_outside_player."
 
-#: src/Protection/SelfCheck.php:389
+#: src/Protection/SelfCheck.php:401
 msgid "It could not be created. Check the permissions on wp-content/uploads."
 msgstr "No se pudo crear. Revisa los permisos de wp-content/uploads."
 
-#: src/Protection/SelfCheck.php:393
+#: src/Protection/SelfCheck.php:405
 msgid "It exists but cannot be written to, so no file can be moved into it."
 msgstr "Existe pero no se puede escribir en ella, así que no se puede mover ningún archivo dentro."
 
@@ -1635,14 +1653,14 @@ msgstr "Tipo"
 
 #: assets/src/editor/edit.tsx:2082
 #: assets/src/editor/sources-panel.tsx:68
-#: assets/src/editor/subtitle-tools.tsx:280
+#: assets/src/editor/subtitle-tools.tsx:287
 #: src/Integrations/Elementor/VideoWidget.php:213
 #: src/Integrations/Elementor/VideoWidget.php:283
 msgid "Language code"
 msgstr "Código de idioma"
 
 #: assets/src/editor/edit.tsx:2067
-#: assets/src/editor/subtitle-tools.tsx:273
+#: assets/src/editor/subtitle-tools.tsx:280
 #: src/Integrations/Elementor/VideoWidget.php:212
 msgid "Language name"
 msgstr "Nombre del idioma"
@@ -1665,12 +1683,12 @@ msgid "Last %d days"
 msgstr "Últimos %d días"
 
 #. translators: 1: when, 2: a shortened email address, 3: why it failed.
-#: assets/src/admin/IntegrationsPanel.tsx:466
+#: assets/src/admin/IntegrationsPanel.tsx:444
 msgid "Last attempt %1$s, %2$s, failed: %3$s"
 msgstr "Último intento %1$s, %2$s, falló: %3$s"
 
 #. translators: 1: when, 2: a shortened email address, 3: what the service answered.
-#: assets/src/admin/IntegrationsPanel.tsx:452
+#: assets/src/admin/IntegrationsPanel.tsx:430
 msgid "Last sent %1$s, %2$s: %3$s"
 msgstr "Último envío %1$s, %2$s: %3$s"
 
@@ -1705,7 +1723,7 @@ msgstr "Déjalo vacío para usar el del preajuste."
 msgid "Leave it empty"
 msgstr "Dejarlo vacío"
 
-#: src/Render/PlayerRenderer.php:1221
+#: src/Render/PlayerRenderer.php:1247
 msgid "Leave this field empty"
 msgstr "Deja este campo vacío"
 
@@ -1742,7 +1760,7 @@ msgstr "Las lecciones junto a la imagen, cada una marcada al verla, y siguiendo 
 msgid "Let the browser fill in the gaps"
 msgstr "Dejar que el navegador rellene los huecos"
 
-#: assets/src/editor/subtitle-tools.tsx:319
+#: assets/src/editor/subtitle-tools.tsx:326
 msgid "Lines that start with their time, such as 1:23 or [00:01:23], are placed at that time. Without times, the text is spread over the length of the video. SRT or WebVTT pasted whole is kept as it is."
 msgstr "Las líneas que empiezan por su tiempo, como 1:23 o [00:01:23], se colocan en ese momento. Sin tiempos, el texto se reparte por la duración del vídeo. Un SRT o WebVTT pegado entero se conserva tal cual."
 
@@ -1767,7 +1785,7 @@ msgstr "Enlaza a"
 msgid "Links to (optional)"
 msgstr "Enlaza a (opcional)"
 
-#: assets/src/admin/LeadsPanel.tsx:195
+#: assets/src/admin/LeadsPanel.tsx:337
 #: assets/src/editor/playlist.tsx:51
 #: src/Integrations/Elementor/PlaylistWidget.php:71
 msgid "List"
@@ -1795,8 +1813,8 @@ msgstr "Cargar la hoja de estilos incluida"
 msgid "Loading the preview…"
 msgstr "Cargando la vista previa…"
 
-#: assets/src/admin/App.tsx:155
-#: assets/src/admin/LeadsPanel.tsx:168
+#: assets/src/admin/App.tsx:178
+#: assets/src/admin/LeadsPanel.tsx:310
 #: assets/src/admin/StatsPanel.tsx:359
 #: assets/src/admin/StatsPanel.tsx:676
 msgid "Loading…"
@@ -1806,7 +1824,7 @@ msgstr "Cargando…"
 msgid "Loads the video from youtube-nocookie.com, which sets nothing until a visitor presses play. Turn this off only if you need YouTube’s own analytics for these videos."
 msgstr "Carga el vídeo desde youtube-nocookie.com, que no pone nada hasta que alguien pulsa reproducir. Desactívalo sólo si necesitas las analíticas de YouTube para estos vídeos."
 
-#: src/Render/PlayerRenderer.php:1632
+#: src/Render/PlayerRenderer.php:1658
 msgid "Locked"
 msgstr "Bloqueado"
 
@@ -1824,7 +1842,7 @@ msgstr "Buscando archivos sin onda…"
 msgid "Loop"
 msgstr "Repetir"
 
-#: assets/src/editor/subtitle-tools.tsx:333
+#: assets/src/editor/subtitle-tools.tsx:340
 msgid "Make the subtitles"
 msgstr "Crear los subtítulos"
 
@@ -1910,7 +1928,7 @@ msgid "Minutes and seconds, or seconds."
 msgstr "Minutos y segundos, o solo segundos."
 
 #. translators: %s: comma-separated list of filenames.
-#: src/Protection/SelfCheck.php:419
+#: src/Protection/SelfCheck.php:431
 msgid "Missing: %s. They are rewritten when the directory is next created; the check below is what actually decides whether access is denied."
 msgstr "Faltan: %s. Se reescriben la próxima vez que se cree el directorio; la comprobación de abajo es la que decide de verdad si el acceso está denegado."
 
@@ -1918,7 +1936,7 @@ msgstr "Faltan: %s. Se reescriben la próxima vez que se cree el directorio; la 
 msgid "Model"
 msgstr "Modelo"
 
-#: src/Render/PlayerRenderer.php:1903
+#: src/Render/PlayerRenderer.php:1929
 msgid "More"
 msgstr "Más"
 
@@ -1939,12 +1957,12 @@ msgstr "Bajar"
 msgid "Move up"
 msgstr "Subir"
 
-#: src/Protection/Integration.php:70
+#: src/Protection/Integration.php:108
 msgid "Moves the file out of the public uploads folder and serves it through a signed, expiring link."
 msgstr "Saca el archivo de la carpeta pública de subidas y lo sirve con un enlace firmado que caduca."
 
 #: src/Assets.php:278
-#: src/Render/PlayerRenderer.php:1870
+#: src/Render/PlayerRenderer.php:1896
 msgid "Mute"
 msgstr "Silenciar"
 
@@ -1999,8 +2017,8 @@ msgid "New preset"
 msgstr "Nuevo preajuste"
 
 #. translators: 1: current page, 2: total pages.
-#: assets/src/admin/LeadsPanel.tsx:288
-#: src/Render/PlaylistRenderer.php:241
+#: assets/src/admin/LeadsPanel.tsx:461
+#: src/Render/PlaylistRenderer.php:248
 msgid "Next"
 msgstr "Siguiente"
 
@@ -2008,11 +2026,11 @@ msgstr "Siguiente"
 msgid "No answer from the site."
 msgstr "El sitio no respondió."
 
-#: assets/src/editor/subtitle-tools.tsx:396
+#: assets/src/editor/subtitle-tools.tsx:403
 msgid "No chapters there: each line needs a time, such as 1:30 Second part."
 msgstr "No hay capítulos: cada línea necesita un tiempo, como 1:30 Segunda parte."
 
-#: src/Rest/PeaksController.php:1159
+#: src/Rest/PeaksController.php:1151
 msgid "No track was named."
 msgstr "No se indicó ninguna pista."
 
@@ -2020,8 +2038,8 @@ msgstr "No se indicó ninguna pista."
 msgid "No transcription service is set up under Imagina Player → Integrations."
 msgstr "No hay ningún servicio de transcripción configurado en Imagina Player → Integraciones."
 
-#: src/Rest/PeaksController.php:1173
-#: src/Rest/PeaksController.php:1233
+#: src/Rest/PeaksController.php:1165
+#: src/Rest/PeaksController.php:1225
 msgid "No waveform data was supplied."
 msgstr "No se envió ningún dato de onda."
 
@@ -2042,18 +2060,18 @@ msgstr "Normal"
 msgid "Not checked."
 msgstr "Sin comprobar."
 
-#: src/Protection/SelfCheck.php:362
+#: src/Protection/SelfCheck.php:374
 msgid "Not checked: links are bound to the visitor, so a link minted here cannot be replayed from here. Play a track on the site instead."
 msgstr "Sin comprobar: los enlaces van atados al visitante, así que uno creado aquí no se puede reutilizar desde aquí. Reproduce una pista en el sitio."
 
-#: src/Protection/SelfCheck.php:253
+#: src/Protection/SelfCheck.php:265
 msgid "Not checked: no file has been protected yet. Protect one under Media and run this again."
 msgstr "Sin comprobar: aún no hay ningún archivo protegido. Protege uno en Medios y vuelve a ejecutarlo."
 
-#: src/Protection/SelfCheck.php:213
-#: src/Protection/SelfCheck.php:296
-#: src/Protection/SelfCheck.php:320
-#: src/Protection/SelfCheck.php:339
+#: src/Protection/SelfCheck.php:225
+#: src/Protection/SelfCheck.php:308
+#: src/Protection/SelfCheck.php:332
+#: src/Protection/SelfCheck.php:351
 msgid "Not checked: this site could not make a request to itself."
 msgstr "Sin comprobar: este sitio no pudo hacerse una petición a sí mismo."
 
@@ -2061,7 +2079,7 @@ msgstr "Sin comprobar: este sitio no pudo hacerse una petición a sí mismo."
 msgid "Not enough viewings in this period to draw this."
 msgstr "No hay visionados suficientes en este periodo para dibujarlo."
 
-#: src/Render/PlayerRenderer.php:837
+#: src/Render/PlayerRenderer.php:863
 msgid "Not started"
 msgstr "Sin empezar"
 
@@ -2075,7 +2093,7 @@ msgid "Nothing counted in this period yet. Plays are counted on published pages 
 msgstr "Aún no hay nada contado en este periodo. Las reproducciones se cuentan a partir de ahora en las páginas publicadas; las del editor y las de esta pantalla no."
 
 #. translators: %d: number of checks not confirmed.
-#: src/Protection/SelfCheck.php:558
+#: src/Protection/SelfCheck.php:570
 msgid "Nothing failed, but %d check could not be confirmed."
 msgid_plural "Nothing failed, but %d checks could not be confirmed."
 msgstr[0] "No falló nada, pero %d comprobación no se pudo confirmar."
@@ -2090,7 +2108,7 @@ msgid "Nothing is requested from YouTube or Vimeo until somebody presses play �
 msgstr "No se pide nada a YouTube ni a Vimeo hasta que alguien pulsa reproducir: hasta entonces la página muestra su imagen fija, así que un vídeo que nadie ve no le cuesta nada a tus visitantes. Estos vídeos no son archivos de tu sitio, así que la protección de arriba no les aplica."
 
 #. translators: %d: number of captured addresses.
-#: assets/src/admin/LeadsPanel.tsx:180
+#: assets/src/admin/LeadsPanel.tsx:322
 msgid "Nothing yet. Add an email gate to a player under “Overlays and calls to action” in the block, and addresses will appear here."
 msgstr "Todavía nada. Añade una captura de correo a un reproductor en «Superposiciones y llamadas a la acción» del bloque y las direcciones aparecerán aquí."
 
@@ -2113,11 +2131,11 @@ msgstr "Números, separados por comas."
 msgid "Off"
 msgstr "Desactivado"
 
-#: src/Protection/SelfCheck.php:437
+#: src/Protection/SelfCheck.php:449
 msgid "Off. Every protected file is streamed through PHP, which holds a worker for the whole length of the track. Fine for a handful of listeners; on a busy site turn on X-Accel-Redirect (nginx) or X-Sendfile (Apache, LiteSpeed)."
 msgstr "Desactivado. Cada archivo protegido se sirve a través de PHP, que ocupa un proceso durante toda la pista. Bien para unos pocos oyentes; en un sitio con tráfico activa X-Accel-Redirect (nginx) o X-Sendfile (Apache, LiteSpeed)."
 
-#: assets/src/admin/IntegrationsPanel.tsx:384
+#: assets/src/admin/IntegrationsPanel.tsx:362
 msgid "Offer it in the video block"
 msgstr "Ofrecerla en el bloque de vídeo"
 
@@ -2133,11 +2151,15 @@ msgstr "Activado"
 msgid "On by default"
 msgstr "Activado por defecto"
 
+#: assets/src/admin/LeadsPanel.tsx:48
+msgid "On its way"
+msgstr "En camino"
+
 #: assets/src/admin/IntegrationsPanel.tsx:135
 msgid "On this same site: creates or updates the contact, with its lists and tags."
 msgstr "En este mismo sitio: crea o actualiza el contacto, con sus listas y etiquetas."
 
-#: assets/src/editor/subtitle-tools.tsx:467
+#: assets/src/editor/subtitle-tools.tsx:474
 msgid "One a line, as in a YouTube description: 0:00 Introduction, 1:30 Second part. They replace the chapters above."
 msgstr "Uno por línea, como en una descripción de YouTube: 0:00 Introducción, 1:30 Segunda parte. Sustituyen a los capítulos de arriba."
 
@@ -2166,7 +2188,7 @@ msgstr "Una que aparece a mitad siempre se puede cerrar, así el vídeo nunca qu
 msgid "Only a Vimeo video has a picture that must be asked for."
 msgstr "Solo un vídeo de Vimeo tiene una imagen que haya que pedir."
 
-#: assets/src/editor/subtitle-tools.tsx:363
+#: assets/src/editor/subtitle-tools.tsx:370
 msgid "Only a file from the media library can be transcribed."
 msgstr "Solo se puede transcribir un archivo de la biblioteca de medios."
 
@@ -2178,7 +2200,7 @@ msgstr "Solo se puede transcribir un archivo de audio o vídeo de la biblioteca 
 msgid "Only appears on a video that actually carries subtitles."
 msgstr "Sólo aparece en un vídeo que lleve subtítulos de verdad."
 
-#: src/Protection/Vault.php:152
+#: src/Protection/Vault.php:282
 msgid "Only audio and video files can be protected."
 msgstr "Sólo se pueden proteger archivos de audio y vídeo."
 
@@ -2215,6 +2237,10 @@ msgstr "Opacidad del nombre. Lo bastante tenue para no estropear la imagen y lo 
 msgid "Open in a new tab"
 msgstr "Abrir en una pestaña nueva"
 
+#: src/Assets.php:324
+msgid "Open it where it is published"
+msgstr "Abrirlo donde está publicado"
+
 #: assets/src/editor/source-notice.tsx:106
 msgid "Open what you pasted"
 msgstr "Abrir lo que pegaste"
@@ -2249,7 +2275,7 @@ msgstr "O su dirección"
 #: assets/src/editor/sources-panel.tsx:229
 #: src/Integrations/Elementor/VideoWidget.php:261
 #: src/Integrations/Elementor/VideoWidget.php:279
-#: src/Render/PlayerRenderer.php:957
+#: src/Render/PlayerRenderer.php:983
 msgid "Original"
 msgstr "Original"
 
@@ -2295,7 +2321,7 @@ msgid "Page"
 msgstr "Página"
 
 #. translators: 1: current page, 2: total pages.
-#: assets/src/admin/LeadsPanel.tsx:277
+#: assets/src/admin/LeadsPanel.tsx:450
 msgid "Page %1$d of %2$d"
 msgstr "Página %1$d de %2$d"
 
@@ -2303,7 +2329,7 @@ msgstr "Página %1$d de %2$d"
 msgid "Passed."
 msgstr "Pasó."
 
-#: assets/src/editor/subtitle-tools.tsx:426
+#: assets/src/editor/subtitle-tools.tsx:433
 msgid "Paste chapters…"
 msgstr "Pegar capítulos…"
 
@@ -2337,7 +2363,7 @@ msgstr "Porcentaje de la pista. Si retrocedes por delante, vuelve a salir."
 
 #: assets/src/admin/panels.tsx:1324
 #: src/Integrations/Elementor/VideoWidget.php:328
-#: src/Render/PlayerRenderer.php:1083
+#: src/Render/PlayerRenderer.php:1109
 msgid "Picture in picture"
 msgstr "Imagen en imagen"
 
@@ -2350,8 +2376,8 @@ msgid "Pill"
 msgstr "Píldora"
 
 #: src/Assets.php:276
-#: src/Render/PlayerRenderer.php:913
-#: src/Render/PlayerRenderer.php:1778
+#: src/Render/PlayerRenderer.php:939
+#: src/Render/PlayerRenderer.php:1804
 msgid "Play"
 msgstr "Reproducir"
 
@@ -2384,7 +2410,7 @@ msgstr "Reproducción"
 #. translators: %d: number of seconds
 #: assets/src/admin/PresetsPanel.tsx:336
 #: assets/src/admin/panels.tsx:1271
-#: src/Render/PlayerRenderer.php:1852
+#: src/Render/PlayerRenderer.php:1878
 msgid "Playback speed"
 msgstr "Velocidad de reproducción"
 
@@ -2461,7 +2487,7 @@ msgstr "Envía cada dirección como JSON a cualquier dirección: Zapier, Make, n
 msgid "Preload"
 msgstr "Precarga"
 
-#: assets/src/admin/LeadsPanel.tsx:156
+#: assets/src/admin/LeadsPanel.tsx:298
 #: assets/src/admin/StatsPanel.tsx:661
 msgid "Preparing…"
 msgstr "Preparando…"
@@ -2477,7 +2503,7 @@ msgstr "Preajuste"
 msgid "Preset name"
 msgstr "Nombre del preajuste"
 
-#: assets/src/admin/App.tsx:32
+#: assets/src/admin/App.tsx:33
 #: assets/src/admin/PresetsPanel.tsx:133
 msgid "Presets"
 msgstr "Preajustes"
@@ -2490,8 +2516,8 @@ msgstr "Pulsaciones"
 msgid "Preview"
 msgstr "Vista previa"
 
-#: assets/src/admin/LeadsPanel.tsx:272
-#: src/Render/PlaylistRenderer.php:240
+#: assets/src/admin/LeadsPanel.tsx:445
+#: src/Render/PlaylistRenderer.php:247
 msgid "Previous"
 msgstr "Anterior"
 
@@ -2503,7 +2529,7 @@ msgstr "ID de productos, separados por comas. Basta con haber comprado uno de el
 msgid "Progress bar"
 msgstr "Barra de progreso"
 
-#: src/Protection/Integration.php:77
+#: src/Protection/Integration.php:115
 msgid "Protect this file"
 msgstr "Proteger este archivo"
 
@@ -2515,11 +2541,11 @@ msgstr "Los archivos protegidos viven en"
 msgid "Protected media"
 msgstr "Archivos protegidos"
 
-#: assets/src/admin/App.tsx:37
+#: assets/src/admin/App.tsx:38
 msgid "Protection"
 msgstr "Protección"
 
-#: src/Protection/Integration.php:73
+#: src/Protection/Integration.php:111
 msgid "Protection is currently switched off in Settings → Imagina Player."
 msgstr "La protección está desactivada ahora mismo en Ajustes → Imagina Player."
 
@@ -2527,7 +2553,7 @@ msgstr "La protección está desactivada ahora mismo en Ajustes → Imagina Play
 msgid "Protection is off, so none of the rules below are in force. Nothing here is broken — the files are simply public, as they would be without the plugin."
 msgstr "La protección está desactivada, así que ninguna de las reglas de abajo está en vigor. Aquí no hay nada roto: los archivos son simplemente públicos, como lo serían sin el plugin."
 
-#: src/Protection/Vault.php:145
+#: src/Protection/Vault.php:275
 msgid "Protection is switched off in Settings → Imagina Player. Turn it on to protect files."
 msgstr "La protección está desactivada en Ajustes → Imagina Player. Actívala para proteger archivos."
 
@@ -2541,7 +2567,7 @@ msgstr "La protección está activada"
 msgid "Qualities and languages"
 msgstr "Calidades e idiomas"
 
-#: src/Render/PlayerRenderer.php:1065
+#: src/Render/PlayerRenderer.php:1091
 msgid "Quality"
 msgstr "Calidad"
 
@@ -2550,11 +2576,11 @@ msgid "Reflection"
 msgstr "Reflejo"
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:308
+#: src/Protection/SelfCheck.php:320
 msgid "Refused with %d."
 msgstr "Rechazado con %d."
 
-#: src/Protection/SelfCheck.php:351
+#: src/Protection/SelfCheck.php:363
 msgid "Refused with 401, which is correct: “Require login” is on and this check runs as a logged-out visitor."
 msgstr "Rechazado con 401, que es lo correcto: «Exigir sesión iniciada» está activo y esta comprobación se hace como visitante sin sesión."
 
@@ -2635,7 +2661,7 @@ msgid "Resume from %s"
 msgstr "Continuar desde %s"
 
 #. translators: %d: number of seconds
-#: src/Render/PlayerRenderer.php:1839
+#: src/Render/PlayerRenderer.php:1865
 msgid "Rewind %d seconds"
 msgstr "Retroceder %d segundos"
 
@@ -2681,7 +2707,7 @@ msgstr "Redondea todo el reproductor."
 msgid "Run the check"
 msgstr "Hacer la comprobación"
 
-#: src/Render/PlayerRenderer.php:1369
+#: src/Render/PlayerRenderer.php:1395
 msgid "Runs on the published page."
 msgstr "Se ejecuta en la página publicada."
 
@@ -2693,25 +2719,20 @@ msgstr "Se hace fuera de la petición de la página, así que nadie espera por e
 msgid "SMTP & API → API keys."
 msgstr "SMTP y API → Claves API."
 
-#: assets/src/admin/App.tsx:198
+#: assets/src/admin/App.tsx:221
 msgid "Save changes"
 msgstr "Guardar los cambios"
 
-#: assets/src/admin/IntegrationsPanel.tsx:344
-msgid "Save connections"
-msgstr "Guardar conexiones"
-
-#: assets/src/admin/App.tsx:119
+#: assets/src/admin/App.tsx:138
 msgid "Saved, with changes:"
 msgstr "Guardado, con cambios:"
 
-#: assets/src/admin/App.tsx:120
-#: assets/src/admin/IntegrationsPanel.tsx:348
+#: assets/src/admin/App.tsx:114
+#: assets/src/admin/App.tsx:139
 msgid "Saved."
 msgstr "Guardado."
 
-#: assets/src/admin/App.tsx:197
-#: assets/src/admin/IntegrationsPanel.tsx:343
+#: assets/src/admin/App.tsx:220
 msgid "Saving…"
 msgstr "Guardando…"
 
@@ -2719,8 +2740,8 @@ msgstr "Guardando…"
 msgid "Scrub previews"
 msgstr "Vista previa al arrastrar"
 
-#: src/Render/PlayerRenderer.php:1420
-#: src/Render/PlayerRenderer.php:1421
+#: src/Render/PlayerRenderer.php:1446
+#: src/Render/PlayerRenderer.php:1447
 msgid "Search the transcript"
 msgstr "Buscar en la transcripción"
 
@@ -2728,7 +2749,7 @@ msgstr "Buscar en la transcripción"
 #: assets/src/editor/edit.tsx:78
 #: src/Assets.php:294
 #: src/Integrations/Elementor/VideoWidget.php:324
-#: src/Render/PlayerRenderer.php:1057
+#: src/Render/PlayerRenderer.php:1083
 msgid "Search what is said"
 msgstr "Buscar en lo que se dice"
 
@@ -2740,7 +2761,7 @@ msgstr "Segundos de quietud durante la reproducción. Cero los deja siempre visi
 msgid "Secret"
 msgstr "Secreto"
 
-#: assets/src/admin/App.tsx:214
+#: assets/src/admin/App.tsx:237
 msgid "Sections"
 msgstr "Secciones"
 
@@ -2748,7 +2769,7 @@ msgstr "Secciones"
 msgid "Sections of a page built around a player."
 msgstr "Secciones de página construidas alrededor de un reproductor."
 
-#: src/Render/PlayerRenderer.php:833
+#: src/Render/PlayerRenderer.php:859
 msgid "Seek"
 msgstr "Avanzar"
 
@@ -2756,19 +2777,32 @@ msgstr "Avanzar"
 msgid "Select all of this and send it to whoever is helping you — it is the whole answer."
 msgstr "Selecciona todo esto y envíaselo a quien te esté ayudando: es la respuesta entera."
 
+#: assets/src/admin/LeadsPanel.tsx:411
 #: src/Player/Layers.php:149
 msgid "Send"
 msgstr "Enviar"
 
-#: assets/src/admin/IntegrationsPanel.tsx:329
+#: assets/src/admin/LeadsPanel.tsx:415
+msgid "Send again"
+msgstr "Reenviar"
+
+#: assets/src/admin/IntegrationsPanel.tsx:326
 msgid "Send captured emails to"
 msgstr "Enviar los emails capturados a"
 
-#: assets/src/admin/IntegrationsPanel.tsx:388
+#: assets/src/admin/IntegrationsPanel.tsx:366
 msgid "Send new addresses here"
 msgstr "Enviar aquí las direcciones nuevas"
 
-#: src/Leads/Delivery.php:364
+#: assets/src/admin/LeadsPanel.tsx:237
+msgid "Send them again now"
+msgstr "Reenviarlos ahora"
+
+#: assets/src/admin/LeadsPanel.tsx:347
+msgid "Sent to"
+msgstr "Enviado a"
+
+#: src/Leads/Delivery.php:493
 msgid "Sent."
 msgstr "Enviado."
 
@@ -2780,21 +2814,21 @@ msgstr "Separados por comas: nombres de roles, o ID de productos, planes, membre
 msgid "Serve protected files through signed links"
 msgstr "Servir los archivos protegidos con enlaces firmados"
 
-#: src/Protection/Integration.php:83
+#: src/Protection/Integration.php:121
 msgid "Serve through a signed link"
 msgstr "Servir con un enlace firmado"
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:376
+#: src/Protection/SelfCheck.php:388
 msgid "Served with %d."
 msgstr "Servido con %d."
 
-#: src/Rest/PeaksController.php:1501
+#: src/Rest/PeaksController.php:1493
 msgid "Server-side waveform generation is unavailable on this host."
 msgstr "La generación de ondas en el servidor no está disponible en este alojamiento."
 
 #: src/Admin/Dashboard.php:57
-#: src/Render/PlayerRenderer.php:1075
+#: src/Render/PlayerRenderer.php:1101
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -2913,7 +2947,7 @@ msgstr "Solo se muestra a quien tiene la sesión iniciada, y solo el suyo, movi�
 msgid "Shown only to somebody signed in, and only their own. It moves every few seconds, so a screen recording carries the name of whoever made it. Picture-in-picture is turned off with it."
 msgstr "Solo se muestra a quien tiene la sesión iniciada, y solo el suyo. Se mueve cada pocos segundos, así una grabación de pantalla lleva el nombre de quien la hizo. Con él se desactiva la imagen dentro de imagen."
 
-#: src/Render/PlayerRenderer.php:1626
+#: src/Render/PlayerRenderer.php:1652
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -2925,7 +2959,7 @@ msgstr "Inicia sesión para escuchar esta grabación."
 msgid "Sign in to watch this video."
 msgstr "Inicia sesión para ver este vídeo."
 
-#: src/Protection/SelfCheck.php:251
+#: src/Protection/SelfCheck.php:263
 msgid "Signed links are enforced"
 msgstr "Los enlaces firmados están en vigor"
 
@@ -3054,7 +3088,7 @@ msgstr "Empezar también en silencio"
 
 #. translators: %s: a time such as 12:40
 #: src/Assets.php:319
-#: src/Render/PlaylistRenderer.php:222
+#: src/Render/PlaylistRenderer.php:229
 msgid "Start over"
 msgstr "Empezar de nuevo"
 
@@ -3063,7 +3097,7 @@ msgstr "Empezar de nuevo"
 msgid "Starts at"
 msgstr "Empieza en"
 
-#: assets/src/admin/App.tsx:38
+#: assets/src/admin/App.tsx:39
 #: assets/src/admin/StatsPanel.tsx:608
 msgid "Statistics"
 msgstr "Estadísticas"
@@ -3078,7 +3112,7 @@ msgstr "Fijar al borde al desplazarse"
 msgid "Still watching"
 msgstr "Seguían viendo"
 
-#: src/Render/PlayerRenderer.php:1689
+#: src/Render/PlayerRenderer.php:1715
 msgid "Stop following"
 msgstr "Dejar de seguir"
 
@@ -3091,7 +3125,7 @@ msgstr "Parar cuando salga de la pantalla"
 msgid "Stop where it ended"
 msgstr "Parar donde terminó"
 
-#: src/Protection/SelfCheck.php:428
+#: src/Protection/SelfCheck.php:440
 msgid "Streaming is handed to the web server"
 msgstr "La transmisión se le pasa al servidor web"
 
@@ -3124,19 +3158,19 @@ msgstr "Pistas de subtítulos"
 #: assets/src/editor/edit.tsx:2052
 #: src/Integrations/Elementor/VideoWidget.php:208
 #: src/Integrations/Elementor/VideoWidget.php:320
-#: src/Render/PlayerRenderer.php:1038
+#: src/Render/PlayerRenderer.php:1064
 msgid "Subtitles"
 msgstr "Subtítulos"
 
-#: assets/src/editor/subtitle-tools.tsx:160
+#: assets/src/editor/subtitle-tools.tsx:167
 msgid "Subtitles added."
 msgstr "Subtítulos añadidos."
 
-#: assets/src/editor/subtitle-tools.tsx:203
+#: assets/src/editor/subtitle-tools.tsx:210
 msgid "Subtitles added. A service that listens makes mistakes too: read them through."
 msgstr "Subtítulos añadidos. Un servicio que escucha también se equivoca: revísalos."
 
-#: assets/src/editor/subtitle-tools.tsx:154
+#: assets/src/editor/subtitle-tools.tsx:161
 msgid "Subtitles added. The transcript had no times, so its text is spread over the length of the video: watch them through and adjust the file if a line comes too early or too late."
 msgstr "Subtítulos añadidos. La transcripción no tenía tiempos, así que el texto se ha repartido por la duración del vídeo: revísalos y ajusta el archivo si alguna línea llega antes o después de tiempo."
 
@@ -3152,7 +3186,7 @@ msgid "Subtitles on from the start"
 msgstr "Subtítulos puestos desde el principio"
 
 #. translators: %s: the title of the video the subtitles are for.
-#: src/Media/Transcriber.php:354
+#: src/Media/Transcriber.php:356
 msgid "Subtitles: %s"
 msgstr "Subtítulos: %s"
 
@@ -3168,7 +3202,7 @@ msgstr "Etiquetar cada dirección con el nombre de lista de su formulario de ema
 msgid "Take away the browser download button"
 msgstr "Quitar el botón de descarga del navegador"
 
-#: assets/src/admin/IntegrationsPanel.tsx:434
+#: assets/src/admin/IntegrationsPanel.tsx:412
 msgid "Test the connection"
 msgstr "Probar la conexión"
 
@@ -3204,36 +3238,37 @@ msgstr "Mensaje de agradecimiento"
 msgid "Thank-you text"
 msgstr "Texto de agradecimiento"
 
-#: assets/src/admin/LeadsPanel.tsx:91
+#: assets/src/admin/LeadsPanel.tsx:155
 msgid "That address could not be deleted. Try again."
 msgstr "No se pudo eliminar esa dirección. Inténtalo de nuevo."
 
-#: src/Rest/PeaksController.php:1493
+#: src/Rest/PeaksController.php:1485
 msgid "That attachment does not exist."
 msgstr "Ese adjunto no existe."
 
-#: src/Rest/LeadController.php:208
+#: src/Rest/LeadController.php:224
 msgid "That could not be saved. Please try again."
 msgstr "No se pudo guardar. Inténtalo de nuevo."
 
+#: assets/src/admin/LeadsPanel.tsx:194
 #: src/Assets.php:293
-#: src/Rest/LeadController.php:181
+#: src/Rest/LeadController.php:197
 msgid "That could not be sent. Please try again."
 msgstr "No se pudo enviar. Inténtalo de nuevo."
 
-#: src/Rest/LeadController.php:162
+#: src/Rest/LeadController.php:178
 msgid "That does not look like an email address."
 msgstr "Eso no parece una dirección de correo."
 
-#: assets/src/editor/subtitle-tools.tsx:446
+#: assets/src/editor/subtitle-tools.tsx:453
 msgid "That file could not be read."
 msgstr "No se pudo leer ese archivo."
 
-#: src/Rest/StreamController.php:72
+#: src/Rest/StreamController.php:73
 msgid "That file is not available."
 msgstr "Ese archivo no está disponible."
 
-#: src/Rest/PeaksController.php:1151
+#: src/Rest/PeaksController.php:1143
 msgid "That is not a media file."
 msgstr "Eso no es un archivo de medios."
 
@@ -3257,11 +3292,11 @@ msgstr "El preajuste por defecto no se puede borrar: los bloques recurren a él.
 msgid "The default preset, drawn as a video, with the settings below as they stand now."
 msgstr "El preajuste por defecto, dibujado como vídeo, con los ajustes de abajo tal y como están ahora."
 
-#: src/Protection/SelfCheck.php:400
+#: src/Protection/SelfCheck.php:412
 msgid "The deny rules are in place"
 msgstr "Las reglas de denegación están puestas"
 
-#: src/Protection/SelfCheck.php:224
+#: src/Protection/SelfCheck.php:236
 msgid "The directory answers with an empty page rather than a listing."
 msgstr "El directorio responde con una página vacía en lugar de un listado."
 
@@ -3289,28 +3324,28 @@ msgstr "Se vació la ruta de ffmpeg: tiene que ser la ruta completa a un program
 msgid "The file changed. The subtitles, chapters, poster and storyboard of the previous one are still on this block."
 msgstr "El archivo cambió. Los subtítulos, capítulos, póster y storyboard del anterior siguen en este bloque."
 
-#: src/Protection/Vault.php:241
+#: src/Protection/Vault.php:372
 msgid "The file could not be moved back out of the protected directory."
 msgstr "No se pudo sacar el archivo del directorio protegido."
 
-#: src/Protection/Vault.php:188
+#: src/Protection/Vault.php:318
 msgid "The file could not be moved into the protected directory."
 msgstr "No se pudo meter el archivo en el directorio protegido."
 
-#: assets/src/admin/LeadsPanel.tsx:147
+#: assets/src/admin/LeadsPanel.tsx:289
 #: assets/src/admin/StatsPanel.tsx:652
 msgid "The file could not be prepared. Reload the page and try again."
 msgstr "No se pudo preparar el archivo. Recarga la página y vuelve a intentarlo."
 
-#: src/Protection/Vault.php:169
+#: src/Protection/Vault.php:299
 msgid "The file for this attachment could not be found."
 msgstr "No se encontró el archivo de este adjunto."
 
-#: src/Media/Transcriber.php:253
+#: src/Media/Transcriber.php:255
 msgid "The file is larger than the service takes in one piece, and ffmpeg is not available here to take the sound out of it."
 msgstr "El archivo es más grande de lo que el servicio acepta de una vez, y aquí no hay ffmpeg para extraer el sonido."
 
-#: src/Media/Transcriber.php:156
+#: src/Media/Transcriber.php:158
 msgid "The file is not on this server, so it cannot be sent to be transcribed."
 msgstr "El archivo no está en este servidor, así que no se puede enviar a transcribir."
 
@@ -3390,7 +3425,7 @@ msgid "The protected directory could not be created, so nothing can be stored th
 msgstr "No se pudo crear el directorio protegido, así que ahí no se puede guardar nada."
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:385
+#: src/Protection/SelfCheck.php:397
 msgid "The protected directory exists and is writable"
 msgstr "El directorio protegido existe y se puede escribir en él"
 
@@ -3398,8 +3433,8 @@ msgstr "El directorio protegido existe y se puede escribir en él"
 msgid "The protected directory is not writable, so protected files cannot be stored there."
 msgstr "No se puede escribir en el directorio protegido, así que ahí no se pueden guardar los archivos protegidos."
 
-#: src/Protection/Vault.php:159
-#: src/Protection/Vault.php:180
+#: src/Protection/Vault.php:289
+#: src/Protection/Vault.php:310
 msgid "The protected media directory could not be created."
 msgstr "No se pudo crear el directorio de archivos protegidos."
 
@@ -3412,21 +3447,21 @@ msgid "The same video in other sizes. The viewer picks one under the quality but
 msgstr "El mismo vídeo en otros tamaños. El espectador elige uno con el botón de calidad y la elección se recuerda."
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:180
+#: src/Protection/SelfCheck.php:187
 msgid "The server answered %d for a file inside the vault."
 msgstr "El servidor respondió %d para un archivo de dentro de la bóveda."
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:310
+#: src/Protection/SelfCheck.php:322
 msgid "The server answered %d instead of refusing. The file was served to a request that should not have had it."
 msgstr "El servidor respondió %d en lugar de rechazar. El archivo se le sirvió a una petición que no debería haberlo recibido."
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:218
+#: src/Protection/SelfCheck.php:230
 msgid "The server answered %d."
 msgstr "El servidor respondió %d."
 
-#: src/Protection/SelfCheck.php:191
+#: src/Protection/SelfCheck.php:198
 msgid "The server answered 200, but with something other than the file — a rewrite or an error page is standing in front of the vault."
 msgstr "El servidor respondió 200, pero con algo que no es el archivo: hay una reescritura o una página de error delante de la bóveda."
 
@@ -3435,28 +3470,28 @@ msgid "The server refuses direct access to the vault"
 msgstr "El servidor rechaza el acceso directo a la bóveda"
 
 #. translators: %d: an HTTP status code.
-#: src/Leads/Delivery.php:421
-#: src/Media/Transcriber.php:322
-#: src/Media/Transcriber.php:415
+#: src/Leads/Delivery.php:552
+#: src/Media/Transcriber.php:324
+#: src/Media/Transcriber.php:418
 msgid "The service answered with status %d."
 msgstr "El servicio respondió con el estado %d."
 
 #. translators: %d: an HTTP status code.
-#: src/Media/Transcriber.php:331
+#: src/Media/Transcriber.php:333
 msgid "The service did not answer with subtitles."
 msgstr "El servicio no respondió con subtítulos."
 
-#: assets/src/admin/App.tsx:61
+#: assets/src/admin/App.tsx:65
 msgid "The settings could not be loaded."
 msgstr "No se pudieron cargar los ajustes."
 
 #. translators: %s: the reason the site gave.
-#: assets/src/admin/App.tsx:140
+#: assets/src/admin/App.tsx:161
 msgid "The settings could not be saved."
 msgstr "No se pudieron guardar los ajustes."
 
 #. translators: %s: the reason the site gave.
-#: assets/src/admin/App.tsx:135
+#: assets/src/admin/App.tsx:156
 msgid "The settings could not be saved: %s"
 msgstr "No se pudieron guardar los ajustes: %s"
 
@@ -3469,7 +3504,7 @@ msgstr "La proporción de espectadores que seguía viendo en cada punto del cont
 msgid "The site’s own certificate"
 msgstr "El certificado del propio sitio"
 
-#: assets/src/editor/subtitle-tools.tsx:344
+#: assets/src/editor/subtitle-tools.tsx:351
 msgid "The sound is sent to the service set up under Imagina Player → Integrations, and the subtitles it writes are saved to the media library. It takes a few minutes for a long recording; you can keep editing."
 msgstr "El sonido se envía al servicio configurado en Imagina Player → Integraciones, y los subtítulos que escribe se guardan en la biblioteca de medios. Una grabación larga tarda unos minutos; puedes seguir editando."
 
@@ -3477,7 +3512,7 @@ msgstr "El sonido se envía al servicio configurado en Imagina Player → Integr
 msgid "The statistics could not be loaded."
 msgstr "No se pudieron cargar las estadísticas."
 
-#: assets/src/editor/subtitle-tools.tsx:169
+#: assets/src/editor/subtitle-tools.tsx:176
 msgid "The subtitles could not be saved to the media library."
 msgstr "No se pudieron guardar los subtítulos en la biblioteca de medios."
 
@@ -3485,7 +3520,7 @@ msgstr "No se pudieron guardar los subtítulos en la biblioteca de medios."
 msgid "The subtitles for this video have not loaded yet."
 msgstr "Los subtítulos de este vídeo aún no se han cargado."
 
-#: assets/src/admin/IntegrationsPanel.tsx:316
+#: assets/src/admin/IntegrationsPanel.tsx:313
 msgid "The test could not be run."
 msgstr "No se pudo hacer la prueba."
 
@@ -3493,37 +3528,37 @@ msgstr "No se pudo hacer la prueba."
 msgid "The title is read out to screen readers and shown when the pointer rests on the button."
 msgstr "El título lo leen los lectores de pantalla y aparece al dejar el puntero sobre el botón."
 
-#: assets/src/editor/subtitle-tools.tsx:262
+#: assets/src/editor/subtitle-tools.tsx:269
 msgid "The transcription could not start."
 msgstr "No se pudo empezar la transcripción."
 
-#: assets/src/editor/subtitle-tools.tsx:217
+#: assets/src/editor/subtitle-tools.tsx:224
 msgid "The transcription failed."
 msgstr "La transcripción falló."
 
-#: src/Media/Transcriber.php:88
-#: src/Media/Transcriber.php:136
+#: src/Media/Transcriber.php:90
+#: src/Media/Transcriber.php:138
 msgid "The transcription stopped before it finished."
 msgstr "La transcripción se detuvo antes de terminar."
 
-#: src/Protection/Vault.php:233
+#: src/Protection/Vault.php:364
 msgid "The uploads directory could not be written to."
 msgstr "No se pudo escribir en el directorio de subidas."
 
-#: src/Protection/SelfCheck.php:209
+#: src/Protection/SelfCheck.php:221
 msgid "The vault cannot be browsed"
 msgstr "La bóveda no se puede curiosear"
 
-#: src/Protection/SelfCheck.php:231
+#: src/Protection/SelfCheck.php:243
 msgid "The vault directory returned a page listing its contents. Turn directory indexes off for the uploads directory."
 msgstr "El directorio de la bóveda devolvió una página con el listado de su contenido. Desactiva los índices de directorio para el directorio de subidas."
 
-#: src/Rest/PeaksController.php:1547
+#: src/Rest/PeaksController.php:1539
 msgid "The waveform could not be generated for this file."
 msgstr "No se pudo generar la onda de este archivo."
 
-#: src/Rest/PeaksController.php:1188
-#: src/Rest/PeaksController.php:1248
+#: src/Rest/PeaksController.php:1180
+#: src/Rest/PeaksController.php:1240
 msgid "The waveform data is malformed."
 msgstr "Los datos de la onda están mal formados."
 
@@ -3558,8 +3593,13 @@ msgstr "Su nombre"
 msgid "Their name and email"
 msgstr "Su nombre y su correo"
 
-#: src/Leads/Delivery.php:133
-#: src/Leads/Delivery.php:189
+#. translators: %s: a time such as 12:40
+#: src/Assets.php:322
+msgid "There is no connection. It carries on by itself when it is back."
+msgstr "No hay conexión. Sigue solo cuando vuelva."
+
+#: src/Leads/Delivery.php:262
+#: src/Leads/Delivery.php:318
 msgid "There is no such service."
 msgstr "Ese servicio no existe."
 
@@ -3575,14 +3615,10 @@ msgstr "No hay texto con el que crear subtítulos."
 msgid "These are the controls of an audio player. A video has its own, under Video, whatever preset it uses."
 msgstr "Estos son los controles de un reproductor de audio. Un vídeo tiene los suyos, en Vídeo, use el preset que use."
 
-#: assets/src/admin/IntegrationsPanel.tsx:250
-#: assets/src/admin/LeadsPanel.tsx:54
+#: assets/src/admin/IntegrationsPanel.tsx:269
+#: assets/src/admin/LeadsPanel.tsx:118
 msgid "These could not be loaded."
 msgstr "No se pudieron cargar."
-
-#: assets/src/admin/IntegrationsPanel.tsx:286
-msgid "These could not be saved. Try again."
-msgstr "No se pudieron guardar. Inténtalo de nuevo."
 
 #: assets/src/editor/source-notice.tsx:91
 msgid "This address is not something the player can play. It handles audio and video files, HLS streams (.m3u8), and YouTube and Vimeo links."
@@ -3600,11 +3636,16 @@ msgstr "Este navegador no puede medir audio."
 msgid "This could not be loaded."
 msgstr "No se pudo cargar."
 
-#: src/Rest/PeaksController.php:1517
+#. translators: %s: a time such as 12:40
+#: src/Assets.php:321
+msgid "This could not be played."
+msgstr "No se pudo reproducir."
+
+#: src/Rest/PeaksController.php:1509
 msgid "This file is already being measured. Try again in a minute."
 msgstr "Este archivo ya se está midiendo. Inténtalo de nuevo en un minuto."
 
-#: src/Protection/Integration.php:69
+#: src/Protection/Integration.php:107
 msgid "This file is stored outside the public uploads folder and is served through a signed, expiring link."
 msgstr "Este archivo se guarda fuera de la carpeta pública de subidas y se sirve con un enlace firmado que caduca."
 
@@ -3612,7 +3653,7 @@ msgstr "Este archivo se guarda fuera de la carpeta pública de subidas y se sirv
 msgid "This host does not let PHP start other programs (popen is in disable_functions), so ffmpeg cannot be used even if it is installed."
 msgstr "Este alojamiento no deja que PHP arranque otros programas (popen está en disable_functions), así que no se puede usar ffmpeg aunque esté instalado."
 
-#: assets/src/editor/subtitle-tools.tsx:231
+#: assets/src/editor/subtitle-tools.tsx:238
 msgid "This is taking longer than the editor waits. The subtitles will be in the media library when it is done."
 msgstr "Está tardando más de lo que el editor espera. Los subtítulos estarán en la biblioteca de medios cuando termine."
 
@@ -3679,7 +3720,7 @@ msgstr "Este vídeo está alojado en %s."
 msgid "This video is part of a course."
 msgstr "Este vídeo forma parte de un curso."
 
-#: src/Rest/PeaksController.php:1209
+#: src/Rest/PeaksController.php:1201
 msgid "This waveform grant is missing or expired."
 msgstr "Este permiso de onda falta o ha caducado."
 
@@ -3729,8 +3770,8 @@ msgstr "Título y artista"
 msgid "To the end"
 msgstr "Hasta el final"
 
-#: src/Rest/LeadController.php:189
-#: src/Rest/StreamController.php:85
+#: src/Rest/LeadController.php:205
+#: src/Rest/StreamController.php:86
 msgid "Too many attempts. Try again in a few minutes."
 msgstr "Demasiados intentos. Inténtalo de nuevo dentro de unos minutos."
 
@@ -3758,7 +3799,7 @@ msgstr "Arriba a la derecha"
 msgid "Track %d"
 msgstr "Pista %d"
 
-#: assets/src/admin/App.tsx:36
+#: assets/src/admin/App.tsx:37
 #: assets/src/admin/panels.tsx:981
 msgid "Track details"
 msgstr "Detalles de la pista"
@@ -3768,20 +3809,20 @@ msgstr "Detalles de la pista"
 msgid "Tracks"
 msgstr "Pistas"
 
-#: assets/src/editor/subtitle-tools.tsx:357
+#: assets/src/editor/subtitle-tools.tsx:364
 msgid "Transcribe"
 msgstr "Transcribir"
 
-#: assets/src/editor/subtitle-tools.tsx:308
+#: assets/src/editor/subtitle-tools.tsx:315
 msgid "Transcribe automatically…"
 msgstr "Transcribir automáticamente…"
 
-#: assets/src/editor/subtitle-tools.tsx:356
+#: assets/src/editor/subtitle-tools.tsx:363
 msgid "Transcribing…"
 msgstr "Transcribiendo…"
 
-#: assets/src/editor/subtitle-tools.tsx:317
-#: src/Render/PlayerRenderer.php:1419
+#: assets/src/editor/subtitle-tools.tsx:324
+#: src/Render/PlayerRenderer.php:1445
 msgid "Transcript"
 msgstr "Transcripción"
 
@@ -3805,10 +3846,11 @@ msgstr "Intenta llegar a un archivo protegido como lo haría un desconocido: una
 
 #. translators: %s: the reason the site gave.
 #: assets/src/editor/preview.tsx:232
+#: src/Assets.php:323
 msgid "Try again"
 msgstr "Intentar de nuevo"
 
-#: assets/src/admin/IntegrationsPanel.tsx:432
+#: assets/src/admin/IntegrationsPanel.tsx:410
 msgid "Trying…"
 msgstr "Probando…"
 
@@ -3879,7 +3921,7 @@ msgstr "Usar el ajuste del sitio (%s)"
 msgid "Use the cover art inside the file"
 msgstr "Usar la portada que hay dentro del archivo"
 
-#: assets/src/editor/subtitle-tools.tsx:479
+#: assets/src/editor/subtitle-tools.tsx:486
 msgid "Use these chapters"
 msgstr "Usar estos capítulos"
 
@@ -3909,7 +3951,7 @@ msgstr "Vertical (9:16)"
 msgid "Very large"
 msgstr "Muy grande"
 
-#: assets/src/admin/App.tsx:35
+#: assets/src/admin/App.tsx:36
 #: assets/src/admin/PresetsPanel.tsx:185
 #: src/Integrations/Elementor/VideoWidget.php:66
 msgid "Video"
@@ -3984,18 +4026,18 @@ msgstr "Vimeo señaló una imagen en %s, un dominio en el que este sitio no conf
 #: assets/src/editor/edit.tsx:74
 #: src/Integrations/Elementor/AudioWidget.php:136
 #: src/Integrations/Elementor/VideoWidget.php:314
-#: src/Render/PlayerRenderer.php:1885
+#: src/Render/PlayerRenderer.php:1911
 msgid "Volume"
 msgstr "Volumen"
 
 #. translators: %s: YouTube or Vimeo.
-#: src/Render/PlayerRenderer.php:1490
+#: src/Render/PlayerRenderer.php:1516
 msgid "Watch this video on %s"
 msgstr "Ver este vídeo en %s"
 
 #. translators: 1: lessons watched, 2: lessons in the course.
 #: src/Assets.php:302
-#: src/Render/PlaylistRenderer.php:297
+#: src/Render/PlaylistRenderer.php:304
 msgid "Watched"
 msgstr "Vista"
 
@@ -4033,7 +4075,7 @@ msgstr "Altura de la onda"
 msgid "Waveform, mirrored"
 msgstr "Onda, reflejada"
 
-#: assets/src/admin/App.tsx:34
+#: assets/src/admin/App.tsx:35
 #: assets/src/admin/panels.tsx:430
 #: assets/src/editor/playlist.tsx:317
 msgid "Waveforms"
@@ -4087,7 +4129,7 @@ msgstr "Lo que aprenderás"
 msgid "Whatever is there, in that order"
 msgstr "Lo que haya, en ese orden"
 
-#: assets/src/admin/LeadsPanel.tsx:201
+#: assets/src/admin/LeadsPanel.tsx:343
 msgid "When"
 msgstr "Cuándo"
 
@@ -4181,7 +4223,7 @@ msgstr "Con el estilo de contorno, el color de su borde. Déjalo vacío para usa
 msgid "Without this, the email gate has to be answered to carry on."
 msgstr "Sin esto, hay que responder a la captura de correo para continuar."
 
-#: src/Protection/SelfCheck.php:317
+#: src/Protection/SelfCheck.php:329
 msgid "WordPress’s own media listing gives no working link"
 msgstr "La lista de medios de WordPress no da ningún enlace que funcione"
 
@@ -4424,6 +4466,10 @@ msgstr "nombre"
 msgid "name and email"
 msgstr "nombre y correo"
 
+#: assets/src/admin/LeadsPanel.tsx:33
+msgid "not sent"
+msgstr "no enviado"
+
 #: assets/src/shared/failure.ts:215
 msgid "nothing in the file decoded as audio"
 msgstr "nada del archivo se descodificó como audio"
@@ -4442,6 +4488,10 @@ msgstr "pódcast"
 #: assets/src/admin/PresetsPanel.tsx:375
 msgid "seconds"
 msgstr "segundos"
+
+#: assets/src/admin/LeadsPanel.tsx:29
+msgid "sent"
+msgstr "enviado"
 
 #. translators: %s: the HTTP status returned.
 #: assets/src/shared/failure.ts:186
@@ -4521,11 +4571,15 @@ msgstr "este sitio rechazó descargar el archivo y el motivo se perdió por el c
 msgid "too many files were fetched in the last few minutes — wait a little and try again"
 msgstr "se pidieron demasiados archivos en los últimos minutos; espera un poco y vuelve a intentarlo"
 
+#: assets/src/admin/LeadsPanel.tsx:34
+msgid "trying again"
+msgstr "reintentando"
+
 #: src/Blocks/Patterns.php:72
 msgid "video"
 msgstr "vídeo"
 
-#: src/Render/PlayerRenderer.php:1209
+#: src/Render/PlayerRenderer.php:1235
 msgid "you@example.com"
 msgstr "tu@ejemplo.com"
 

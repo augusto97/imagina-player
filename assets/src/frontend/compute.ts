@@ -39,6 +39,8 @@ export type ComputeFailure =
 	 * cross-origin problem on a file that is on their own site.
 	 */
 	| 'unknown-size'
+	/** Not on this visitor's data, or not another one on this page. */
+	| 'spared'
 	/** Nobody asked: the caller set a budget of nothing. */
 	| 'not-attempted';
 
@@ -64,6 +66,7 @@ export function explain( reason: ComputeFailure ): void {
 			'the browser was not allowed to read this file, so it cannot measure it. It is on another domain that does not permit cross-origin reads. Generate the waveform from the block editor instead — that route goes through this site.',
 		timeout:
 			'reading this file took too long, so no waveform was measured.',
+		spared: 'the waveforms of this page are not stored yet, and this visitor’s connection is not used to measure them all. Generate them from Settings → Imagina Player → Waveforms.',
 		'unknown-size':
 			'the server did not say how big this file is, so it was not downloaded to be measured. Generate the waveform on the server or from the block editor.',
 	};
@@ -124,6 +127,14 @@ async function probeSize(
 
 		answered = answered || probe.ok;
 
+		/*
+		 * The headers are all that was wanted. A server that ignores the
+		 * range sends the whole file, and a radio station sends for ever: the
+		 * body was never read and never refused, so the station kept a
+		 * listener for as long as the page was open.
+		 */
+		void probe.body?.cancel().catch( () => undefined );
+
 		const range = probe.headers.get( 'content-range' );
 		const total = range ? Number( range.split( '/' )[ 1 ] ) : NaN;
 
@@ -135,6 +146,46 @@ async function probeSize(
 	}
 
 	return answered ? -2 : -1;
+}
+
+/** What a phone may be asked to download for this. */
+const PHONE_BYTES = 4 * 1024 * 1024;
+
+/** One file per page: a list of twenty episodes was twenty downloads. */
+let taken = false;
+
+interface Connection {
+	saveData?: boolean;
+	type?: string;
+	effectiveType?: string;
+}
+
+/**
+ * How much of a visitor's data a waveform is worth.
+ *
+ * It is drawn once for everybody, and this visitor is paying for it. Nothing
+ * at all on a connection set to save data or known to be a mobile one, little
+ * on a phone that does not say, and one file a page for anybody: the rest are
+ * measured by whoever comes next, or from the settings screen.
+ * @param maxBytes What the site allows.
+ */
+function allowance( maxBytes: number ): number {
+	const { connection } = window.navigator as Navigator & {
+		connection?: Connection;
+	};
+
+	if (
+		taken ||
+		connection?.saveData ||
+		'cellular' === connection?.type ||
+		/2g|3g/.test( connection?.effectiveType ?? '' )
+	) {
+		return 0;
+	}
+
+	return window.matchMedia( '(pointer: coarse)' ).matches
+		? Math.min( maxBytes, PHONE_BYTES )
+		: maxBytes;
 }
 
 /**
@@ -154,6 +205,12 @@ export async function computePeaks(
 
 	if ( ! canMeasure() ) {
 		return 'unsupported';
+	}
+
+	const maxBytes = allowance( options.maxBytes );
+
+	if ( 0 === maxBytes ) {
+		return 'spared';
 	}
 
 	const controller = new AbortController();
@@ -176,9 +233,16 @@ export async function computePeaks(
 			return 'unknown-size';
 		}
 
-		if ( size > options.maxBytes ) {
-			return 'too-large';
+		if ( size > maxBytes ) {
+			return size > options.maxBytes ? 'too-large' : 'spared';
 		}
+
+		// Another player on the page got to it while this one was asking.
+		if ( taken ) {
+			return 'spared';
+		}
+
+		taken = true;
 
 		const result = await measure(
 			url,

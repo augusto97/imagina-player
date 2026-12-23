@@ -176,6 +176,74 @@ check( 'the file came back', file_exists( $uploads . '/2026/08/pista.mp3' ) );
 check( 'the flag is gone', ! Vault::is_protected( 11 ) );
 check( 'the path was restored', '2026/08/pista.mp3' === $GLOBALS['stub_meta'][11]['_wp_attached_file'] );
 
+// --- What was transcribed from a file goes with it ---------------------------
+
+file_put_contents( $uploads . '/2026/08/pista-es.vtt', "WEBVTT\n\n00:00.000 --> 00:02.000\nLa clase entera\n" );
+$GLOBALS['stub_posts'][13] = array( 'type' => 'attachment', 'mime' => 'text/vtt', 'post_parent' => 11, 'file' => $uploads . '/2026/08/pista-es.vtt', 'url' => 'https://example.test/wp-content/uploads/2026/08/pista-es.vtt' );
+$GLOBALS['stub_meta'][13]  = array( '_wp_attached_file' => '2026/08/pista-es.vtt' );
+file_put_contents( $uploads . '/2026/08/suelto.vtt', "WEBVTT\n" );
+$GLOBALS['stub_posts'][14] = array( 'type' => 'attachment', 'mime' => 'text/vtt', 'post_parent' => 0, 'file' => $uploads . '/2026/08/suelto.vtt' );
+$GLOBALS['stub_meta'][14]  = array( '_wp_attached_file' => '2026/08/suelto.vtt' );
+
+( new ImaginaPlayer\Protection\Integration() )->hooks();
+$address = 'https://example.test/wp-content/uploads/2026/08/pista-es.vtt';
+
+check( 'subtitles of an open file are asked for as they are', 0 === ProtectedMedia::subtitle( $address, 11 ) );
+
+Vault::protect( 11 );
+$resolve( 11 );
+$resolve( 13 );
+
+check( 'protecting a file takes its subtitles into the vault', Vault::is_protected( 13 ) && ! file_exists( $uploads . '/2026/08/pista-es.vtt' ) && file_exists( Vault::base_dir() . '/2026/08/pista-es.vtt' ) );
+check( 'and no other subtitles', ! Vault::is_protected( 14 ) && file_exists( $uploads . '/2026/08/suelto.vtt' ) );
+check( 'which cannot be taken in on their own', is_wp_error( Vault::protect( 14 ) ) );
+check( 'the address the post still has leads to them', 13 === ProtectedMedia::subtitle( $address, 11 ) );
+check( 'and so does the one that names them', 13 === ProtectedMedia::subtitle( ProtectedMedia::bare_url( 13 ), 11 ) );
+check( 'somebody else\'s address does not', 0 === ProtectedMedia::subtitle( 'https://example.test/wp-content/uploads/2026/08/otra.vtt', 11 ) );
+check( 'nor does the address of the video itself', 0 === ProtectedMedia::subtitle( ProtectedMedia::bare_url( 11 ), 11 ) );
+
+// Written while the file is already in the vault, which is the usual order.
+file_put_contents( $uploads . '/2026/08/pista-en.vtt', "WEBVTT\n" );
+$GLOBALS['stub_posts'][15] = array( 'type' => 'attachment', 'mime' => 'text/vtt', 'post_parent' => 11, 'file' => $uploads . '/2026/08/pista-en.vtt' );
+$GLOBALS['stub_meta'][15]  = array( '_wp_attached_file' => '2026/08/pista-en.vtt' );
+do_action( 'add_attachment', 15 );
+$resolve( 15 );
+check( 'subtitles written later are private from the start', Vault::is_protected( 15 ) );
+
+// --- The folder keeps its name -----------------------------------------------
+
+$name = Vault::directory_name();
+check( 'the name is written down once there is a vault', $name === get_option( Vault::OPTION ) );
+
+$forget = static function (): void {
+	$names = new ReflectionProperty( Vault::class, 'names' );
+	$names->setAccessible( true );
+	$names->setValue( null, array() );
+};
+
+update_option( Vault::OPTION, 'imagina-protected-0123456789ab' );
+$forget();
+check( 'and is what counts, whatever the salts say now', 'imagina-protected-0123456789ab' === Vault::directory_name() );
+update_option( Vault::OPTION, '../../wp-content' );
+$forget();
+check( 'as long as it is one of ours', $name === Vault::directory_name() );
+
+// A site whose salts changed before this: its files are in the first folder.
+update_option( Vault::OPTION, 'imagina-protected-0123456789ab' );
+$forget();
+
+Vault::unprotect( 11 );
+
+foreach ( array( 11, 13, 15 ) as $id ) {
+	$resolve( $id );
+}
+
+check( 'a file in a vault of another name can still come out', file_exists( $uploads . '/2026/08/pista.mp3' ) && '2026/08/pista.mp3' === $GLOBALS['stub_meta'][11]['_wp_attached_file'] );
+check( 'and its subtitles come out with it', file_exists( $uploads . '/2026/08/pista-es.vtt' ) && ! Vault::is_protected( 13 ) && ! Vault::is_protected( 15 ) );
+
+update_option( Vault::OPTION, $name );
+$forget();
+
 // Images keep their generated sizes next to them; moving one would strand them.
 $GLOBALS['stub_posts'][12] = array( 'type' => 'attachment', 'mime' => 'image/jpeg', 'file' => '' );
 $image_result              = Vault::protect( 12 );

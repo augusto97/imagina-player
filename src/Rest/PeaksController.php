@@ -14,6 +14,7 @@ use ImaginaPlayer\Peaks\PeaksGenerator;
 use ImaginaPlayer\Peaks\PeaksRepository;
 use ImaginaPlayer\Peaks\PeaksToken;
 use ImaginaPlayer\Player\Attributes;
+use ImaginaPlayer\Support\RateLimit;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -979,16 +980,7 @@ final class PeaksController {
 	 * script looping on this doorway is not measuring anything.
 	 */
 	private function within_proxy_limit(): bool {
-		$key   = 'imgp_proxy_user_' . get_current_user_id();
-		$count = (int) get_transient( $key );
-
-		if ( $count >= (int) apply_filters( 'imagina_player_proxy_limit', 300 ) ) {
-			return false;
-		}
-
-		set_transient( $key, $count + 1, 10 * MINUTE_IN_SECONDS );
-
-		return true;
+		return RateLimit::allows( 'proxy_user', (string) get_current_user_id(), (int) apply_filters( 'imagina_player_proxy_limit', 300 ), 10 * MINUTE_IN_SECONDS );
 	}
 
 	/**

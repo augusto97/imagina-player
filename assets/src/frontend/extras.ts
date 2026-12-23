@@ -7,6 +7,7 @@
  */
 
 import type { Player } from './player';
+import { momentUrl } from './address';
 
 interface Item {
 	label: string;
@@ -56,6 +57,9 @@ class Extras {
 
 	private sleepAt = 0;
 
+	/** How loud it was before the timer began to turn it down, or -1. */
+	private loudness = -1;
+
 	/** The file was set to go round again before "end of this one" said no. */
 	private looped = false;
 
@@ -71,11 +75,16 @@ class Extras {
 			) ?? document.createElement( 'div' );
 
 		// The track that ends at the end of its file still ends the timer.
-		player.media.addEventListener( 'ended', () => {
+		player.listen( player.media, 'ended', () => {
 			if ( -1 === this.sleepAt ) {
 				this.stopTimer();
 				player.media.pause();
 			}
+		} );
+		player.onDestroy( () => {
+			this.stopTimer();
+			this.close( false );
+			state.delete( player );
 		} );
 	}
 
@@ -214,6 +223,13 @@ class Extras {
 		this.sleepAt = 0;
 		this.player.holdAtEnd = false;
 
+		// Half-way down when somebody said not to sleep after all: it stayed
+		// at whatever it had got to.
+		if ( this.loudness >= 0 ) {
+			this.player.media.volume = this.loudness;
+			this.loudness = -1;
+		}
+
 		if ( this.looped ) {
 			this.player.media.loop = true;
 			this.looped = false;
@@ -231,17 +247,16 @@ class Extras {
 		const start = media.volume;
 		const began = Date.now();
 
+		this.loudness = start;
+
 		this.ticker = window.setInterval( () => {
 			const done = Math.min( 1, ( Date.now() - began ) / FADE_MS );
 
 			media.volume = start * ( 1 - done );
 
 			if ( done >= 1 ) {
-				window.clearInterval( this.ticker );
 				media.pause();
-				media.volume = start;
-				this.sleepAt = 0;
-				this.mark();
+				this.stopTimer();
 			}
 		}, 200 );
 	}
@@ -296,27 +311,16 @@ class Extras {
 	 * anchor — the same link the video's gear copies.
 	 */
 	private async copyLink(): Promise< void > {
-		const root = this.button.closest< HTMLElement >( '.imgp' );
-		const url = new URL( window.location.href );
-		const name = root?.closest< HTMLElement >( '.imgp-block' )?.id;
-
-		url.searchParams.set(
-			't',
-			String( Math.floor( this.player.media.currentTime || 0 ) )
+		const url = momentUrl(
+			this.player.root,
+			this.player.media.currentTime
 		);
-		url.hash = '';
-
-		if ( name ) {
-			url.searchParams.set( 'player', name );
-		} else {
-			url.searchParams.delete( 'player' );
-		}
 
 		try {
-			await navigator.clipboard.writeText( url.toString() );
+			await navigator.clipboard.writeText( url );
 			this.say( this.i18n.linkCopied ?? 'Link copied' );
 		} catch {
-			this.say( url.toString() );
+			this.say( url );
 		}
 	}
 

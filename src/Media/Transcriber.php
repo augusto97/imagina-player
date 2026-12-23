@@ -21,6 +21,8 @@ namespace ImaginaPlayer\Media;
 
 use ImaginaPlayer\Leads\Integrations;
 use ImaginaPlayer\Peaks\PeaksGenerator;
+use ImaginaPlayer\Protection\ProtectedMedia;
+use ImaginaPlayer\Protection\Vault;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -366,7 +368,8 @@ final class Transcriber {
 
 		return array(
 			'id'  => (int) $id,
-			'url' => (string) $upload['url'],
+			// Kept private with the file, it is no longer where it was put.
+			'url' => Vault::is_protected( (int) $id ) ? ProtectedMedia::bare_url( (int) $id ) : (string) $upload['url'],
 		);
 	}
 

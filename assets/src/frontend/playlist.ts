@@ -12,6 +12,7 @@
 
 import type { Player } from './player';
 import type { TrackChange } from './types';
+import { twice } from './utils';
 
 /** Where the last track played is remembered, per playlist. */
 const RESUME_KEY = 'imagina-player-playlist';
@@ -44,6 +45,14 @@ export class Playlist {
 	/** The course, when the list is one: loaded on demand, like this. */
 	private course: { destroy: () => void } | null = null;
 
+	/**
+	 * Settled once the list is where it opens: a course goes back to its own
+	 * lesson after it has loaded, and a link to a moment has the last word.
+	 */
+	readonly settled: Promise< void > = Promise.resolve();
+
+	private destroyed = false;
+
 	constructor( root: HTMLElement, player: Player, tracks: TrackChange[] ) {
 		this.root = root;
 		this.player = player;
@@ -58,10 +67,11 @@ export class Playlist {
 		this.bindClicks();
 		this.bindAdvance();
 		this.bindArrows();
+		this.name( 0 );
 		this.restore();
 
 		if ( root.dataset.imaginaCourse ) {
-			void this.setupCourse( root.dataset.imaginaCourse );
+			this.settled = this.setupCourse( root.dataset.imaginaCourse );
 		}
 	}
 
@@ -75,6 +85,7 @@ export class Playlist {
 	}
 
 	destroy(): void {
+		this.destroyed = true;
 		this.course?.destroy();
 
 		for ( const off of this.cleanup ) {
@@ -86,11 +97,16 @@ export class Playlist {
 
 	private async setupCourse( data: string ): Promise< void > {
 		try {
-			const { Course } = await import(
-				/* webpackChunkName: "imagina-course" */ './course'
+			const { Course } = await twice(
+				() =>
+					import(
+						/* webpackChunkName: "imagina-course" */ './course'
+					)
 			);
 
-			this.course = new Course( this.root, this, this.player, data );
+			if ( ! this.destroyed ) {
+				this.course = new Course( this.root, this, this.player, data );
+			}
 		} catch {
 			// The list still plays; it just does not keep count.
 		}
@@ -126,7 +142,7 @@ export class Playlist {
 					return;
 				}
 
-				if ( ! track || ! this.player.canLoad( track ) ) {
+				if ( ! track || ! this.takes( track ) ) {
 					return;
 				}
 
@@ -216,10 +232,78 @@ export class Playlist {
 			}
 		} );
 
+		this.name( index );
+		this.write( track );
 		this.player.loadTrack( track, autoplay );
 		this.remember( index );
 		this.reveal( index );
 		this.onPlay?.( index );
+	}
+
+	/**
+	 * Whether the player can take the track without leaving the page.
+	 *
+	 * A file into a file player, or a provider's video into that provider's
+	 * frame. A YouTube video cannot be poured into a `<video>` element, nor
+	 * a file into YouTube's frame; for those the list's own link is the
+	 * honest answer, and the click is left to it.
+	 * @param track
+	 */
+	private takes( track: TrackChange ): boolean {
+		return (
+			( track.provider ?? '' ) ===
+			( this.player.config.video?.provider ?? '' )
+		);
+	}
+
+	/**
+	 * What the player says about the track: its name, its pictures, and the
+	 * file its download button hands over, which was always the first one's.
+	 * @param track
+	 */
+	private write( track: TrackChange ): void {
+		const { root } = this.player;
+		const said = {
+			'.imgp__title': track.title,
+			'.imgp__artist': track.artist ?? '',
+		};
+		const shown = {
+			'.imgp__thumb img': track.thumbnail,
+			// A video's still comes back up for the new one.
+			'.imgp__poster img': track.poster,
+		};
+
+		for ( const [ where, text ] of Object.entries( said ) ) {
+			const node = root.querySelector( where );
+
+			if ( node ) {
+				node.textContent = text;
+			}
+		}
+
+		for ( const [ where, src ] of Object.entries( shown ) ) {
+			const image = root.querySelector< HTMLImageElement >( where );
+
+			if ( image && src ) {
+				image.src = src;
+			}
+		}
+
+		const download =
+			root.querySelector< HTMLAnchorElement >( '.imgp__download' );
+
+		if ( download ) {
+			download.href = track.src;
+		}
+	}
+
+	/**
+	 * Which track the player holds, counted from one, for a link to a moment
+	 * of it.
+	 * @param index
+	 */
+	private name( index: number ): void {
+		this.player.root.dataset.track = String( index + 1 );
 	}
 
 	/**

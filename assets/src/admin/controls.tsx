@@ -334,7 +334,7 @@ export function Card( {
 }: {
 	title?: string;
 	description?: string;
-	children: ReactNode;
+	children?: ReactNode;
 } ) {
 	return (
 		<section className="imgpa-card">
@@ -344,7 +344,7 @@ export function Card( {
 					{ description && <p>{ description }</p> }
 				</header>
 			) }
-			<div className="imgpa-card__body">{ children }</div>
+			{ children && <div className="imgpa-card__body">{ children }</div> }
 		</section>
 	);
 }

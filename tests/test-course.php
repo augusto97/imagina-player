@@ -319,6 +319,10 @@ function pick(menu, text) { return Array.prototype.find.call(menu.querySelectorA
 	window.__sent.length = 0;
 	restart.click();
 	await wait(50);
+	// Asked first: one press used to take a student's progress with it.
+	out.seqAsked = restart.classList.contains('is-asking') && text.textContent.trim() === out.seqCountAfterEnd && window.__sent.length === 0;
+	restart.click();
+	await wait(50);
 	out.seqRestartCount = text.textContent.trim();
 	out.seqRestartWatched = seq.querySelectorAll('.is-watched').length;
 	out.seqRestartShut = seq.querySelectorAll('.is-locked').length;
@@ -519,6 +523,7 @@ check( 'the open lesson can be played', 1 === ( $out['seqSecondOpened'] ?? -1 ) 
 check( 'and the browser remembers it is the one loaded', true === ( $out['seqStoredCurrent'] ?? null ) );
 check( 'what another tab marked meanwhile is kept, not written over', true === ( $out['seqOtherTabKept'] ?? null ) );
 check( 'a lesson skipped to its end still counts, and the next one follows', 2 === ( $out['seqAdvanced'] ?? -1 ) && '2 of 3 watched' === ( $out['seqCountAfterEnd'] ?? '' ), $show( array( $out['seqAdvanced'] ?? null, $out['seqCountAfterEnd'] ?? null ) ) );
+check( 'starting over asks before it does anything', true === ( $out['seqAsked'] ?? null ) );
 check( 'starting over clears the marks and shuts the lessons again', '0 of 3 watched' === ( $out['seqRestartCount'] ?? '' ) && 0 === ( $out['seqRestartWatched'] ?? -1 ) && 2 === ( $out['seqRestartShut'] ?? -1 ), $show( array( $out['seqRestartCount'] ?? null, $out['seqRestartWatched'] ?? null, $out['seqRestartShut'] ?? null ) ) );
 check( 'back to the first lesson, at its beginning rather than where it was left', 0 === ( $out['seqRestartCurrent'] ?? -1 ) && true === ( $out['seqRestartHidden'] ?? null ) && 0 === (int) ( $out['seqRestartAt'] ?? -1 ), $show( array( $out['seqRestartCurrent'] ?? null, $out['seqRestartAt'] ?? null ) ) );
 check( 'and waiting to be played', true === ( $out['seqRestartPaused'] ?? null ) );

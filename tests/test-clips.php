@@ -126,7 +126,8 @@ check( 'hours too', 3723.0 === Clip::moment( '1:02:03' ) );
 check( 'as YouTube writes it', 95.0 === Clip::moment( '1m35s' ) && 7200.0 === Clip::moment( '2h' ) );
 check( 'and nothing else', -1.0 === Clip::moment( 'abc' ) && -1.0 === Clip::moment( '' ) && -1.0 === Clip::moment( '1:2:3:4' ) );
 
-check( 'a clip', array( 'start' => 5.0, 'end' => 12.0, 'player' => 'clase' ) === Clip::from_query( array( 't' => '5', 'end' => '0:12', 'player' => 'clase' ) ) );
+check( 'a clip', array( 'start' => 5.0, 'end' => 12.0, 'player' => 'clase', 'track' => 0 ) === Clip::from_query( array( 't' => '5', 'end' => '0:12', 'player' => 'clase' ) ) );
+check( 'of one track of a list', 3 === Clip::from_query( array( 't' => '5', 'track' => '3' ) )['track'] && 0 === Clip::from_query( array( 't' => '5', 'track' => '-3' ) )['track'] );
 check( 'a clip as a media fragment writes it', 12.0 === ( Clip::from_query( array( 't' => '5,12' ) )['end'] ?? 0 ) );
 check( 'an end before the start is a moment, not a clip', 0.0 === ( Clip::from_query( array( 't' => '30', 'end' => '10' ) )['end'] ?? -1 ) );
 check( 'no start, no clip', null === Clip::from_query( array( 'end' => '10' ) ) && null === Clip::from_query( array( 't' => 'soon' ) ) );
