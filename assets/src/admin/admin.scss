@@ -950,11 +950,10 @@
 /* stylelint-enable no-descending-specificity */
 
 /* Captured emails. A table, not a dashboard: the questions are who signed up,
-   from which offer, and can I have it as a spreadsheet. */
+   from which offer, and can I have it as a spreadsheet. The containing block
+   for the screen-reader labels in the header, which are positioned absolutely:
+   without it they escape the scroll and widen the whole page on a phone. */
 .imgpa-tablewrap {
-	/* The containing block for the screen-reader labels in the header,
-	   which are positioned absolutely: without it they escape the scroll
-	   and widen the whole page on a phone. */
 	position: relative;
 	overflow-x: auto;
 	margin-top: 14px;

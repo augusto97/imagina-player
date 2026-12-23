@@ -74,6 +74,7 @@ final class Plugin {
 			'streamRest'  => new StreamController(),
 			'settingsApi' => new SettingsController(),
 			'protection'  => new ProtectionIntegration(),
+			'enclosures'  => new Player\Enclosures(),
 			'blocks'      => new BlockRegistrar(),
 			'patterns'    => new Blocks\Patterns(),
 			'clips'       => new Share\ClipShare(),
@@ -186,6 +187,15 @@ final class Plugin {
 		PeaksRepository::install_table();
 		LeadRepository::install_table();
 		Stats\StatsRepository::install_table();
+
+		/*
+		 * Pages kept in a cache from before links said what they were for
+		 * carry links that will not be renewed: see `ProtectedMedia::renew()`.
+		 * Emptied once, and only on a site that protects something.
+		 */
+		if ( version_compare( (string) get_option( 'imagina_player_version', '0' ), '1.58.3', '<' ) && Protection\Vault::in_use() ) {
+			Support\PageCache::clear();
+		}
 
 		update_option( 'imagina_player_version', VERSION, false );
 		update_option( self::MARKER_OPTION, self::current_marker(), true );

@@ -18,6 +18,7 @@ require __DIR__ . '/bootstrap.php';
 use ImaginaPlayer\Render\PlayerRenderer;
 use ImaginaPlayer\Share\Clip;
 use ImaginaPlayer\Share\ClipShare;
+use ImaginaPlayer\Share\Sighting;
 use ImaginaPlayer\Media\Track;
 use ImaginaPlayer\Player\Attributes;
 
@@ -91,6 +92,32 @@ function shortcode_parse_atts( $text ) {
 	return $atts;
 }
 
+/*
+ * The page's own loop, and its content as WordPress draws it: every block of
+ * ours through its renderer, and whatever a site has hung on `the_content`
+ * after that.
+ */
+function have_posts() { return ! empty( $GLOBALS['stub_loop'] ); }
+function the_post() { $GLOBALS['post'] = array_shift( $GLOBALS['stub_loop'] ); $GLOBALS['stub_current_post'] = $GLOBALS['post']->ID; $GLOBALS['stub_in_loop'] = true; }
+function setup_postdata( $post ) { $GLOBALS['stub_current_post'] = $post->ID; }
+
+/** Get a post's content ready to be drawn, as the query for it would. */
+function in_loop( WP_Post $post ): WP_Post {
+	$GLOBALS['stub_loop'] = array( $post );
+	return $post;
+}
+add_filter(
+	'the_content',
+	static function ( $content ) {
+		return (string) preg_replace_callback(
+			'/<!-- wp:imagina\/(?:audio|video)-player (\{.*?\}) \/-->/s',
+			static fn( $block ) => '<div class="wp-block">' . ( new PlayerRenderer() )->render( (array) json_decode( $block[1], true ) ) . '</div>',
+			(string) $content
+		);
+	},
+	9
+);
+
 echo '# Reading a clip off an address' . PHP_EOL;
 
 check( 'seconds', 95.0 === Clip::moment( '95' ) );
@@ -163,7 +190,10 @@ echo PHP_EOL . '# oEmbed' . PHP_EOL;
 
 $GLOBALS['stub_current_user'] = 0;
 $GLOBALS['stub_caps']         = array();
-$ask = static fn( string $url, array $more = array() ) => $share->oembed( new WP_REST_Request( array( 'url' => $url ) + $more ) );
+$ask = static function ( string $url, array $more = array() ) use ( $share ) {
+	in_loop( $GLOBALS['stub_posts_objects'][ url_to_postid( $url ) ] ?? new WP_Post() );
+	return $share->oembed( new WP_REST_Request( array( 'url' => $url ) + $more ) );
+};
 
 $video = $ask( 'https://example.test/?p=5&t=95&end=130&player=clase' );
 $data  = (array) $video->get_data();
@@ -192,6 +222,45 @@ $GLOBALS['stub_posts_objects'][7] = new WP_Post( array( 'ID' => 7, 'post_passwor
 check( 'nor for a draft', 404 === $ask( 'https://example.test/?p=6&t=1' )->get_status() );
 check( 'nor for a post behind a password', 404 === $ask( 'https://example.test/?p=7&t=1' )->get_status() );
 unset( $GLOBALS['stub_caps'] );
+
+echo PHP_EOL . '# A post another plugin closes' . PHP_EOL;
+
+$secret = new WP_Post(
+	array(
+		'ID'           => 8,
+		'post_content' => '<p>La primera parte es para todos.</p><!-- wp:imagina/video-player {"anchor":"clase","src":"https://cdn.example.com/clase.mp4","title":"Clase 3"} /--><p>SOLO SOCIOS</p>',
+	)
+);
+$GLOBALS['stub_posts_objects'][8] = $secret;
+$video = array( 'src' => 'https://cdn.example.com/clase.mp4' );
+
+$read = Sighting::text( in_loop( $secret ), $video );
+check( 'open, the player is there and the post reads as it does on the page', 'La primera parte es para todos. SOLO SOCIOS' === $read, (string) $read );
+check( 'drawn in the page’s loop, where such a plugin looks', ! empty( $GLOBALS['stub_in_loop'] ) );
+check( 'and nobody is left leaving marks instead of players', str_contains( ( new PlayerRenderer() )->render( $video ), 'data-imagina-player=' ) );
+check( 'a player the post does not have is not found', null === Sighting::text( in_loop( $secret ), array( 'src' => 'https://cdn.example.com/otra.mp4' ) ) );
+
+// As a membership plugin does it: the content taken away, after it is drawn.
+$close = static fn( $content ) => str_contains( (string) $content, 'SOLO SOCIOS' ) ? '<p>Hazte socio para verlo.</p>' : $content;
+add_filter( 'the_content', $close, 95 );
+check( 'closed to this visitor, there is no player', null === Sighting::text( in_loop( $secret ), $video ) );
+check( 'no answer for a site that wants to show it', 404 === $ask( 'https://example.test/?p=8&t=1' )->get_status() );
+remove_filter( 'the_content', $close, 95 );
+
+// Only a paragraph closed, and the player left open.
+$hide = static fn( $content ) => str_replace( 'SOLO SOCIOS', '', (string) $content );
+add_filter( 'the_content', $hide, 95 );
+$text = Sighting::text( in_loop( $secret ), $video );
+check( 'a paragraph taken away is not on the card', null !== $text && ! str_contains( $share->card( $secret, $clip, $video, $text ), 'SOCIOS' ) && str_contains( $share->card( $secret, $clip, $video, $text ), 'La primera parte' ) );
+remove_filter( 'the_content', $hide, 95 );
+
+add_filter( 'imagina_player_embed', '__return_false' );
+$framed = (array) $ask( 'https://example.test/?p=5&t=95&player=clase' )->get_data();
+check( 'a site that wants no frames elsewhere gives none', 'link' === ( $framed['type'] ?? '' ) && ! isset( $framed['html'] ) );
+remove_all_filters( 'imagina_player_embed' );
+
+$source = (string) file_get_contents( dirname( __DIR__ ) . '/src/Share/ClipShare.php' );
+check( 'the frame opens after every plugin that sends a visitor away has had its turn', 1 === preg_match( '/template_include.*maybe_embed.*PHP_INT_MAX/', $source ) );
 
 // Last of the card's checks: a constant cannot be taken back.
 define( 'WPSEO_VERSION', '99.0' );

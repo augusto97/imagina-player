@@ -65,6 +65,16 @@ export class LayerStack {
 	/** Indexes already shown, so a rewind does not show them all over again. */
 	private readonly shown = new Set< number >();
 
+	/**
+	 * Layers the visitor has dealt with on this page, by name.
+	 *
+	 * Beside what the browser keeps, not instead of it: where the browser
+	 * keeps nothing — storage blocked, a strict private window — a gate that
+	 * had just been answered was put back on the next tick, without its form,
+	 * over a video that could no longer be played.
+	 */
+	private readonly answered = new Set< string >();
+
 	private readonly cleanup: Array< () => void > = [];
 
 	/** Whether this player has been played this visit. */
@@ -517,6 +527,10 @@ export class LayerStack {
 	 * @param index
 	 */
 	private dismissed( index: number ): boolean {
+		if ( this.answered.has( this.key( index ) ) ) {
+			return true;
+		}
+
 		try {
 			const seen = JSON.parse(
 				window.localStorage.getItem( SEEN_KEY ) ?? '{}'
@@ -529,6 +543,8 @@ export class LayerStack {
 	}
 
 	private remember( index: number ): void {
+		this.answered.add( this.key( index ) );
+
 		try {
 			const seen = JSON.parse(
 				window.localStorage.getItem( SEEN_KEY ) ?? '{}'
@@ -537,8 +553,8 @@ export class LayerStack {
 			seen[ this.key( index ) ] = true;
 			window.localStorage.setItem( SEEN_KEY, JSON.stringify( seen ) );
 		} catch {
-			// Storage off. The layer shows again next time, which is a smaller
-			// problem than not working at all.
+			// Storage off. The layer shows again on the next page, which is a
+			// smaller problem than not working at all.
 		}
 	}
 

@@ -143,17 +143,33 @@ final class Clip {
 	}
 
 	/**
-	 * @param array<int, array<string, mixed>>  $blocks
-	 * @param array<int, array<string, mixed>> $found
+	 * The same, with a playlist as it is written, every item in it, rather
+	 * than as its first.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks
+	 * @return array<int, array<string, mixed>>
 	 */
-	private static function collect( array $blocks, array &$found ): void {
+	public static function everything( array $blocks ): array {
+		$found = array();
+
+		self::collect( $blocks, $found, true );
+
+		return $found;
+	}
+
+	/**
+	 * @param array<int, array<string, mixed>> $blocks
+	 * @param array<int, array<string, mixed>> $found
+	 * @param bool                             $whole  Playlists as they are written.
+	 */
+	private static function collect( array $blocks, array &$found, bool $whole = false ): void {
 		foreach ( $blocks as $block ) {
 			$name = (string) ( $block['blockName'] ?? '' );
 
 			if ( in_array( $name, self::BLOCKS, true ) ) {
 				$attributes = (array) ( $block['attrs'] ?? array() );
 
-				if ( 'imagina/playlist' === $name ) {
+				if ( 'imagina/playlist' === $name && ! $whole ) {
 					$first      = (array) ( ( (array) ( $attributes['items'] ?? array() ) )[0] ?? array() );
 					$attributes = array(
 						'src'          => (string) ( $first['src'] ?? '' ),
@@ -175,7 +191,7 @@ final class Clip {
 				}
 			}
 
-			self::collect( (array) ( $block['innerBlocks'] ?? array() ), $found );
+			self::collect( (array) ( $block['innerBlocks'] ?? array() ), $found, $whole );
 		}
 	}
 

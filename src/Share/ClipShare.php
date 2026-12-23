@@ -13,6 +13,10 @@
  * - The frame itself: the post's address with `imagina_embed`, a page with
  *   nothing on it but that player, starting at the clip.
  *
+ * All three only for a player the visitor is shown on the page itself. The
+ * post is public in WordPress's eyes on a site whose membership plugin closes
+ * it, and what that plugin would take away is not handed out here.
+ *
  * @package ImaginaPlayer
  */
 
@@ -46,7 +50,12 @@ final class ClipShare {
 
 	public function hooks(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
-		add_action( 'template_redirect', array( $this, 'maybe_embed' ), 1 );
+		/*
+		 * The last thing before the theme's own page. It was the first on
+		 * `template_redirect`, ahead of every plugin that sends a visitor to
+		 * sign in from there, so the frame opened where the page did not.
+		 */
+		add_filter( 'template_include', array( $this, 'maybe_embed' ), PHP_INT_MAX );
 		add_action( 'wp', array( $this, 'prepare_card' ) );
 	}
 
@@ -126,7 +135,7 @@ final class ClipShare {
 
 		$found = self::resolve( (string) $request->get_param( 'url' ) );
 
-		if ( null === $found ) {
+		if ( null === $found || null === Sighting::text( $found['post'], $found['attributes'] ) ) {
 			return new WP_REST_Response( array( 'message' => 'Not a clip on this site.' ), 404 );
 		}
 
@@ -147,7 +156,7 @@ final class ClipShare {
 			$data['thumbnail_url'] = $image;
 		}
 
-		$playable = $track->is_playable() && Access::ANYONE === (string) $atts['accessRule'];
+		$playable = $track->is_playable() && Access::ANYONE === (string) $atts['accessRule'] && self::embeds( $post );
 
 		if ( $playable ) {
 			[ $width, $height ] = self::size( $track, $atts, (int) $request->get_param( 'maxwidth' ), (int) $request->get_param( 'maxheight' ) );
@@ -171,6 +180,18 @@ final class ClipShare {
 		 * @param WP_Post              $post The post the clip is of.
 		 */
 		return new WP_REST_Response( apply_filters( 'imagina_player_clip_oembed', $data, $post ), 200 );
+	}
+
+	/** Whether this post's players may be framed on other sites. */
+	private static function embeds( WP_Post $post ): bool {
+		/**
+		 * Filter whether a post's players open in a frame of their own, which
+		 * is what other sites show for a shared clip.
+		 *
+		 * @param bool    $embeds Whether they do.
+		 * @param WP_Post $post   The post the player is on.
+		 */
+		return (bool) apply_filters( 'imagina_player_embed', true, $post );
 	}
 
 	/**
@@ -221,11 +242,18 @@ final class ClipShare {
 			return;
 		}
 
-		remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
 		add_action(
 			'wp_head',
 			function () use ( $post, $clip, $attributes ): void {
-				echo $this->card( $post, $clip, $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in card().
+				$text = Sighting::text( $post, $attributes );
+
+				// Not shown to this visitor: the page keeps its own tags.
+				if ( null === $text ) {
+					return;
+				}
+
+				remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
+				echo $this->card( $post, $clip, $attributes, $text ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in card().
 			},
 			1
 		);
@@ -236,8 +264,9 @@ final class ClipShare {
 	 *
 	 * @param array{start: float, end: float, player: string} $clip
 	 * @param array<string, mixed>                            $attributes
+	 * @param string                                          $text       The post as this visitor reads it.
 	 */
-	public function card( WP_Post $post, array $clip, array $attributes ): string {
+	public function card( WP_Post $post, array $clip, array $attributes, string $text = '' ): string {
 		$atts   = Attributes::sanitize( $attributes );
 		$track  = Track::from_attributes( $atts );
 		$url    = Clip::url( $post, $clip );
@@ -260,7 +289,13 @@ final class ClipShare {
 			return $html;
 		}
 
-		$excerpt = wp_trim_words( wp_strip_all_tags( strip_shortcodes( (string) ( '' !== $post->post_excerpt ? $post->post_excerpt : $post->post_content ) ) ), 30, '…' );
+		/*
+		 * The excerpt its author wrote, or the beginning of the post as this
+		 * visitor reads it — not as it is stored, where a paragraph only
+		 * members are shown is as readable as any other.
+		 */
+		$excerpt = '' !== $post->post_excerpt ? wp_strip_all_tags( strip_shortcodes( $post->post_excerpt ) ) : $text;
+		$excerpt = wp_trim_words( $excerpt, 30, '…' );
 		$tags    = array(
 			'og:type'        => $track->is_video() ? 'video.other' : 'website',
 			'og:title'       => $title,
@@ -305,15 +340,18 @@ final class ClipShare {
 
 	/**
 	 * The frame: the post's player on a page of its own.
+	 *
+	 * @param mixed $template The theme's page, handed back when this is not one.
+	 * @return mixed
 	 */
-	public function maybe_embed(): void {
+	public function maybe_embed( $template = '' ) {
 		if ( ! isset( $_GET[ self::EMBED_VAR ] ) || ! is_singular() ) { // phpcs:ignore WordPress.Security.NonceVerification -- a public address, read only.
-			return;
+			return $template;
 		}
 
 		$post = get_queried_object();
 
-		if ( ! $post instanceof WP_Post || ! self::readable( $post ) ) {
+		if ( ! $post instanceof WP_Post || ! self::readable( $post ) || ! self::embeds( $post ) ) {
 			status_header( 404 );
 			exit;
 		}
@@ -321,7 +359,7 @@ final class ClipShare {
 		$clip       = Clip::from_query( wp_unslash( $_GET ) ) ?? array( 'start' => 0.0, 'end' => 0.0, 'player' => '' ); // phpcs:ignore WordPress.Security.NonceVerification -- a public address, read only.
 		$attributes = Clip::player( $post, $clip['player'] );
 
-		if ( null === $attributes ) {
+		if ( null === $attributes || null === Sighting::text( $post, $attributes ) ) {
 			status_header( 404 );
 			exit;
 		}

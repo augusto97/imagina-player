@@ -25,8 +25,10 @@ use ImaginaPlayer\Player\Access;
 use ImaginaPlayer\Player\Attributes;
 use ImaginaPlayer\Player\Config;
 use ImaginaPlayer\Player\CourseProgress;
+use ImaginaPlayer\Protection\ProtectedMedia;
 use ImaginaPlayer\Protection\Vault;
 use ImaginaPlayer\Settings;
+use ImaginaPlayer\Share\Sighting;
 use ImaginaPlayer\Stats\Stats;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -60,6 +62,44 @@ final class PlaylistRenderer {
 	 * @param array<string, mixed> $atts Raw block attributes.
 	 */
 	public function render( array $atts ): string {
+		$first = (array) ( ( (array) ( $atts['items'] ?? array() ) )[0] ?? array() );
+		$mark  = Sighting::mark(
+			array(
+				'src'          => (string) ( $first['src'] ?? '' ),
+				'attachmentId' => (int) ( $first['id'] ?? 0 ),
+			)
+		);
+
+		if ( null !== $mark ) {
+			return $mark;
+		}
+
+		/*
+		 * The same rule as a single player, for the whole list. Locked, the
+		 * player draws its offer and the list keeps its titles but not one
+		 * address: every item was a link to its file.
+		 */
+		$access  = array_intersect_key(
+			Attributes::sanitize( $atts ),
+			array_flip( array( 'accessRule', 'accessIds', 'accessMessage', 'accessButton', 'accessUrl' ) )
+		);
+		$allowed = Access::allows( $access );
+
+		ProtectedMedia::draw( $allowed, $allowed ? ProtectedMedia::claims( $access, (int) get_the_ID() ) : array() );
+
+		try {
+			return $this->draw( $atts, $access, ! $allowed );
+		} finally {
+			ProtectedMedia::finish();
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $atts   Raw block attributes.
+	 * @param array<string, mixed> $access Who may play it, sanitised.
+	 * @param bool                 $locked Whether that leaves this visitor out.
+	 */
+	private function draw( array $atts, array $access, bool $locked ): string {
 		$items = self::sanitize_items( (array) ( $atts['items'] ?? array() ) );
 
 		if ( array() === $items ) {
@@ -80,17 +120,6 @@ final class PlaylistRenderer {
 		// The first item is rendered as a real player. The rest are data the
 		// runtime swaps in — but they are also links, so they work without it.
 		$first = $items[0];
-
-		/*
-		 * The same rule as a single player, for the whole list. Locked, the
-		 * player draws its offer and the list keeps its titles but not one
-		 * address: every item was a link to its file.
-		 */
-		$access = array_intersect_key(
-			Attributes::sanitize( $atts ),
-			array_flip( array( 'accessRule', 'accessIds', 'accessMessage', 'accessButton', 'accessUrl' ) )
-		);
-		$locked = ! Access::allows( $access );
 
 		/*
 		 * A course: each lesson is marked once it has been watched, the list
@@ -134,6 +163,9 @@ final class PlaylistRenderer {
 			// A course remembers where each lesson stopped, whatever its
 			// preset says.
 			+ ( $course ? array( 'rememberPosition' => 'yes' ) : array() )
+			// As it was written, for the note an author gets about a rule
+			// there is no such thing as.
+			+ array( 'accessRule' => (string) ( $atts['accessRule'] ?? '' ) )
 			+ $access
 		);
 
@@ -426,6 +458,7 @@ final class PlaylistRenderer {
 
 			$id  = (int) ( $item['id'] ?? 0 );
 			$src = Attributes::sanitize_media_url( (string) ( $item['src'] ?? '' ) );
+			$id  = $id > 0 ? $id : ProtectedMedia::id_from_address( $src );
 
 			// An attachment's current URL wins, for the same reason it does on a
 			// single player: a file moved into the vault answers on a signed URL

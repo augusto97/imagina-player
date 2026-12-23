@@ -29,6 +29,21 @@ final class Access {
 	/** Everyone: the rule that is no rule. */
 	public const ANYONE = '';
 
+	/** A rule somebody wrote that this does not know. Nobody passes it. */
+	public const UNKNOWN = 'unknown';
+
+	/** Ways of writing a rule that can only mean one thing. */
+	private const ALIASES = array(
+		'anyone'         => self::ANYONE,
+		'everyone'       => self::ANYONE,
+		'public'         => self::ANYONE,
+		'none'           => self::ANYONE,
+		'loggedin'       => 'logged_in',
+		'login'          => 'logged_in',
+		'role'           => 'roles',
+		'wcmemberships'  => 'wc_memberships',
+	);
+
 	/**
 	 * Every rule this knows, with whether the plugin it needs is active.
 	 *
@@ -106,12 +121,57 @@ final class Access {
 	}
 
 	/**
-	 * A rule this knows, or none.
+	 * A rule this knows, none, or `UNKNOWN`.
+	 *
+	 * One it does not know locks the player. It used to be read as no rule
+	 * at all, so `access_rule="logged-in"` in a shortcode — a hyphen for an
+	 * underscore — printed the file for everybody, on a page whose author
+	 * believed it was closed.
 	 */
 	public static function rule( string $rule ): string {
-		$rule = sanitize_key( $rule );
+		if ( '' === trim( $rule ) ) {
+			return self::ANYONE;
+		}
 
-		return array_key_exists( $rule, self::rules() ) ? $rule : self::ANYONE;
+		$key = str_replace( '-', '_', sanitize_key( $rule ) );
+		$key = self::ALIASES[ $key ] ?? $key;
+
+		$known = self::ANYONE === $key ? '' !== sanitize_key( $rule ) : array_key_exists( $key, self::rules() );
+
+		return $known ? $key : self::UNKNOWN;
+	}
+
+	/**
+	 * What a link given by a player says about who it was given to, for the
+	 * file to ask the same thing when it is served: see `ProtectedMedia`.
+	 *
+	 * The rule and its list, when they are what let this visitor in. When a
+	 * site's own code did, on `imagina_player_can_view` and looking at more
+	 * than the link can carry, the link is the visitor's own instead.
+	 *
+	 * @param array<string, mixed> $atts    Sanitised attributes.
+	 * @param int                  $post_id The post the player is on, or 0.
+	 * @return array<string, scalar>
+	 */
+	public static function claims( array $atts, int $post_id ): array {
+		$asked = array(
+			'accessRule'   => (string) ( $atts['accessRule'] ?? '' ),
+			'accessIds'    => (string) ( $atts['accessIds'] ?? '' ),
+			'attachmentId' => (int) ( $atts['attachmentId'] ?? 0 ),
+		);
+
+		if ( self::ANYONE === self::rule( $asked['accessRule'] ) && ! has_filter( 'imagina_player_can_view' ) ) {
+			return array();
+		}
+
+		if ( ! self::allows( $asked, $post_id ) ) {
+			return array( 'u' => (int) get_current_user_id() );
+		}
+
+		return array(
+			'r' => $asked['accessRule'],
+			'i' => $asked['accessIds'],
+		);
 	}
 
 	/**

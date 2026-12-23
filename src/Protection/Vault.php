@@ -98,6 +98,20 @@ final class Vault {
 		return '1' === (string) get_post_meta( $attachment_id, self::META_PROTECTED, true );
 	}
 
+	/** Whether any file on this site is protected. */
+	public static function in_use(): bool {
+		return array() !== get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_key'       => self::META_PROTECTED, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one row, once per update.
+				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
+			)
+		);
+	}
+
 	/**
 	 * Only media that is actually played needs this, and moving anything with
 	 * generated sizes (images) would strand those sizes.

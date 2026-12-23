@@ -43,7 +43,7 @@ $GLOBALS['stub_meta'] = array(
  * A token as a page served `$age` seconds ago would carry.
  */
 function served_token( int $id, int $age = 0 ): string {
-	return Signature::create( array( 'id' => $id ), 600, ProtectedMedia::CONTEXT, time() - $age );
+	return Signature::create( array( 'id' => $id, 'v' => 2, 'o' => time() - $age ), 600, ProtectedMedia::CONTEXT, time() - $age );
 }
 
 echo '# Fresh links are only for people who were shown the player' . PHP_EOL;
@@ -75,10 +75,15 @@ check( 'asked from another site’s page, nothing', 'imagina_player_unavailable'
 check( 'asked from this site’s own page, a link', str_contains( $ask( array( 'id' => 10, 'token' => served_token( 10 ) ), array( 'origin' => 'https://example.test' ) ), 'imagina_media=10' ) );
 
 $GLOBALS['stub_current_user'] = 5;
-$bound = Signature::create( array( 'id' => 10, 'u' => 5 ), 600, ProtectedMedia::CONTEXT );
+$bound = Signature::create( array( 'id' => 10, 'v' => 2, 'o' => time(), 'u' => 5 ), 600, ProtectedMedia::CONTEXT );
 $GLOBALS['stub_current_user'] = 6;
 check( 'a link minted for one person is not renewed for another', 'imagina_player_unavailable' === $ask( array( 'id' => 10, 'token' => $bound ) ) );
 unset( $GLOBALS['stub_current_user'] );
+
+$before = Signature::create( array( 'id' => 10 ), 600, ProtectedMedia::CONTEXT, time() - HOUR_IN_SECONDS );
+check( 'a link from before links said what they were for is not renewed', 'imagina_player_unavailable' === $ask( array( 'id' => 10, 'token' => $before ) ) );
+$kept = Signature::create( array( 'id' => 10, 'v' => 2, 'o' => time() - 15 * DAY_IN_SECONDS ), 600, ProtectedMedia::CONTEXT, time() - HOUR_IN_SECONDS );
+check( 'and one renewed over and over stops two weeks after the first', 'imagina_player_unavailable' === $ask( array( 'id' => 10, 'token' => $kept ) ) );
 
 echo PHP_EOL . '# The file itself' . PHP_EOL;
 
@@ -119,6 +124,15 @@ $held = SettingsController::readable_files(
 );
 check( 'a file the author may not read is not read for them', 0 === $held['attachmentId'] && 0 === $held['posterId'] );
 check( 'nor inside a playlist or an overlay', 0 === $held['items'][0]['id'] && 0 === $held['layers'][0]['imageId'] );
+$held = SettingsController::readable_files(
+	array(
+		'src'         => 'https://example.test/?imagina_media=11&imgpt=x',
+		'sources'     => array( array( 'id' => 11, 'src' => '' ), array( 'src' => 'https://example.test/?imagina_media=11' ), array( 'src' => 'https://cdn.example.com/a.mp4' ) ),
+		'audioTracks' => array( array( 'id' => 11 ) ),
+	)
+);
+check( 'nor through another quality, a soundtrack or the library’s own address', '' === $held['src'] && 0 === $held['sources'][0]['id'] && '' === $held['sources'][1]['src'] && 0 === $held['audioTracks'][0]['id'] );
+check( 'while an address that is not the library’s is left alone', 'https://cdn.example.com/a.mp4' === $held['sources'][2]['src'] );
 $GLOBALS['stub_caps'] = array( 'edit_posts', 'read_post' );
 check( 'one they may read is kept', 11 === SettingsController::readable_files( array( 'attachmentId' => 11 ) )['attachmentId'] );
 

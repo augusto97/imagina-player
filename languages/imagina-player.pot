@@ -2,7 +2,7 @@
 # This file is distributed under the same licence as the Imagina Player plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Imagina Player 1.58.2\n"
+"Project-Id-Version: Imagina Player 1.58.3\n"
 "Report-Msgid-Bugs-To: https://github.com/augusto97/imagina-player\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -24,7 +24,7 @@ msgstr ""
 
 #. translators: 1: lessons watched, 2: lessons in the course.
 #: src/Assets.php:301
-#: src/Render/PlaylistRenderer.php:182
+#: src/Render/PlaylistRenderer.php:214
 msgid "%1$d of %2$d watched"
 msgstr ""
 
@@ -39,17 +39,17 @@ msgid "%1$d of %2$d — %3$s — %4$s"
 msgstr ""
 
 #. translators: 1: what is playing, 2: where the clip starts, 3: where it ends.
-#: src/Share/Clip.php:193
+#: src/Share/Clip.php:209
 msgid "%1$s (%2$s–%3$s)"
 msgstr ""
 
 #. translators: 1: what is playing, 2: the moment the link opens at.
-#: src/Share/Clip.php:197
+#: src/Share/Clip.php:213
 msgid "%1$s, from %2$s"
 msgstr ""
 
 #. translators: %d: number of failed checks.
-#: src/Protection/SelfCheck.php:532
+#: src/Protection/SelfCheck.php:551
 msgid "%d check failed. Protected files are not safe yet."
 msgid_plural "%d checks failed. Protected files are not safe yet."
 msgstr[0] ""
@@ -175,7 +175,7 @@ msgid "A box that finds the moment a word is spoken and jumps to it. Uses the su
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:359
+#: src/Protection/SelfCheck.php:378
 msgid "A correctly signed link was answered with %d. Protected media will not play."
 msgstr ""
 
@@ -257,7 +257,7 @@ msgstr ""
 msgid "A two-letter code. Empty lets the service tell; one given in the block wins."
 msgstr ""
 
-#: src/Protection/SelfCheck.php:317
+#: src/Protection/SelfCheck.php:336
 msgid "A valid signed link plays"
 msgstr ""
 
@@ -416,12 +416,12 @@ msgstr ""
 msgid "Any shortcode another plugin provides. It runs when the page is shown."
 msgstr ""
 
-#: src/Player/Access.php:40
+#: src/Player/Access.php:55
 msgid "Anyone signed in"
 msgstr ""
 
 #: src/Protection/SelfCheck.php:82
-msgid "Anyone who can open a page with the player can play the file. Links expire and cannot be shared for long, but nothing limits playback to members: turn on “Require a logged-in user”, or decide it per visitor with the imagina_player_can_stream filter."
+msgid "Anyone who can open a page with the player can play the file. Links expire and cannot be shared for long, but nothing limits playback to members: give the player a rule under “Who can play it”, which its links obey too, turn on “Require a logged-in user”, or decide it per visitor with the imagina_player_can_stream filter."
 msgstr ""
 
 #: assets/src/editor/edit.tsx:1068
@@ -454,7 +454,7 @@ msgstr ""
 msgid "Artist"
 msgstr ""
 
-#: src/Rest/SettingsController.php:578
+#: src/Rest/SettingsController.php:589
 msgid "Artist name"
 msgstr ""
 
@@ -566,7 +566,7 @@ msgstr ""
 msgid "Bars per waveform"
 msgstr ""
 
-#: src/Rest/SettingsController.php:213
+#: src/Rest/SettingsController.php:214
 msgid "Bars per waveform was kept between 32 and 2000."
 msgstr ""
 
@@ -635,7 +635,7 @@ msgstr ""
 msgid "Bottom right"
 msgstr ""
 
-#: src/Player/Access.php:50
+#: src/Player/Access.php:65
 msgid "Bought a product (WooCommerce)"
 msgstr ""
 
@@ -702,7 +702,7 @@ msgstr ""
 msgid "Buttons and times"
 msgstr ""
 
-#: src/Player/Access.php:273
+#: src/Player/Access.php:333
 msgid "Buy it"
 msgstr ""
 
@@ -740,7 +740,7 @@ msgstr ""
 msgid "Centred"
 msgstr ""
 
-#: src/Player/Access.php:45
+#: src/Player/Access.php:60
 msgid "Certain roles"
 msgstr ""
 
@@ -752,8 +752,8 @@ msgstr ""
 #: src/Integrations/Elementor/VideoWidget.php:232
 #: src/Integrations/Elementor/VideoWidget.php:242
 #: src/Integrations/Elementor/VideoWidget.php:322
-#: src/Render/PlayerRenderer.php:716
-#: src/Render/PlayerRenderer.php:996
+#: src/Render/PlayerRenderer.php:765
+#: src/Render/PlayerRenderer.php:1045
 msgid "Chapters"
 msgstr ""
 
@@ -839,8 +839,8 @@ msgstr ""
 msgid "Clip link copied"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1207
-#: src/Render/PlayerRenderer.php:1340
+#: src/Render/PlayerRenderer.php:1256
+#: src/Render/PlayerRenderer.php:1389
 msgid "Close"
 msgstr ""
 
@@ -939,7 +939,7 @@ msgstr ""
 msgid "Course"
 msgstr ""
 
-#: src/Player/Access.php:66
+#: src/Player/Access.php:81
 msgid "Course IDs, separated by commas."
 msgstr ""
 
@@ -1058,7 +1058,7 @@ msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:345
 #: src/Integrations/Elementor/AudioWidget.php:142
-#: src/Render/PlayerRenderer.php:1812
+#: src/Render/PlayerRenderer.php:1861
 msgid "Download"
 msgstr ""
 
@@ -1117,7 +1117,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1151
+#: src/Render/PlayerRenderer.php:1200
 msgid "Email address"
 msgstr ""
 
@@ -1166,7 +1166,7 @@ msgstr ""
 msgid "English"
 msgstr ""
 
-#: src/Player/Access.php:65
+#: src/Player/Access.php:80
 msgid "Enrolled in a course (LearnDash)"
 msgstr ""
 
@@ -1206,7 +1206,7 @@ msgid "Every address is kept here first. Then it is sent to each service switche
 msgstr ""
 
 #. translators: %d: number of checks not confirmed.
-#: src/Protection/SelfCheck.php:542
+#: src/Protection/SelfCheck.php:561
 msgid "Every check passed. Files in the vault are reachable only through a valid signed link."
 msgstr ""
 
@@ -1265,7 +1265,7 @@ msgstr ""
 msgid "Filled"
 msgstr ""
 
-#: src/Player/Access.php:275
+#: src/Player/Access.php:335
 msgid "Find out how"
 msgstr ""
 
@@ -1291,7 +1291,7 @@ msgstr ""
 msgid "Focus mode"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1373
+#: src/Render/PlayerRenderer.php:1422
 msgid "Follow the video"
 msgstr ""
 
@@ -1312,7 +1312,7 @@ msgid "For the weekly podcast"
 msgstr ""
 
 #. translators: %d: number of seconds
-#: src/Render/PlayerRenderer.php:1795
+#: src/Render/PlayerRenderer.php:1844
 msgid "Forward %d seconds"
 msgstr ""
 
@@ -1345,7 +1345,7 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:1317
 #: src/Integrations/Elementor/VideoWidget.php:330
-#: src/Render/PlayerRenderer.php:1041
+#: src/Render/PlayerRenderer.php:1090
 msgid "Full screen"
 msgstr ""
 
@@ -1453,7 +1453,7 @@ msgstr ""
 msgid "Hide the controls after (seconds)"
 msgstr ""
 
-#: src/Rest/SettingsController.php:244
+#: src/Rest/SettingsController.php:245
 msgid "Hide the controls after was kept between 0 and 20 seconds."
 msgstr ""
 
@@ -1478,11 +1478,11 @@ msgstr ""
 msgid "How faint"
 msgstr ""
 
-#: src/Rest/SettingsController.php:307
+#: src/Rest/SettingsController.php:308
 msgid "How long a link lasts was kept between one hour and one week."
 msgstr ""
 
-#: src/Rest/SettingsController.php:327
+#: src/Rest/SettingsController.php:328
 msgid "How long statistics are kept was held between 30 days and ten years."
 msgstr ""
 
@@ -1545,17 +1545,22 @@ msgid "Imagina Player requires PHP %1$s or newer. This site runs PHP %2$s."
 msgstr ""
 
 #. translators: %s: the name of a custom field.
-#: src/Render/PlayerRenderer.php:1961
+#: src/Render/PlayerRenderer.php:2010
 msgid "Imagina Player: no audio file selected."
 msgstr ""
 
 #. translators: %s: the name of a custom field.
-#: src/Render/PlayerRenderer.php:1952
+#: src/Render/PlayerRenderer.php:2001
 msgid "Imagina Player: the file comes from the custom field “%s” of the post this block is shown on. This one has none, so visitors see nothing here."
 msgstr ""
 
-#: src/Render/PlaylistRenderer.php:67
+#: src/Render/PlaylistRenderer.php:107
 msgid "Imagina Player: this playlist has no tracks yet."
+msgstr ""
+
+#. translators: 1: what was typed as the rule, 2: the rules there are, separated by commas.
+#: src/Render/PlayerRenderer.php:94
+msgid "Imagina Player: “%1$s” is not a rule for who can play it, so this player is locked for everyone who cannot edit this page. The rules are: %2$s."
 msgstr ""
 
 #: assets/src/editor/playlist.tsx:128
@@ -1580,11 +1585,15 @@ msgstr ""
 msgid "Integrations → API."
 msgstr ""
 
-#: src/Protection/SelfCheck.php:370
+#: src/Protection/SelfCheck.php:328
+msgid "It answered a visitor who is not signed in with a link that plays the file. Something on this site is asking for one on their behalf: look for code using the imagina_player_sign_outside_player filter."
+msgstr ""
+
+#: src/Protection/SelfCheck.php:389
 msgid "It could not be created. Check the permissions on wp-content/uploads."
 msgstr ""
 
-#: src/Protection/SelfCheck.php:374
+#: src/Protection/SelfCheck.php:393
 msgid "It exists but cannot be written to, so no file can be moved into it."
 msgstr ""
 
@@ -1593,7 +1602,7 @@ msgstr ""
 msgid "It plays here with your own controls. Nothing is requested from them until a visitor presses play, and because the file is not on your site the download protection does not cover it."
 msgstr ""
 
-#: src/Player/Access.php:274
+#: src/Player/Access.php:334
 msgid "Join the course"
 msgstr ""
 
@@ -1691,7 +1700,7 @@ msgstr ""
 msgid "Leave it empty"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1172
+#: src/Render/PlayerRenderer.php:1221
 msgid "Leave this field empty"
 msgstr ""
 
@@ -1792,7 +1801,7 @@ msgstr ""
 msgid "Loads the video from youtube-nocookie.com, which sets nothing until a visitor presses play. Turn this off only if you need YouTube’s own analytics for these videos."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1583
+#: src/Render/PlayerRenderer.php:1632
 msgid "Locked"
 msgstr ""
 
@@ -1856,19 +1865,19 @@ msgstr ""
 msgid "Medium"
 msgstr ""
 
-#: src/Player/Access.php:60
+#: src/Player/Access.php:75
 msgid "Member of a membership (MemberPress)"
 msgstr ""
 
-#: src/Player/Access.php:55
+#: src/Player/Access.php:70
 msgid "Member of a plan (WooCommerce Memberships)"
 msgstr ""
 
-#: src/Player/Access.php:61
+#: src/Player/Access.php:76
 msgid "Membership IDs, separated by commas."
 msgstr ""
 
-#: src/Player/Access.php:56
+#: src/Player/Access.php:71
 msgid "Membership plan IDs, separated by commas."
 msgstr ""
 
@@ -1896,7 +1905,7 @@ msgid "Minutes and seconds, or seconds."
 msgstr ""
 
 #. translators: %s: comma-separated list of filenames.
-#: src/Protection/SelfCheck.php:400
+#: src/Protection/SelfCheck.php:419
 msgid "Missing: %s. They are rewritten when the directory is next created; the check below is what actually decides whether access is denied."
 msgstr ""
 
@@ -1904,7 +1913,7 @@ msgstr ""
 msgid "Model"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1854
+#: src/Render/PlayerRenderer.php:1903
 msgid "More"
 msgstr ""
 
@@ -1925,12 +1934,12 @@ msgstr ""
 msgid "Move up"
 msgstr ""
 
-#: src/Protection/Integration.php:71
+#: src/Protection/Integration.php:70
 msgid "Moves the file out of the public uploads folder and serves it through a signed, expiring link."
 msgstr ""
 
 #: src/Assets.php:278
-#: src/Render/PlayerRenderer.php:1821
+#: src/Render/PlayerRenderer.php:1870
 msgid "Mute"
 msgstr ""
 
@@ -1986,7 +1995,7 @@ msgstr ""
 
 #. translators: 1: current page, 2: total pages.
 #: assets/src/admin/LeadsPanel.tsx:288
-#: src/Render/PlaylistRenderer.php:209
+#: src/Render/PlaylistRenderer.php:241
 msgid "Next"
 msgstr ""
 
@@ -2028,7 +2037,7 @@ msgstr ""
 msgid "Not checked."
 msgstr ""
 
-#: src/Protection/SelfCheck.php:343
+#: src/Protection/SelfCheck.php:362
 msgid "Not checked: links are bound to the visitor, so a link minted here cannot be replayed from here. Play a track on the site instead."
 msgstr ""
 
@@ -2039,6 +2048,7 @@ msgstr ""
 #: src/Protection/SelfCheck.php:213
 #: src/Protection/SelfCheck.php:296
 #: src/Protection/SelfCheck.php:320
+#: src/Protection/SelfCheck.php:339
 msgid "Not checked: this site could not make a request to itself."
 msgstr ""
 
@@ -2046,7 +2056,7 @@ msgstr ""
 msgid "Not enough viewings in this period to draw this."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:788
+#: src/Render/PlayerRenderer.php:837
 msgid "Not started"
 msgstr ""
 
@@ -2060,7 +2070,7 @@ msgid "Nothing counted in this period yet. Plays are counted on published pages 
 msgstr ""
 
 #. translators: %d: number of checks not confirmed.
-#: src/Protection/SelfCheck.php:539
+#: src/Protection/SelfCheck.php:558
 msgid "Nothing failed, but %d check could not be confirmed."
 msgid_plural "Nothing failed, but %d checks could not be confirmed."
 msgstr[0] ""
@@ -2098,7 +2108,7 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: src/Protection/SelfCheck.php:418
+#: src/Protection/SelfCheck.php:437
 msgid "Off. Every protected file is streamed through PHP, which holds a worker for the whole length of the track. Fine for a handful of listeners; on a busy site turn on X-Accel-Redirect (nginx) or X-Sendfile (Apache, LiteSpeed)."
 msgstr ""
 
@@ -2147,7 +2157,7 @@ msgstr ""
 msgid "One that appears part-way through can always be closed, so the video is never stuck behind it. This decides it for one at the end."
 msgstr ""
 
-#: src/Rest/SettingsController.php:464
+#: src/Rest/SettingsController.php:475
 msgid "Only a Vimeo video has a picture that must be asked for."
 msgstr ""
 
@@ -2163,7 +2173,7 @@ msgstr ""
 msgid "Only appears on a video that actually carries subtitles."
 msgstr ""
 
-#: src/Protection/Vault.php:138
+#: src/Protection/Vault.php:152
 msgid "Only audio and video files can be protected."
 msgstr ""
 
@@ -2234,7 +2244,7 @@ msgstr ""
 #: assets/src/editor/sources-panel.tsx:229
 #: src/Integrations/Elementor/VideoWidget.php:261
 #: src/Integrations/Elementor/VideoWidget.php:279
-#: src/Render/PlayerRenderer.php:908
+#: src/Render/PlayerRenderer.php:957
 msgid "Original"
 msgstr ""
 
@@ -2322,7 +2332,7 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:1324
 #: src/Integrations/Elementor/VideoWidget.php:328
-#: src/Render/PlayerRenderer.php:1034
+#: src/Render/PlayerRenderer.php:1083
 msgid "Picture in picture"
 msgstr ""
 
@@ -2335,8 +2345,8 @@ msgid "Pill"
 msgstr ""
 
 #: src/Assets.php:276
-#: src/Render/PlayerRenderer.php:864
-#: src/Render/PlayerRenderer.php:1729
+#: src/Render/PlayerRenderer.php:913
+#: src/Render/PlayerRenderer.php:1778
 msgid "Play"
 msgstr ""
 
@@ -2369,7 +2379,7 @@ msgstr ""
 #. translators: %d: number of seconds
 #: assets/src/admin/PresetsPanel.tsx:336
 #: assets/src/admin/panels.tsx:1271
-#: src/Render/PlayerRenderer.php:1803
+#: src/Render/PlayerRenderer.php:1852
 msgid "Playback speed"
 msgstr ""
 
@@ -2476,11 +2486,11 @@ msgid "Preview"
 msgstr ""
 
 #: assets/src/admin/LeadsPanel.tsx:272
-#: src/Render/PlaylistRenderer.php:208
+#: src/Render/PlaylistRenderer.php:240
 msgid "Previous"
 msgstr ""
 
-#: src/Player/Access.php:51
+#: src/Player/Access.php:66
 msgid "Product IDs, separated by commas. Buying any one of them is enough."
 msgstr ""
 
@@ -2488,7 +2498,7 @@ msgstr ""
 msgid "Progress bar"
 msgstr ""
 
-#: src/Protection/Integration.php:78
+#: src/Protection/Integration.php:77
 msgid "Protect this file"
 msgstr ""
 
@@ -2504,7 +2514,7 @@ msgstr ""
 msgid "Protection"
 msgstr ""
 
-#: src/Protection/Integration.php:74
+#: src/Protection/Integration.php:73
 msgid "Protection is currently switched off in Settings → Imagina Player."
 msgstr ""
 
@@ -2512,7 +2522,7 @@ msgstr ""
 msgid "Protection is off, so none of the rules below are in force. Nothing here is broken — the files are simply public, as they would be without the plugin."
 msgstr ""
 
-#: src/Protection/Vault.php:131
+#: src/Protection/Vault.php:145
 msgid "Protection is switched off in Settings → Imagina Player. Turn it on to protect files."
 msgstr ""
 
@@ -2526,7 +2536,7 @@ msgstr ""
 msgid "Qualities and languages"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1016
+#: src/Render/PlayerRenderer.php:1065
 msgid "Quality"
 msgstr ""
 
@@ -2539,7 +2549,7 @@ msgstr ""
 msgid "Refused with %d."
 msgstr ""
 
-#: src/Protection/SelfCheck.php:332
+#: src/Protection/SelfCheck.php:351
 msgid "Refused with 401, which is correct: “Require login” is on and this check runs as a logged-out visitor."
 msgstr ""
 
@@ -2620,7 +2630,7 @@ msgid "Resume from %s"
 msgstr ""
 
 #. translators: %d: number of seconds
-#: src/Render/PlayerRenderer.php:1790
+#: src/Render/PlayerRenderer.php:1839
 msgid "Rewind %d seconds"
 msgstr ""
 
@@ -2633,7 +2643,7 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
-#: src/Player/Access.php:46
+#: src/Player/Access.php:61
 msgid "Role names, separated by commas: subscriber, customer."
 msgstr ""
 
@@ -2666,7 +2676,7 @@ msgstr ""
 msgid "Run the check"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1320
+#: src/Render/PlayerRenderer.php:1369
 msgid "Runs on the published page."
 msgstr ""
 
@@ -2704,8 +2714,8 @@ msgstr ""
 msgid "Scrub previews"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1371
-#: src/Render/PlayerRenderer.php:1372
+#: src/Render/PlayerRenderer.php:1420
+#: src/Render/PlayerRenderer.php:1421
 msgid "Search the transcript"
 msgstr ""
 
@@ -2713,7 +2723,7 @@ msgstr ""
 #: assets/src/editor/edit.tsx:78
 #: src/Assets.php:294
 #: src/Integrations/Elementor/VideoWidget.php:324
-#: src/Render/PlayerRenderer.php:1008
+#: src/Render/PlayerRenderer.php:1057
 msgid "Search what is said"
 msgstr ""
 
@@ -2733,7 +2743,7 @@ msgstr ""
 msgid "Sections of a page built around a player."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:784
+#: src/Render/PlayerRenderer.php:833
 msgid "Seek"
 msgstr ""
 
@@ -2765,12 +2775,12 @@ msgstr ""
 msgid "Serve protected files through signed links"
 msgstr ""
 
-#: src/Protection/Integration.php:84
+#: src/Protection/Integration.php:83
 msgid "Serve through a signed link"
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:357
+#: src/Protection/SelfCheck.php:376
 msgid "Served with %d."
 msgstr ""
 
@@ -2779,7 +2789,7 @@ msgid "Server-side waveform generation is unavailable on this host."
 msgstr ""
 
 #: src/Admin/Dashboard.php:57
-#: src/Render/PlayerRenderer.php:1026
+#: src/Render/PlayerRenderer.php:1075
 msgid "Settings"
 msgstr ""
 
@@ -2898,15 +2908,15 @@ msgstr ""
 msgid "Shown only to somebody signed in, and only their own. It moves every few seconds, so a screen recording carries the name of whoever made it. Picture-in-picture is turned off with it."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1577
+#: src/Render/PlayerRenderer.php:1626
 msgid "Sign in"
 msgstr ""
 
-#: src/Player/Access.php:247
+#: src/Player/Access.php:307
 msgid "Sign in to listen to this recording."
 msgstr ""
 
-#: src/Player/Access.php:246
+#: src/Player/Access.php:306
 msgid "Sign in to watch this video."
 msgstr ""
 
@@ -3039,7 +3049,7 @@ msgstr ""
 
 #. translators: %s: a time such as 12:40
 #: src/Assets.php:319
-#: src/Render/PlaylistRenderer.php:190
+#: src/Render/PlaylistRenderer.php:222
 msgid "Start over"
 msgstr ""
 
@@ -3063,7 +3073,7 @@ msgstr ""
 msgid "Still watching"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1640
+#: src/Render/PlayerRenderer.php:1689
 msgid "Stop following"
 msgstr ""
 
@@ -3076,7 +3086,7 @@ msgstr ""
 msgid "Stop where it ended"
 msgstr ""
 
-#: src/Protection/SelfCheck.php:409
+#: src/Protection/SelfCheck.php:428
 msgid "Streaming is handed to the web server"
 msgstr ""
 
@@ -3109,7 +3119,7 @@ msgstr ""
 #: assets/src/editor/edit.tsx:2052
 #: src/Integrations/Elementor/VideoWidget.php:208
 #: src/Integrations/Elementor/VideoWidget.php:320
-#: src/Render/PlayerRenderer.php:989
+#: src/Render/PlayerRenderer.php:1038
 msgid "Subtitles"
 msgstr ""
 
@@ -3242,7 +3252,7 @@ msgstr ""
 msgid "The default preset, drawn as a video, with the settings below as they stand now."
 msgstr ""
 
-#: src/Protection/SelfCheck.php:381
+#: src/Protection/SelfCheck.php:400
 msgid "The deny rules are in place"
 msgstr ""
 
@@ -3266,7 +3276,7 @@ msgstr ""
 msgid "The ffmpeg path set below was reachable but did not answer as ffmpeg. Check the path, or clear it to search the usual locations."
 msgstr ""
 
-#: src/Rest/SettingsController.php:209
+#: src/Rest/SettingsController.php:210
 msgid "The ffmpeg path was cleared: it has to be the full path to a program on the server, such as /usr/bin/ffmpeg."
 msgstr ""
 
@@ -3274,11 +3284,11 @@ msgstr ""
 msgid "The file changed. The subtitles, chapters, poster and storyboard of the previous one are still on this block."
 msgstr ""
 
-#: src/Protection/Vault.php:227
+#: src/Protection/Vault.php:241
 msgid "The file could not be moved back out of the protected directory."
 msgstr ""
 
-#: src/Protection/Vault.php:174
+#: src/Protection/Vault.php:188
 msgid "The file could not be moved into the protected directory."
 msgstr ""
 
@@ -3287,7 +3297,7 @@ msgstr ""
 msgid "The file could not be prepared. Reload the page and try again."
 msgstr ""
 
-#: src/Protection/Vault.php:155
+#: src/Protection/Vault.php:169
 msgid "The file for this attachment could not be found."
 msgstr ""
 
@@ -3315,7 +3325,7 @@ msgstr ""
 msgid "The icons and the clock on the bar, the rail of the seek bar, and the volume slider’s groove."
 msgstr ""
 
-#: src/Rest/SettingsController.php:217
+#: src/Rest/SettingsController.php:218
 msgid "The largest file a browser measures was kept between 1 and 200 MB."
 msgstr ""
 
@@ -3375,7 +3385,7 @@ msgid "The protected directory could not be created, so nothing can be stored th
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: src/Protection/SelfCheck.php:366
+#: src/Protection/SelfCheck.php:385
 msgid "The protected directory exists and is writable"
 msgstr ""
 
@@ -3383,8 +3393,8 @@ msgstr ""
 msgid "The protected directory is not writable, so protected files cannot be stored there."
 msgstr ""
 
-#: src/Protection/Vault.php:145
-#: src/Protection/Vault.php:166
+#: src/Protection/Vault.php:159
+#: src/Protection/Vault.php:180
 msgid "The protected media directory could not be created."
 msgstr ""
 
@@ -3491,7 +3501,7 @@ msgstr ""
 msgid "The transcription stopped before it finished."
 msgstr ""
 
-#: src/Protection/Vault.php:219
+#: src/Protection/Vault.php:233
 msgid "The uploads directory could not be written to."
 msgstr ""
 
@@ -3589,7 +3599,7 @@ msgstr ""
 msgid "This file is already being measured. Try again in a minute."
 msgstr ""
 
-#: src/Protection/Integration.php:70
+#: src/Protection/Integration.php:69
 msgid "This file is stored outside the public uploads folder and is served through a signed, expiring link."
 msgstr ""
 
@@ -3610,15 +3620,15 @@ msgstr ""
 msgid "This media is not available."
 msgstr ""
 
-#: src/Player/Access.php:250
+#: src/Player/Access.php:310
 msgid "This recording comes with a purchase."
 msgstr ""
 
-#: src/Player/Access.php:256
+#: src/Player/Access.php:316
 msgid "This recording is for members."
 msgstr ""
 
-#: src/Player/Access.php:253
+#: src/Player/Access.php:313
 msgid "This recording is part of a course."
 msgstr ""
 
@@ -3647,11 +3657,11 @@ msgstr ""
 msgid "This stops the file URL being copied, shared or hotlinked, and can require a login or a membership check. It cannot stop someone who is allowed to listen from recording what they hear — nothing short of DRM can."
 msgstr ""
 
-#: src/Player/Access.php:249
+#: src/Player/Access.php:309
 msgid "This video comes with a purchase."
 msgstr ""
 
-#: src/Player/Access.php:255
+#: src/Player/Access.php:315
 msgid "This video is for members."
 msgstr ""
 
@@ -3660,7 +3670,7 @@ msgstr ""
 msgid "This video is hosted by %s."
 msgstr ""
 
-#: src/Player/Access.php:252
+#: src/Player/Access.php:312
 msgid "This video is part of a course."
 msgstr ""
 
@@ -3766,7 +3776,7 @@ msgid "Transcribing…"
 msgstr ""
 
 #: assets/src/editor/subtitle-tools.tsx:317
-#: src/Render/PlayerRenderer.php:1370
+#: src/Render/PlayerRenderer.php:1419
 msgid "Transcript"
 msgstr ""
 
@@ -3969,18 +3979,18 @@ msgstr ""
 #: assets/src/editor/edit.tsx:74
 #: src/Integrations/Elementor/AudioWidget.php:136
 #: src/Integrations/Elementor/VideoWidget.php:314
-#: src/Render/PlayerRenderer.php:1836
+#: src/Render/PlayerRenderer.php:1885
 msgid "Volume"
 msgstr ""
 
 #. translators: %s: YouTube or Vimeo.
-#: src/Render/PlayerRenderer.php:1441
+#: src/Render/PlayerRenderer.php:1490
 msgid "Watch this video on %s"
 msgstr ""
 
 #. translators: 1: lessons watched, 2: lessons in the course.
 #: src/Assets.php:302
-#: src/Render/PlaylistRenderer.php:265
+#: src/Render/PlaylistRenderer.php:297
 msgid "Watched"
 msgstr ""
 
@@ -4166,6 +4176,10 @@ msgstr ""
 msgid "Without this, the email gate has to be answered to carry on."
 msgstr ""
 
+#: src/Protection/SelfCheck.php:317
+msgid "WordPress’s own media listing gives no working link"
+msgstr ""
+
 #: assets/src/admin/panels.tsx:603
 #: assets/src/editor/waveform-notice.tsx:242
 msgid "Working…"
@@ -4187,11 +4201,11 @@ msgstr ""
 msgid "YouTube and Vimeo"
 msgstr ""
 
-#: src/Rest/SettingsController.php:577
+#: src/Rest/SettingsController.php:588
 msgid "Your track title"
 msgstr ""
 
-#: src/Rest/SettingsController.php:560
+#: src/Rest/SettingsController.php:571
 msgid "Your video title"
 msgstr ""
 
@@ -4506,17 +4520,17 @@ msgstr ""
 msgid "video"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1160
+#: src/Render/PlayerRenderer.php:1209
 msgid "you@example.com"
 msgstr ""
 
 #. translators: %s: what was typed.
-#: src/Rest/SettingsController.php:355
+#: src/Rest/SettingsController.php:356
 msgid "“%s” is not a colour, so a brand colour was left as it was."
 msgstr ""
 
 #. translators: %s: what was typed.
-#: src/Rest/SettingsController.php:276
+#: src/Rest/SettingsController.php:277
 msgid "“%s” is not a colour, so a video colour was set back to its default."
 msgstr ""
 

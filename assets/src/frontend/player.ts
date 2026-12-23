@@ -506,7 +506,16 @@ export class Player {
 		};
 
 		seek.addEventListener( 'pointerup', release );
-		seek.addEventListener( 'pointercancel', release );
+
+		/*
+		 * The browser took the gesture back: the finger is moving the page.
+		 * Nobody chose a moment, so the bar goes back to where it was.
+		 */
+		seek.addEventListener( 'pointercancel', () => {
+			this.scrubbing = false;
+			this.root.classList.remove( 'is-scrubbing' );
+			this.render();
+		} );
 
 		seek.addEventListener( 'keydown', ( event: KeyboardEvent ) => {
 			const duration = this.duration();
@@ -1289,19 +1298,33 @@ export class Player {
 		}
 
 		try {
-			const response = await fetch(
-				`${ this.runtime.restUrl }/stream-url?id=${ encodeURIComponent(
-					String( this.config.protectedId )
-				) }&token=${ encodeURIComponent( token ) }`,
-				{
+			const address = `${
+				this.runtime.restUrl
+			}/stream-url?id=${ encodeURIComponent(
+				String( this.config.protectedId )
+			) }&token=${ encodeURIComponent( token ) }`;
+			const ask = ( nonce: boolean ): Promise< Response > =>
+				fetch( address, {
 					credentials: 'same-origin',
 					// As the visitor, when there is one: without the nonce a
 					// logged-in request is treated as anonymous.
-					headers: this.runtime.nonce
-						? { 'X-WP-Nonce': this.runtime.nonce }
-						: undefined,
-				}
-			);
+					headers:
+						nonce && this.runtime.nonce
+							? { 'X-WP-Nonce': this.runtime.nonce }
+							: undefined,
+				} );
+
+			/*
+			 * A nonce lasts a day and a tab can stay open for longer; one
+			 * that has run out is refused before anybody looks at the link.
+			 * Asked again without it, the server knows the visitor by their
+			 * cookie, which is all it needs for this.
+			 */
+			let response = await ask( true );
+
+			if ( 403 === response.status && this.runtime.nonce ) {
+				response = await ask( false );
+			}
 
 			if ( ! response.ok ) {
 				throw new Error( 'stream-url unavailable' );

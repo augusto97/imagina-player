@@ -22,9 +22,32 @@ WordPress. Si el audio suena en el navegador, el navegador tiene los bytes.
 
 Al marcarlo, el archivo se *mueve* físicamente a
 `wp-content/uploads/imagina-protected-<hash>/`, se actualiza la ruta que
-WordPress tiene registrada y a partir de ahí `wp_get_attachment_url()` devuelve
-el enlace firmado — en el reproductor, en las plantillas del tema y en cualquier
-otro plugin. Desmarcarlo lo devuelve a su sitio.
+WordPress tiene registrada y a partir de ahí el archivo solo se reproduce con un
+enlace firmado, que se escribe **dentro de los reproductores de este plugin** y
+para los visitantes a los que ese reproductor se les abre. Desmarcarlo lo
+devuelve a su sitio.
+
+Fuera de un reproductor —la página del adjunto, `/wp-json/wp/v2/media/ID`, una
+etiqueta `<audio>` del tema— `wp_get_attachment_url()` devuelve una dirección sin
+firma, que no reproduce nada: cualquiera puede leer esos sitios. Quien puede
+editar el archivo sí recibe un enlace, atado a su usuario, para oírlo en la
+biblioteca. Si tu propio código tiene que reproducir un archivo protegido, dilo
+para ese archivo (y comprueba tú quién lo está pidiendo):
+
+```php
+add_filter( 'imagina_player_sign_outside_player', function ( $firmar, $attachment_id ) {
+    return $firmar || ( 123 === $attachment_id && current_user_can( 'ver_lecciones' ) );
+}, 10, 2 );
+```
+
+## Qué lleva dentro el enlace
+
+El enlace recuerda de qué reproductor salió: la página en la que está y la regla
+de **Quién puede reproducirlo**. Cada vez que se pide el archivo, y cada vez que
+el enlace se renueva, se vuelve a comprobar todo eso para quien lo está pidiendo.
+Un enlace de un reproductor para clientes no le sirve a quien no lo es, y deja de
+servirle a quien deja de serlo. Un enlace de un reproductor **sin regla** sí le
+sirve a quien lo reciba hasta que caduque.
 
 Firmar la URL sin mover el archivo no protegería nada: quien viera la URL real
 una vez la tendría para siempre.
@@ -87,6 +110,9 @@ un pequeño retraso en el primer play.
 
 Todas las comprobaciones pasan por un filtro. Devuelve `false` y no se sirve el
 archivo, tenga el token que tenga:
+
+Si te basta con una regla por reproductor (sesión iniciada, rol, compra,
+membresía, curso), no hace falta código: usa **Quién puede reproducirlo**.
 
 ```php
 add_filter( 'imagina_player_can_stream', function ( $allowed, $attachment_id ) {

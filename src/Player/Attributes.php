@@ -16,6 +16,7 @@ declare( strict_types = 1 );
 
 namespace ImaginaPlayer\Player;
 
+use ImaginaPlayer\Protection\ProtectedMedia;
 use ImaginaPlayer\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -503,6 +504,12 @@ final class Attributes {
 		$out['buttonLabel'] = mb_substr( sanitize_text_field( (string) $out['buttonLabel'] ), 0, 60 );
 		$out['buttonIconColor'] = Settings::sanitize_color( (string) $out['buttonIconColor'], '' );
 
+		// The library's own address for a protected file runs out; the file it
+		// names does not.
+		if ( $out['attachmentId'] <= 0 ) {
+			$out['attachmentId'] = ProtectedMedia::id_from_address( $out['src'] );
+		}
+
 		$out['accessRule']    = Access::rule( (string) $out['accessRule'] );
 		$out['accessIds']     = implode( ',', Access::ids( (string) $out['accessIds'] ) );
 		$out['accessMessage'] = sanitize_text_field( (string) $out['accessMessage'] );
@@ -597,6 +604,7 @@ final class Attributes {
 
 			$src = self::sanitize_media_url( (string) ( $source['src'] ?? '' ) );
 			$id  = max( 0, (int) ( $source['id'] ?? 0 ) );
+			$id  = $id > 0 ? $id : ProtectedMedia::id_from_address( $src );
 
 			if ( '' === $src && 0 === $id ) {
 				continue;

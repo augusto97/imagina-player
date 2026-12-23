@@ -2,10 +2,11 @@
 /**
  * Policy for protected media: who may stream what, and how a URL is signed.
  *
- * The token says *which* file is being asked for; it is not the authorisation.
- * Login, user binding and any membership rule are evaluated fresh on every
- * request, so a signed URL that leaks still runs into the same checks the
- * original visitor did.
+ * The token says *which* file is being asked for, and under which rule and on
+ * which post it was offered; it is not the authorisation. Login, user binding,
+ * the player's own rule and any other membership rule are evaluated fresh on
+ * every request, so a signed URL that leaks still runs into the same checks
+ * the original visitor did.
  *
  * @package ImaginaPlayer
  */
@@ -14,6 +15,7 @@ declare( strict_types = 1 );
 
 namespace ImaginaPlayer\Protection;
 
+use ImaginaPlayer\Player\Access;
 use ImaginaPlayer\Settings;
 use ImaginaPlayer\Support\Signature;
 
@@ -38,13 +40,143 @@ final class ProtectedMedia {
 	 */
 	public const REFRESH_GRACE = 14 * DAY_IN_SECONDS;
 
+	/** What marks a link as one that carries what it was given for. */
+	private const FORMAT = 2;
+
+	/**
+	 * What a renewed link keeps from the one it replaces: whose it is, the
+	 * rule and the post it was given under, and when it was first given.
+	 */
+	private const CARRIED = array( 'u', 'r', 'i', 'p', 'o' );
+
+	/**
+	 * The players being drawn right now, the innermost last.
+	 *
+	 * @var array<int, array{allowed: bool, claims: array<string, scalar>}>
+	 */
+	private static array $drawing = array();
+
+	/**
+	 * A player begins to be drawn: until `finish()`, the address of a
+	 * protected file is a link that plays, if this visitor may play it.
+	 *
+	 * @param bool                  $allowed Whether the visitor may play it.
+	 * @param array<string, scalar> $claims  What its links say they are for.
+	 */
+	public static function draw( bool $allowed, array $claims = array() ): void {
+		self::$drawing[] = array(
+			'allowed' => $allowed,
+			'claims'  => $claims,
+		);
+	}
+
+	public static function finish(): void {
+		array_pop( self::$drawing );
+	}
+
+	/**
+	 * What a player's links should say, so that serving the file can ask the
+	 * same question drawing the player did: which rule it is behind, and
+	 * which post it is on.
+	 *
+	 * @param array<string, mixed> $atts    Sanitised attributes.
+	 * @param int                  $post_id The post the player is on, or 0.
+	 * @return array<string, scalar>
+	 */
+	public static function claims( array $atts, int $post_id ): array {
+		$claims = Access::claims( $atts, $post_id );
+
+		// Only what is true now: a post that is closed to this visitor and
+		// shows a player anyway is not what decides who may play it.
+		if ( $post_id > 0 && self::post_open( $post_id ) ) {
+			$claims['p'] = $post_id;
+		}
+
+		return $claims;
+	}
+
+	/**
+	 * A protected file's address, for whoever is asking for it.
+	 *
+	 * Inside a player that opens for this visitor, a link that plays. Outside
+	 * one, only somebody who may edit the file gets such a link — the media
+	 * library has to play it for them — and it is theirs alone. Everybody
+	 * else gets the address without a token, which says which file it is and
+	 * opens nothing.
+	 *
+	 * It used to be a working link for anybody, wherever WordPress was asked
+	 * for the address; and WordPress prints it on its own, on the media
+	 * endpoint and on the attachment's page. A file behind a rule could be
+	 * downloaded by a stranger who never saw the player.
+	 */
+	public static function address( int $attachment_id ): string {
+		$player = end( self::$drawing );
+
+		if ( is_array( $player ) ) {
+			return $player['allowed']
+				? self::signed_url( $attachment_id, $player['claims'] )
+				: self::bare_url( $attachment_id );
+		}
+
+		if ( current_user_can( 'edit_post', $attachment_id ) ) {
+			return self::signed_url( $attachment_id, array( 'u' => get_current_user_id() ) );
+		}
+
+		/**
+		 * Filter whether a protected file's address plays outside a player.
+		 *
+		 * Off, because WordPress publishes addresses in places nobody looks
+		 * at. For a theme or a plugin that plays the file itself, after it
+		 * has decided the visitor may have it.
+		 *
+		 * @param bool $sign          Whether to hand out a working link.
+		 * @param int  $attachment_id The file.
+		 */
+		return apply_filters( 'imagina_player_sign_outside_player', false, $attachment_id )
+			? self::signed_url( $attachment_id )
+			: self::bare_url( $attachment_id );
+	}
+
+	/** Which file it is, and no way in. */
+	public static function bare_url( int $attachment_id ): string {
+		return add_query_arg( array( self::QUERY_VAR => $attachment_id ), home_url( '/' ) );
+	}
+
+	/**
+	 * The file one of this site's own media addresses names, or 0.
+	 *
+	 * The library's "Copy URL" hands out such an address, and it runs out;
+	 * pasted into a player it stands for the file rather than for the link.
+	 */
+	public static function id_from_address( string $url ): int {
+		if ( ! str_contains( $url, self::QUERY_VAR . '=' ) ) {
+			return 0;
+		}
+
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+
+		if ( '' !== $host && strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ) !== $host ) {
+			return 0;
+		}
+
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+
+		$id = $query[ self::QUERY_VAR ] ?? '';
+
+		return is_string( $id ) && ctype_digit( $id ) ? (int) $id : 0;
+	}
+
 	/**
 	 * Build a signed streaming URL for an attachment.
 	 *
 	 * Tokens are issued from the start of a fixed window rather than "now", so
-	 * every visitor served the same cached page gets the same URL.
+	 * every visitor served the same cached page gets the same URL. The window
+	 * is a quarter of a link's life: it was the whole of it, so a link given
+	 * out at the end of one had minutes left of the hours it was set to last.
+	 *
+	 * @param array<string, scalar> $claims What the link is for: see `claims()`.
 	 */
-	public static function signed_url( int $attachment_id ): string {
+	public static function signed_url( int $attachment_id, array $claims = array() ): string {
 		if ( $attachment_id <= 0 ) {
 			return '';
 		}
@@ -52,7 +184,10 @@ final class ProtectedMedia {
 		$settings = Settings::protection();
 		$ttl      = (int) $settings['ttl'];
 
-		$claims = array( 'id' => $attachment_id );
+		$claims = array(
+			'id' => $attachment_id,
+			'v'  => self::FORMAT,
+		) + $claims;
 
 		if ( ! empty( $settings['bind_to_user'] ) ) {
 			$claims['u'] = get_current_user_id();
@@ -65,18 +200,14 @@ final class ProtectedMedia {
 		// A user- or IP-bound token is unique per visitor anyway, so aligning it
 		// to a window would only shorten its life for no benefit.
 		$issued = ( isset( $claims['u'] ) || isset( $claims['ip'] ) )
-			? null
-			: Signature::window_start( $ttl );
+			? time()
+			: Signature::window_start( intdiv( $ttl, 4 ) );
+
+		$claims += array( 'o' => $issued );
 
 		$token = Signature::create( $claims, $ttl, self::CONTEXT, $issued );
 
-		return add_query_arg(
-			array(
-				self::QUERY_VAR => $attachment_id,
-				self::TOKEN_VAR => $token,
-			),
-			home_url( '/' )
-		);
+		return add_query_arg( array( self::TOKEN_VAR => $token ), self::bare_url( $attachment_id ) );
 	}
 
 	/**
@@ -95,18 +226,62 @@ final class ProtectedMedia {
 			return 'token_mismatch';
 		}
 
-		if ( isset( $claims['u'] ) && (int) $claims['u'] !== get_current_user_id() ) {
-			return 'wrong_user';
-		}
-
 		if ( isset( $claims['ip'] ) && ! hash_equals( (string) $claims['ip'], self::client_fingerprint() ) ) {
 			return 'wrong_network';
+		}
+
+		$refusal = self::refusal( $attachment_id, $claims );
+
+		return '' === $refusal ? true : $refusal;
+	}
+
+	/**
+	 * Why this visitor may not have the file, whatever their link says, or
+	 * nothing when they may.
+	 *
+	 * Asked every time the file is served and every time a link is renewed:
+	 * the link carries the rule and the post it was given under, and both
+	 * are looked at again. Somebody whose membership has ended, or who was
+	 * handed another person's link, stops here.
+	 *
+	 * @param array<string, scalar> $claims What the link says.
+	 */
+	private static function refusal( int $attachment_id, array $claims ): string {
+		if ( isset( $claims['u'] ) && (int) $claims['u'] !== get_current_user_id() ) {
+			return 'wrong_user';
 		}
 
 		$settings = Settings::protection();
 
 		if ( ! empty( $settings['require_login'] ) && ! is_user_logged_in() ) {
 			return 'login_required';
+		}
+
+		// A link to a file of a post that has since been made private, or
+		// unpublished, stops working with the post rather than with the link.
+		if ( ! self::visible( $attachment_id ) ) {
+			return 'not_visible';
+		}
+
+		$post_id = (int) ( $claims['p'] ?? 0 );
+
+		if ( $post_id > 0 && ! self::post_open( $post_id ) ) {
+			return 'not_visible';
+		}
+
+		if ( isset( $claims['r'] ) ) {
+			$allowed = Access::allows(
+				array(
+					'accessRule'   => (string) $claims['r'],
+					'accessIds'    => (string) ( $claims['i'] ?? '' ),
+					'attachmentId' => $attachment_id,
+				),
+				$post_id
+			);
+
+			if ( ! $allowed ) {
+				return 'not_allowed';
+			}
 		}
 
 		/**
@@ -117,47 +292,75 @@ final class ProtectedMedia {
 		 *
 		 * @param bool $allowed       Whether streaming is allowed.
 		 * @param int  $attachment_id Attachment being requested.
+		 * @param int  $post_id       The post the player is on, or 0 when the
+		 *                            link does not say.
 		 */
-		// A link to a file of a post that has since been made private, or
-		// unpublished, stops working with the post rather than with the link.
-		if ( ! self::visible( $attachment_id ) ) {
-			return 'not_visible';
-		}
-
-		if ( ! apply_filters( 'imagina_player_can_stream', true, $attachment_id ) ) {
+		if ( ! apply_filters( 'imagina_player_can_stream', true, $attachment_id, $post_id ) ) {
 			return 'denied_by_filter';
 		}
 
-		return true;
+		return '';
 	}
 
 	/**
-	 * Whether protection is switched on at all.
-	 */
-	/**
-	 * Whether an expired link may be traded for a fresh one.
+	 * A fresh link for one that ran out, or nothing.
 	 *
 	 * The old link is the proof: it can only have come from a page this site
 	 * served with the player on it. Asking by attachment number alone — what
 	 * the refresh used to need — handed a working link to anyone who counted
 	 * upwards from one, for files attached to drafts and private posts too.
 	 *
+	 * The new link is for what the old one was for, and everything the file
+	 * itself would be refused for is asked first. And it does not go on for
+	 * ever: the first link's date travels with every one that follows it, so
+	 * a link kept from before a lesson was locked stops being renewed.
+	 *
 	 * @param int    $attachment_id The file.
 	 * @param string $old_token     The token from the link that expired.
 	 */
-	public static function can_refresh( int $attachment_id, string $old_token ): bool {
+	public static function renew( int $attachment_id, string $old_token ): string {
 		$claims = Signature::verify( $old_token, self::CONTEXT, self::REFRESH_GRACE );
 
 		if ( null === $claims || (int) ( $claims['id'] ?? 0 ) !== $attachment_id ) {
-			return false;
+			return '';
 		}
 
-		// A link minted for one person is not renewed for another.
-		if ( isset( $claims['u'] ) && (int) $claims['u'] !== get_current_user_id() ) {
-			return false;
+		/*
+		 * A link from before links said what they were for. It may have been
+		 * given by the media endpoint to somebody who never saw the player,
+		 * and nothing in it tells. It plays until it runs out, and that is
+		 * all.
+		 */
+		if ( self::FORMAT !== (int) ( $claims['v'] ?? 0 ) ) {
+			return '';
 		}
 
-		return self::visible( $attachment_id );
+		if ( (int) ( $claims['o'] ?? 0 ) + self::REFRESH_GRACE < time() ) {
+			return '';
+		}
+
+		if ( '' !== self::refusal( $attachment_id, $claims ) ) {
+			return '';
+		}
+
+		return self::signed_url( $attachment_id, array_intersect_key( $claims, array_flip( self::CARRIED ) ) );
+	}
+
+	/** Whether an expired link may be traded for a fresh one: see `renew()`. */
+	public static function can_refresh( int $attachment_id, string $old_token ): bool {
+		return '' !== self::renew( $attachment_id, $old_token );
+	}
+
+	/**
+	 * Whether a post is open to this visitor: published and past its
+	 * password if it has one, or theirs to read anyway.
+	 */
+	public static function post_open( int $post_id ): bool {
+		if ( 'publish' !== get_post_status( $post_id ) ) {
+			return current_user_can( 'read_post', $post_id );
+		}
+
+		return ! post_password_required( $post_id );
 	}
 
 	/**
@@ -196,6 +399,7 @@ final class ProtectedMedia {
 		return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
 	}
 
+	/** Whether protection is switched on at all. */
 	public static function is_enabled(): bool {
 		$settings = Settings::protection();
 

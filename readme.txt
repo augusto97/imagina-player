@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 1.58.2
+Stable tag: 1.58.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -155,11 +155,24 @@ Waveforms for external URLs are cached in the plugin's own table, keyed by URL.
 = Who can play a protected file? =
 
 Anyone who is shown the player. Protection keeps a file from being linked to or
-downloaded by its address — links expire within minutes and cannot be passed
-around — but it does not decide who may watch. For members only, turn on
-**Require a logged-in user** in Settings → Protection, or decide per visitor with
-the `imagina_player_can_stream` filter. The self-check in the same screen says
-which of these is in force. To decide per player, see the next question.
+downloaded by its address: the page carries a signed link that runs out after the
+time set in Settings → Protection — 12 hours unless you change it — and until
+then whoever has that link can use it. A player with a rule under **Who can play
+it** is stricter: its links obey the rule too, so one passed on to somebody the
+rule leaves out does not play. To close every protected file at once, turn on
+**Require a logged-in user** in the same screen, or decide per visitor with the
+`imagina_player_can_stream` filter. The self-check there says which of these is
+in force.
+
+= Why does a protected file not play outside this plugin’s players? =
+
+Since 1.58.3 the signed link is only written inside a player. Everywhere else
+WordPress shows an address for the file — its attachment page, its media
+endpoint, a theme’s own audio tag — anybody could read it, so it now carries no
+link. If your own code has to play a protected file, say so for that file with
+the `imagina_player_sign_outside_player` filter. And after updating, empty your
+page cache if it is not one of the usual ones: pages saved before the update
+carry links that are no longer renewed.
 
 = Can a player play only for customers or members? =
 
@@ -169,7 +182,10 @@ Memberships plan or a MemberPress membership, or students of a LearnDash course.
 Everybody else sees the poster and the title with your message and a button —
 to the product or the course by default — and nothing of the file: no address,
 no subtitles, no download. Whoever can edit the post always sees the player.
-Anything else can decide through the `imagina_player_can_view` filter.
+Anything else can decide through the `imagina_player_can_view` filter. In a
+shortcode, `access_rule` takes `logged_in`, `roles`, `woocommerce`,
+`wc_memberships`, `memberpress` or `learndash`; anything else locks the player,
+and whoever can edit the page is told so.
 
 = Can the video show who is watching it? =
 
@@ -275,6 +291,50 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.58.3 =
+Security release. If you protect files, or lock players for customers or members,
+update now.
+
+* Security: WordPress’s own media endpoint and the attachment page handed anybody
+  a working link to a protected file. The signed link is now written only inside
+  a player, for a visitor that player opens for. Whoever can edit the file still
+  hears it in the media library, with a link that is theirs alone. For code of
+  your own that plays a protected file, see the `imagina_player_sign_outside_player`
+  filter.
+* Security: a link carries the rule of the player it came from — signed in, a
+  role, a purchase, a membership — and the rule is checked each time the file is
+  asked for and each time the link is renewed. Passed on to somebody the rule
+  leaves out, or kept by somebody whose membership ended, it stops playing. Links
+  are no longer renewed for ever: two weeks after the first, a fresh page is
+  needed.
+* Security: a rule written wrong in a shortcode — `access_rule="members"` — left
+  the player open to everyone. It now locks it, and tells whoever can edit the
+  page which rules there are. `logged-in` is understood as `logged_in`.
+* Security: the frame, the card and the preview of a shared clip opened a player
+  on a page that a membership or force-login plugin had closed. They are given
+  only where the visitor is shown the player on the page itself. New
+  `imagina_player_embed` filter, to turn the frames off.
+* Security: the site’s feed listed the file of a locked player as an enclosure.
+* Security: an author could preview a file of somebody else’s private post
+  through a video’s other qualities or soundtracks.
+* Fixed: an offer, an action bar or an email form set to come up during an
+  **audio** player was on screen from the first moment, and closing it did
+  nothing.
+* Fixed: on a phone, a thumb that landed on the waveform on its way down the page
+  moved the recording instead of the page.
+* Fixed: with the browser’s storage blocked, a form that had just been answered
+  came back over the video, with no way past it.
+* Fixed: a tab left open for more than a day could not renew its link.
+* Fixed: links lasted between half and the whole of the time set for them; now
+  never less than three quarters.
+* New in the self-check: whether WordPress’s media listing gives a stranger a
+  working link.
+* After updating, page caches are emptied where they are known (WP Rocket,
+  LiteSpeed, W3 Total Cache, WP Super Cache, WP Fastest Cache, SiteGround,
+  Cache Enabler, Breeze, Hummingbird) if the site protects files. If yours is
+  another, or a CDN, empty it yourself: pages saved before carry links that are
+  no longer renewed.
 
 = 1.58.2 =
 The play-button-only skin, fixed in a corner, and under the pointer.

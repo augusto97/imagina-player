@@ -65,7 +65,11 @@ check( 'a member of the plan is let in', Access::allows( array( 'accessRule' => 
 check( 'a MemberPress member, through its own capability', Access::allows( array( 'accessRule' => 'memberpress', 'accessIds' => '12' ) ) );
 check( 'and not for a membership they do not have', ! Access::allows( array( 'accessRule' => 'memberpress', 'accessIds' => '13' ) ) );
 check( 'a student of the course is let in', Access::allows( array( 'accessRule' => 'learndash', 'accessIds' => '99' ) ) );
-check( 'a rule nobody knows is no rule', Access::allows( array( 'accessRule' => 'witchcraft' ) ) );
+check( 'a rule nobody knows lets nobody in', ! Access::allows( array( 'accessRule' => 'witchcraft' ) ) );
+check( 'nor does one that is not even a word', ! Access::allows( array( 'accessRule' => '¿?' ) ) );
+check( 'a hyphen for an underscore is the same rule', 'logged_in' === Access::rule( 'logged-in' ) && 'wc_memberships' === Access::rule( 'WC-Memberships' ) );
+check( 'and a rule that says everyone is no rule', Access::ANYONE === Access::rule( 'everyone' ) && Access::ANYONE === Access::rule( ' ' ) );
+check( 'said twice it is still unknown', Access::UNKNOWN === Access::rule( Access::rule( 'members' ) ) );
 
 as_visitor( 5 );
 $GLOBALS['stub_caps'] = array( 'edit_post' );

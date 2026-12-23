@@ -66,6 +66,15 @@
 	--imgp-on-cta: var(--imgp-on-accent);
 }
 
+/* What the server or the script hides is hidden. Said once, for all of it: a
+   rule with a class more than `[hidden]` won over it for the overlays of an
+   audio player, so every offer and every form was on screen from the first
+   moment, and closing one did nothing. */
+.imgp [hidden],
+.imgp-playlist [hidden] {
+	display: none !important;
+}
+
 .imgp__media {
 	display: block;
 	width: 100%;
@@ -134,7 +143,11 @@
 	position: absolute;
 	inset: 0;
 	cursor: pointer;
-	touch-action: none;
+
+	/* Sideways is ours; up and down is the page's. With `none`, a thumb that
+	   landed on the waveform on its way down the page went nowhere, and the
+	   recording jumped to wherever it had landed. */
+	touch-action: pan-y;
 
 	&:focus-visible {
 		outline: 2px solid var(--imgp-accent);
@@ -2339,6 +2352,15 @@
 	width: 0.9rem;
 	height: 0.9rem;
 	fill: currentcolor;
+}
+
+/* On one line with what it closes, while there is one line. */
+@container (min-width: 26.01rem) {
+
+	.imgp--audio .imgp__layer:not(.imgp__layer--email) > .imgp__layer-close,
+	.imgp__layer--bar > .imgp__layer-close {
+		top: calc(50% - 0.875rem);
+	}
 }
 
 /* Narrow enough that a strip cannot be a strip: the action drops under the

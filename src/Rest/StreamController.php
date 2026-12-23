@@ -47,7 +47,7 @@ final class StreamController {
 						'required' => true,
 					),
 					// The link that expired: the proof this visitor was shown
-					// the player. See `ProtectedMedia::can_refresh()`.
+					// the player. See `ProtectedMedia::renew()`.
 					'token' => array(
 						'type'     => 'string',
 						'required' => true,
@@ -87,24 +87,44 @@ final class StreamController {
 			);
 		}
 
-		if (
-			$attachment_id <= 0
-			|| ! Vault::is_protected( $attachment_id )
-			|| ! ProtectedMedia::can_refresh( $attachment_id, $token )
-		) {
+		self::recognise();
+
+		$url = $attachment_id > 0 && Vault::is_protected( $attachment_id )
+			? ProtectedMedia::renew( $attachment_id, $token )
+			: '';
+
+		if ( '' === $url ) {
 			return $refused;
 		}
 
-		$response = new WP_REST_Response(
-			array( 'url' => ProtectedMedia::signed_url( $attachment_id ) ),
-			200
-		);
+		$response = new WP_REST_Response( array( 'url' => $url ), 200 );
 
 		// A cached copy of this response would defeat the point of asking.
 		$response->header( 'Cache-Control', 'private, no-store' );
 		$response->header( 'Vary', 'Cookie, Origin' );
 
 		return $response;
+	}
+
+	/**
+	 * Who is asking, from their sign-in cookie, when the request does not say.
+	 *
+	 * WordPress takes a REST request for a stranger's unless it carries a
+	 * nonce, and a nonce lasts a day: a member who left the page open longer
+	 * was told the file was not theirs. This answers with what the page
+	 * itself would show them, only to this site's own pages, and changes
+	 * nothing — which is what the nonce is there to guard.
+	 */
+	private static function recognise(): void {
+		if ( get_current_user_id() > 0 || ! function_exists( 'wp_validate_auth_cookie' ) ) {
+			return;
+		}
+
+		$user_id = (int) wp_validate_auth_cookie( '', 'logged_in' );
+
+		if ( $user_id > 0 ) {
+			wp_set_current_user( $user_id );
+		}
 	}
 
 	/**

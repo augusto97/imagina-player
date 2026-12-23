@@ -28,7 +28,9 @@ use ImaginaPlayer\Protection\Vault;
 use ImaginaPlayer\Player\Config;
 use ImaginaPlayer\Player\Skins;
 use ImaginaPlayer\Player\Video;
+use ImaginaPlayer\Protection\ProtectedMedia;
 use ImaginaPlayer\Settings;
+use ImaginaPlayer\Share\Sighting;
 use ImaginaPlayer\Stats\Stats;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,7 +56,54 @@ final class PlayerRenderer {
 	 *                                       rendered right now.
 	 */
 	public function render( array $raw_atts, ?int $post_id = null ): string {
-		$atts   = self::resolve( $raw_atts, $post_id );
+		$mark = Sighting::mark( $raw_atts );
+
+		if ( null !== $mark ) {
+			return $mark;
+		}
+
+		$atts    = self::resolve( $raw_atts, $post_id );
+		$allowed = Access::allows( $atts, $post_id );
+
+		// From here to the end, the address of a protected file is a link
+		// that plays — for a visitor this player opens for.
+		ProtectedMedia::draw( $allowed, $allowed ? ProtectedMedia::claims( $atts, $post_id ?? (int) get_the_ID() ) : array() );
+
+		try {
+			$html = $this->draw( $atts, $allowed );
+		} finally {
+			ProtectedMedia::finish();
+		}
+
+		// Whoever can edit the page sees the player whatever its rule says,
+		// so a rule that locks out everybody else has to be said.
+		if ( $allowed && Access::UNKNOWN === $atts['accessRule'] && '' !== $html ) {
+			$html .= $this->unknown_rule( (string) ( $raw_atts['accessRule'] ?? '' ) );
+		}
+
+		return $html;
+	}
+
+	/** To the author: the rule they wrote is not one, and nobody else gets in. */
+	private function unknown_rule( string $rule ): string {
+		return sprintf(
+			'<div class="imgp imgp--empty"><p>%s</p></div>',
+			esc_html(
+				sprintf(
+					/* translators: 1: what was typed as the rule, 2: the rules there are, separated by commas. */
+					__( 'Imagina Player: “%1$s” is not a rule for who can play it, so this player is locked for everyone who cannot edit this page. The rules are: %2$s.', 'imagina-player' ),
+					$rule,
+					implode( ', ', array_keys( Access::rules() ) )
+				)
+			)
+		);
+	}
+
+	/**
+	 * @param array<string, mixed> $atts    Sanitised attributes, with their file.
+	 * @param bool                 $allowed Whether this visitor may play it.
+	 */
+	private function draw( array $atts, bool $allowed ): string {
 		$config = Config::resolve( $atts );
 		$track  = Track::from_attributes( $atts );
 
@@ -69,7 +118,7 @@ final class PlayerRenderer {
 		 * drawn without its file — no address, no subtitles, no download —
 		 * and with the offer where the picture would be.
 		 */
-		if ( ! Access::allows( $atts, $post_id ) ) {
+		if ( ! $allowed ) {
 			return $this->render_locked( $track, $atts, $config );
 		}
 

@@ -27,11 +27,12 @@ final class Integration {
 	}
 
 	/**
-	 * Hand out the signed streaming URL for anything in the vault.
+	 * Put the site's own address in place of the vault's, for anything in it.
 	 *
 	 * Filtering here rather than only inside the player means a protected file
 	 * stays protected wherever its URL is used — a theme template, another
-	 * plugin, a feed.
+	 * plugin, a feed. Whether that address plays depends on who is asking and
+	 * from where: see `ProtectedMedia::address()`.
 	 *
 	 * @param string $url           Attachment URL.
 	 * @param int    $attachment_id Attachment ID.
@@ -43,9 +44,7 @@ final class Integration {
 			return $url;
 		}
 
-		$signed = ProtectedMedia::signed_url( $attachment_id );
-
-		return '' !== $signed ? $signed : $url;
+		return ProtectedMedia::address( $attachment_id );
 	}
 
 	/**

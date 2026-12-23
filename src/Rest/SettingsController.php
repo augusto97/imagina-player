@@ -21,6 +21,7 @@ use ImaginaPlayer\Peaks\PeaksGenerator;
 use ImaginaPlayer\Peaks\PeaksRepository;
 use ImaginaPlayer\Player\Attributes;
 use ImaginaPlayer\Player\Skins;
+use ImaginaPlayer\Protection\ProtectedMedia;
 use ImaginaPlayer\Protection\SelfCheck;
 use ImaginaPlayer\Protection\Vault;
 use ImaginaPlayer\Render\PlayerRenderer;
@@ -416,7 +417,12 @@ final class SettingsController {
 			}
 		}
 
-		foreach ( array( 'items', 'layers' ) as $list ) {
+		if ( empty( $attributes['attachmentId'] ) && is_string( $attributes['src'] ?? null ) && ! $readable( ProtectedMedia::id_from_address( $attributes['src'] ) ) ) {
+			$attributes['src'] = '';
+		}
+
+		// The other qualities and soundtracks of a video name files too.
+		foreach ( array( 'items', 'layers', 'sources', 'audioTracks' ) as $list ) {
 			if ( ! isset( $attributes[ $list ] ) || ! is_array( $attributes[ $list ] ) ) {
 				continue;
 			}
@@ -424,6 +430,11 @@ final class SettingsController {
 			foreach ( $attributes[ $list ] as $index => $row ) {
 				if ( ! is_array( $row ) ) {
 					continue;
+				}
+
+				// Named by the library's address for it, a file is still that file.
+				if ( empty( $row['id'] ) && is_string( $row['src'] ?? null ) && ! $readable( ProtectedMedia::id_from_address( $row['src'] ) ) ) {
+					$attributes[ $list ][ $index ]['src'] = '';
 				}
 
 				foreach ( array( 'id', 'imageId' ) as $key ) {

@@ -157,7 +157,7 @@ function wp_check_filetype( $filename, $mimes = null ) {
 	$map = array( 'mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4', 'wav' => 'audio/wav', 'ogg' => 'audio/ogg', 'mp4' => 'video/mp4' );
 	return array( 'ext' => $ext, 'type' => $map[ $ext ] ?? '' );
 }
-function wp_get_attachment_url( $id ) { return $GLOBALS['stub_posts'][ $id ]['url'] ?? false; }
+function wp_get_attachment_url( $id ) { $url = $GLOBALS['stub_posts'][ $id ]['url'] ?? false; return false === $url ? false : apply_filters( 'wp_get_attachment_url', $url, $id ); }
 function wp_get_attachment_metadata( $id ) { return $GLOBALS['stub_attachment_meta'][ $id ] ?? false; }
 function wp_get_attachment_image_url( $id, $size = '' ) { return $GLOBALS['stub_covers'][ $id ] ?? false; }
 function get_post_mime_type( $id ) { return $GLOBALS['stub_posts'][ $id ]['mime'] ?? ''; }
@@ -770,6 +770,10 @@ if ( ! function_exists( 'wp_schedule_event' ) ) {
 	function wp_schedule_event( $timestamp, $recurrence, $hook, $args = array() ) { $GLOBALS['stub_scheduled'][] = array( $hook, $args ); return true; }
 }
 if ( ! function_exists( "has_filter" ) ) { function has_filter( $hook, $cb = false ) { return ! empty( $GLOBALS["stub_filters"][ $hook ] ); } }
+
+if ( ! function_exists( 'post_password_required' ) ) {
+	function post_password_required( $post = null ) { return ! empty( $GLOBALS['stub_posts'][ (int) ( is_object( $post ) ? $post->ID : $post ) ]['password'] ); }
+}
 
 if ( ! function_exists( 'get_post_status' ) ) {
 	function get_post_status( $id ) { return (string) ( $GLOBALS['stub_posts'][ (int) $id ]['status'] ?? 'publish' ); }

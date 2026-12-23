@@ -18,6 +18,7 @@ declare( strict_types = 1 );
 namespace ImaginaPlayer\Media;
 
 use ImaginaPlayer\Player\Attributes;
+use ImaginaPlayer\Protection\ProtectedMedia;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -137,7 +138,7 @@ final class DynamicSource {
 			// and nothing else. A field holding `javascript:` is not a file.
 			if ( '' !== $src && 1 === preg_match( '#^https?://#i', $src ) ) {
 				return array(
-					'attachmentId' => 0,
+					'attachmentId' => ProtectedMedia::id_from_address( $src ),
 					'src'          => $src,
 				);
 			}

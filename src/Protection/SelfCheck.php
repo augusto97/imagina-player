@@ -79,7 +79,7 @@ final class SelfCheck {
 			'who',
 			__( 'Who may play a protected file', 'imagina-player' ),
 			self::WARN,
-			__( 'Anyone who can open a page with the player can play the file. Links expire and cannot be shared for long, but nothing limits playback to members: turn on “Require a logged-in user”, or decide it per visitor with the imagina_player_can_stream filter.', 'imagina-player' )
+			__( 'Anyone who can open a page with the player can play the file. Links expire and cannot be shared for long, but nothing limits playback to members: give the player a rule under “Who can play it”, which its links obey too, turn on “Require a logged-in user”, or decide it per visitor with the imagina_player_can_stream filter.', 'imagina-player' )
 		);
 	}
 
@@ -308,6 +308,25 @@ final class SelfCheck {
 					? sprintf( __( 'Refused with %d.', 'imagina-player' ), $response['code'] )
 					/* translators: %d: HTTP status code. */
 					: sprintf( __( 'The server answered %d instead of refusing. The file was served to a request that should not have had it.', 'imagina-player' ), $response['code'] )
+			);
+		}
+
+		// WordPress lists every file on an address of its own, open to anyone.
+		// What it says about a protected one must not be a way in.
+		$listing = self::fetch( rest_url( 'wp/v2/media/' . $id ) );
+		$label   = __( 'WordPress’s own media listing gives no working link', 'imagina-player' );
+
+		if ( null === $listing ) {
+			$checks[] = self::result( 'media-listing', $label, self::SKIP, __( 'Not checked: this site could not make a request to itself.', 'imagina-player' ) );
+		} else {
+			$open     = str_contains( $listing['body'], ProtectedMedia::TOKEN_VAR . '=' );
+			$checks[] = self::result(
+				'media-listing',
+				$label,
+				$open ? self::FAIL : self::PASS,
+				$open
+					? __( 'It answered a visitor who is not signed in with a link that plays the file. Something on this site is asking for one on their behalf: look for code using the imagina_player_sign_outside_player filter.', 'imagina-player' )
+					: ''
 			);
 		}
 

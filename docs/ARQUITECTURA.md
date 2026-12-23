@@ -194,7 +194,8 @@ piezas separadas a propósito:
   de las salts del sitio, así que la ruta no es adivinable en servidores donde el
   `.htaccess` que se escribe allí no se aplica.
 - **`ProtectedMedia`** decide quién puede escuchar. El token dice *qué* archivo se
-  pide, nunca *si* se puede: caducidad, sesión, usuario, red y el filtro
+  pide y de qué reproductor salió —su página y su regla de acceso—, nunca *si* se
+  puede: regla, visibilidad de la página, caducidad, sesión, usuario, red y el filtro
   `imagina_player_can_stream` se evalúan de nuevo en cada petición, así que un
   enlace filtrado se topa con las mismas comprobaciones.
 - **`StreamServer`** entrega los bytes. Resuelve `Range` para que el scrub
