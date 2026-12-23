@@ -35,7 +35,7 @@ if ( ! function_exists( 'register_block_pattern_category' ) ) {
 
 $player_attributes   = array_keys( Attributes::schema() ) + array();
 $player_attributes[] = 'align';
-$playlist_attributes = array( 'items', 'layout', 'heading', 'preset', 'course', 'courseSequential', 'courseKey', 'align' );
+$playlist_attributes = array( 'items', 'source', 'postType', 'terms', 'number', 'order', 'field', 'feed', 'layout', 'heading', 'preset', 'course', 'courseSequential', 'courseKey', 'align' );
 
 /**
  * Whether a variation's or a pattern's attributes are the block's own, with

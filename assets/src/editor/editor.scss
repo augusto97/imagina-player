@@ -417,3 +417,57 @@
 	display: block;
 	background: #f0f0f1;
 }
+
+/* A list that fills itself: the same rows, with nothing on them to press. */
+.imgp-playlist-editor__auto {
+	display: grid;
+	gap: 10px;
+	padding: 12px;
+}
+
+.imgp-playlist-editor__auto-note {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+
+	.components-spinner {
+		margin: 0 0 0 8px;
+		vertical-align: middle;
+	}
+}
+
+.imgp-playlist-editor__items.is-automatic li {
+	color: #1e1e1e;
+	font-size: 14px;
+	line-height: 1.35;
+}
+
+.imgp-playlist-editor__items.is-busy {
+	opacity: 0.6;
+}
+
+.imgp-playlist-editor__name small {
+	display: block;
+	color: #646970;
+	font-size: 12px;
+}
+
+.imgp-playlist-editor__time {
+	color: #646970;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.imgp-playlist-editor__fill {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-top: 1rem;
+
+	p {
+		flex-basis: 100%;
+		margin: 0;
+		font-size: 13px;
+	}
+}

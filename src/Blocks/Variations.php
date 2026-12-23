@@ -125,6 +125,26 @@ final class Variations {
 				'isActive'    => array( 'layout' ),
 				'scope'       => array( 'inserter', 'transform' ),
 			),
+			array(
+				'name'        => 'feed',
+				'title'       => __( 'Podcast or YouTube channel', 'imagina-player' ),
+				'description' => __( 'A list that fills itself: paste the address, and each new episode or video appears in it.', 'imagina-player' ),
+				'icon'        => 'rss',
+				'keywords'    => array( __( 'podcast', 'imagina-player' ), 'youtube', 'rss', __( 'channel', 'imagina-player' ), __( 'episodes', 'imagina-player' ) ),
+				'attributes'  => array( 'source' => 'feed' ),
+				'isActive'    => array( 'source' ),
+				'scope'       => array( 'inserter' ),
+			),
+			array(
+				'name'        => 'posts',
+				'title'       => __( 'Latest episodes', 'imagina-player' ),
+				'description' => __( 'A list that fills itself with the players in the posts of this site.', 'imagina-player' ),
+				'icon'        => 'update',
+				'keywords'    => array( __( 'podcast', 'imagina-player' ), __( 'posts', 'imagina-player' ), __( 'automatic', 'imagina-player' ) ),
+				'attributes'  => array( 'source' => 'posts' ),
+				'isActive'    => array( 'source' ),
+				'scope'       => array( 'inserter' ),
+			),
 		);
 	}
 }

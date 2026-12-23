@@ -81,10 +81,14 @@ final class Plugin {
 			'patterns'    => new Blocks\Patterns(),
 			'clips'       => new Share\ClipShare(),
 			'station'     => new Rest\StationController(),
+			'lists'       => new Playlist\Automatic(),
+			'listRest'    => new Rest\ListController(),
+			'videoData'   => new Render\VideoData(),
 			'radio'       => new Radio\Popup(),
 			'stats'       => new Stats\Stats(),
 			'updates'     => new Support\Updates(),
 			'shortcodes'  => new PlayerShortcode(),
+			'playlists'   => new Shortcodes\PlaylistShortcode(),
 			'timestamps'  => new TimeShortcode(),
 			'dashboard'   => new Dashboard(),
 			'elementor'   => new ElementorIntegration(),
@@ -271,5 +275,7 @@ final class Plugin {
 		Leads\Delivery::OLD_HOOK,
 		Media\Transcriber::HOOK,
 		Stats\Stats::PURGE_HOOK,
+		Playlist\Feed::READ_HOOK,
+		Playlist\Covers::FETCH_HOOK,
 	);
 }

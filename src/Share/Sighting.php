@@ -18,6 +18,7 @@ namespace ImaginaPlayer\Share;
 
 use ImaginaPlayer\Media\DynamicSource;
 use ImaginaPlayer\Player\Attributes;
+use ImaginaPlayer\Playlist\Posts;
 use ImaginaPlayer\Protection\ProtectedMedia;
 use WP_Post;
 use WP_Query;
@@ -32,7 +33,7 @@ final class Sighting {
 	 * The marks left so far, each with the player that left it; null when
 	 * nobody is looking.
 	 *
-	 * @var array<string, string>|null
+	 * @var array<string, array<string, mixed>>|null
 	 */
 	private static ?array $marks = null;
 
@@ -48,7 +49,7 @@ final class Sighting {
 		}
 
 		$mark                 = '<!--imgp-' . count( self::$marks ) . '-' . wp_generate_password( 8, false, false ) . '-->';
-		self::$marks[ $mark ] = self::name( $atts );
+		self::$marks[ $mark ] = $atts;
 
 		return $mark;
 	}
@@ -66,8 +67,8 @@ final class Sighting {
 			$html = self::content( $post );
 			$seen = false;
 
-			foreach ( self::$marks as $mark => $name ) {
-				$seen = $seen || ( self::name( $atts ) === $name && str_contains( $html, $mark ) );
+			foreach ( self::$marks as $mark => $player ) {
+				$seen = $seen || ( self::name( $atts ) === self::name( $player ) && str_contains( $html, $mark ) );
 			}
 		} finally {
 			self::$marks = null;
@@ -81,6 +82,44 @@ final class Sighting {
 		$spaced = (string) preg_replace( '#</(?:p|div|h[1-6]|li|td|th|figcaption|blockquote)>|<br\b[^>]*>#i', ' $0', $html );
 
 		return trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $spaced ) ) );
+	}
+
+	/**
+	 * What a post shows this visitor, and what plays in it, in order: our own
+	 * players with their attributes, and anybody else's with their address.
+	 *
+	 * @return array{html: string, players: array<int, array<string, mixed>>}
+	 */
+	public static function players( WP_Post $post ): array {
+		self::$marks = array();
+
+		// What the content asks for is for its own page, not for this one.
+		$scripts = wp_scripts()->queue;
+		$styles  = wp_styles()->queue;
+
+		try {
+			$html  = self::content( $post );
+			$marks = self::$marks;
+		} finally {
+			self::$marks         = null;
+			wp_scripts()->queue = $scripts;
+			wp_styles()->queue  = $styles;
+		}
+
+		$players = array();
+
+		foreach ( preg_split( '/(<!--imgp-\d+-\w+-->)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) ?: array() as $piece ) {
+			if ( isset( $marks[ $piece ] ) ) {
+				$players[] = $marks[ $piece ];
+			} else {
+				array_push( $players, ...Posts::strangers( $piece ) );
+			}
+		}
+
+		return array(
+			'html'    => $html,
+			'players' => $players,
+		);
 	}
 
 	/** Which file a player plays: enough to tell it from the others. */
@@ -106,9 +145,10 @@ final class Sighting {
 	 * them let it through. Whatever the loop's hooks print is thrown away.
 	 */
 	private static function content( WP_Post $post ): string {
-		global $wp_query, $wp_the_query;
+		global $wp_query, $wp_the_query, $wp_filter;
 
-		$page = array( $wp_query, $wp_the_query, $GLOBALS['post'] ?? null );
+		$page  = array( $wp_query, $wp_the_query, $GLOBALS['post'] ?? null );
+		$hooks = $wp_filter['the_content'] ?? null;
 		$html = '';
 
 		// phpcs:disable WordPress.WP.GlobalVariablesOverride -- put back below.
@@ -121,6 +161,17 @@ final class Sighting {
 		);
 		$wp_the_query = $wp_query;
 
+		/*
+		 * With a copy of what is hooked to the content. WordPress takes the
+		 * one that makes paragraphs off it for a page with blocks and puts it
+		 * back at the end. A shortcode in that page runs just before the end:
+		 * drawing this post there put it back twice, once ahead of the blocks,
+		 * and the next post on the page came out full of broken paragraphs.
+		 */
+		if ( null !== $hooks ) {
+			$wp_filter['the_content'] = clone $hooks;
+		}
+
 		ob_start();
 
 		try {
@@ -132,6 +183,10 @@ final class Sighting {
 		} finally {
 			ob_end_clean();
 			[ $wp_query, $wp_the_query, $GLOBALS['post'] ] = $page;
+
+			if ( null !== $hooks ) {
+				$wp_filter['the_content'] = $hooks;
+			}
 
 			if ( $GLOBALS['post'] instanceof WP_Post ) {
 				setup_postdata( $GLOBALS['post'] );

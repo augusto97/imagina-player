@@ -1581,6 +1581,27 @@ export function VideoPanel( { settings, onChange }: PanelProps ) {
 			</Card>
 
 			<Card
+				title={ __( 'Search engines', 'imagina-player' ) }
+				description={ __(
+					'What Google and the others are told of a page that has a video.',
+					'imagina-player'
+				) }
+			>
+				<Toggle
+					label={ __(
+						'Tell search engines about the videos',
+						'imagina-player'
+					) }
+					help={ __(
+						'With its picture, its length and its chapters, so that a result can show the video and go straight to a moment. Never for a video behind a rule. Turn it off if your SEO plugin already does it.',
+						'imagina-player'
+					) }
+					checked={ Boolean( video.schema ) }
+					onChange={ ( value ) => set( { schema: value } ) }
+				/>
+			</Card>
+
+			<Card
 				title={ __( 'YouTube and Vimeo', 'imagina-player' ) }
 				description={ __(
 					'Paste the address of a video into a Video block and it plays here, with your own controls and your own calls to action.',

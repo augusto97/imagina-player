@@ -249,6 +249,7 @@ final class SettingsController {
 			$settings['video']['show_speed']      = ! empty( $video['show_speed'] );
 			$settings['video']['big_play']        = ! empty( $video['big_play'] );
 			$settings['video']['block_download']  = ! empty( $video['block_download'] );
+			$settings['video']['schema']          = ! empty( $video['schema'] );
 			$settings['video']['poster_fit']      = 'contain' === ( $video['poster_fit'] ?? '' ) ? 'contain' : 'cover';
 			$settings['video']['caption_size']    = in_array( $video['caption_size'] ?? '', array( 'small', 'medium', 'large', 'xlarge' ), true )
 				? (string) $video['caption_size']

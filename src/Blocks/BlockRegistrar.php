@@ -87,6 +87,37 @@ final class BlockRegistrar {
 						'default' => array(),
 						'items'   => array( 'type' => 'object' ),
 					),
+					// Where its tracks come from: these, or what
+					// `Playlist\Automatic` finds in posts or in a feed.
+					'source'    => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'postType'  => array(
+						'type'    => 'string',
+						'default' => 'post',
+					),
+					'terms'     => array(
+						'type'    => 'array',
+						'default' => array(),
+						'items'   => array( 'type' => 'object' ),
+					),
+					'number'    => array(
+						'type'    => 'number',
+						'default' => 10,
+					),
+					'order'     => array(
+						'type'    => 'string',
+						'default' => 'new',
+					),
+					'field'     => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'feed'      => array(
+						'type'    => 'string',
+						'default' => '',
+					),
 					'layout'    => array(
 						'type'    => 'string',
 						'default' => 'list',
@@ -346,6 +377,15 @@ final class BlockRegistrar {
 					// Who may play a player: the rules, and which of the
 					// plugins they need are active here.
 					'access'         => \ImaginaPlayer\Player\Access::rules(),
+					// What a list that fills itself can be filled with.
+					'postTypes'      => array_map(
+						static fn( string $value, string $label ): array => array(
+							'value' => $value,
+							'label' => $label,
+						),
+						array_keys( \ImaginaPlayer\Playlist\Posts::types() ),
+						array_values( \ImaginaPlayer\Playlist\Posts::types() )
+					),
 					// Whether "Transcribe automatically" has a service to ask.
 					'transcription'  => \ImaginaPlayer\Media\Transcriber::available(),
 					'settingsUrl' => esc_url_raw( admin_url( 'admin.php?page=imagina-player' ) ),

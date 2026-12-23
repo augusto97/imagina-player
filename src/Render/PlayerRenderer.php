@@ -32,6 +32,7 @@ use ImaginaPlayer\Protection\ProtectedMedia;
 use ImaginaPlayer\Radio\Popup;
 use ImaginaPlayer\Radio\Station;
 use ImaginaPlayer\Settings;
+use ImaginaPlayer\Share\Clip;
 use ImaginaPlayer\Share\Sighting;
 use ImaginaPlayer\Stats\Stats;
 
@@ -66,6 +67,8 @@ final class PlayerRenderer {
 
 		$atts    = self::resolve( $raw_atts, $post_id );
 		$allowed = Access::allows( $atts, $post_id );
+
+		$this->anchor = Clip::name( (string) ( $raw_atts['anchor'] ?? '' ) );
 
 		// From here to the end, the address of a protected file is a link
 		// that plays — for a visitor this player opens for.
@@ -191,6 +194,14 @@ final class PlayerRenderer {
 		// lives elsewhere and says nothing about itself here.
 		if ( $track->duration <= 0 ) {
 			$track->duration = (float) $peaks_payload['duration'];
+		}
+
+		if ( $track->duration <= 0 ) {
+			$track->duration = $this->list_duration;
+		}
+
+		if ( ! $this->in_list ) {
+			VideoData::note( $track, $atts, $track->duration, $this->anchor );
 		}
 
 		// Resolved once: the site's video settings with this block's own
@@ -1522,8 +1533,18 @@ final class PlayerRenderer {
 
 	private bool $list_chapters = false;
 
+	private bool $in_list = false;
+
+	/** The first one's length, when the list was told and the file was not. */
+	private float $list_duration = 0.0;
+
+	/** The name a link tells this player from the page's others by. */
+	private string $anchor = '';
+
 	/** Draw this player for a list, any item of which may bring its own text. */
-	public function for_list( bool $tracks, bool $chapters ): self {
+	public function for_list( bool $tracks, bool $chapters, float $duration = 0.0 ): self {
+		$this->in_list       = true;
+		$this->list_duration = $duration;
 		$this->list_tracks   = $tracks;
 		$this->list_chapters = $chapters;
 

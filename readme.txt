@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.61.0
+Stable tag: 1.62.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,7 @@ they apply.
 * Shortcode, reading the file from a custom field of the current post: `[imagina_player field="video_url"]`
 * Shortcode, with what is said and its chapters: `[imagina_player src="…" subtitles="https://example.com/es.vtt" chapters="0:00 Hello | 1:35 The second question"]`. Several languages are `subtitles="es=https://… | en=https://…"`
 * Shortcode, for a radio station: `[imagina_player src="https://radio.example.com/live" title="…" station="yes" popup="yes" backup="https://…"]`. `show_song="no"` leaves the song out
+* Shortcode, for a playlist: `[imagina_playlist ids="12,15,18"]` with files of the library, `[imagina_playlist category="podcast" number="10"]` with the players in the posts, or `[imagina_playlist feed="https://example.com/feed"]` with a podcast or a YouTube channel. Also `tag`, `post_type`, `field`, `order` (`new`, `old`, `title`), `layout` (`list`, `grid`, `side`, `rail`, `slider`), `heading` and the `access_…` ones of the player
 * Timestamp button, in the text around a player: `[imagina_time at="1:35"]The second question[/imagina_time]`
 * Link to a moment: `https://example.com/interview/?t=95`, with `&player=intro` naming a block by its HTML anchor
 
@@ -110,6 +111,41 @@ thumbnails under it, or a slider of cards with arrows. Keep a list to one
 kind: files this site serves, or videos from one provider. A YouTube video in
 a list of files still works as a link, but it cannot take the place of a file
 in the same player.
+
+= Can a playlist fill itself? =
+
+Yes. In the playlist block, in Elementor or with `[imagina_playlist]`, choose
+where its tracks come from:
+
+* **The posts of this site**: the player in each post, newest first, all of them
+  or only those of some categories or tags. The WordPress audio block and the
+  file of a podcast plugin count as well.
+* **A podcast or a YouTube channel**: paste the address of the feed, of the
+  channel or of the playlist. YouTube gives the latest fifteen videos.
+
+What is published from then on appears in it by itself; the pages of the known
+cache plugins are emptied when it does. A feed is read about once an hour, away
+from the visitors.
+
+Only what everybody can see goes in: a post with a password, a private one, a
+player behind a rule and what a membership plugin closes are left out, also when
+it is a member who opens the page. Each site has its own ways of closing a post,
+so look at the list signed out before trusting it, and use the
+`imagina_player_list_post` filter for a post that has to stay out.
+
+Your server asks the feed's for its episodes and keeps a small copy of their
+covers. The episode itself is played from where the podcast keeps it, so that
+server sees whoever plays it, as in any podcast app. The first visitor's browser
+also downloads one episode a page, when its server allows it, to draw its
+waveform for everybody after.
+
+= Do my videos appear in Google? =
+
+They can. A page with a video tells search engines its title, its picture, its
+length and its chapters, so that a result can show the video and go straight to
+one moment. It needs a picture: a video with no poster is not announced. Neither
+is one behind a rule. If your SEO plugin already does this, turn it off in
+**Settings → Video**. Whether Google shows it is up to Google.
 
 = Can I use a YouTube or Vimeo video? =
 
@@ -369,6 +405,23 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.62.0 =
+Playlists that fill themselves, and videos that search engines understand.
+
+* New: **a playlist made of your posts**. It takes the player in each one, of
+  every category or only of some, and what is published next appears in it.
+* New: **a playlist made of a podcast or a YouTube channel**. Paste its address
+  and each new episode or video appears by itself.
+* What is only for some stays out of those lists: posts with a password or
+  private, players behind a rule, and what a membership plugin closes.
+* New: the shortcode `[imagina_playlist]`, with files, posts or a feed. The same
+  choices are in the Elementor widget.
+* New: a page with a video tells search engines its title, picture, length and
+  chapters, with a link to each. Never for one behind a rule. It can be turned
+  off in Settings → Video.
+* Changed: a playlist with nothing in it shows visitors nothing. It told them
+  that there were no tracks; now only who can edit the page reads why.
 
 = 1.61.0 =
 Radio stations, treated as what they are. And what plays, told to the phone, to

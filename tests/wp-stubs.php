@@ -170,7 +170,7 @@ function wp_get_attachment_url( $id ) { $url = $GLOBALS['stub_posts'][ $id ]['ur
 function wp_get_attachment_metadata( $id ) { return $GLOBALS['stub_attachment_meta'][ $id ] ?? false; }
 function wp_get_attachment_image_url( $id, $size = '' ) { return $GLOBALS['stub_covers'][ $id ] ?? false; }
 function get_post_mime_type( $id ) { return $GLOBALS['stub_posts'][ $id ]['mime'] ?? ''; }
-function get_the_title( $id ) { return ''; }
+function get_the_title( $id ) { return (string) ( $GLOBALS['stub_titles'][ is_object( $id ) ? $id->ID : (int) $id ] ?? '' ); }
 function get_post_meta( $id, $key, $single = false ) { if ( isset( $GLOBALS['counts'] ) ) { $GLOBALS['counts']['get_post_meta']++; } return $GLOBALS['stub_meta'][ $id ][ $key ] ?? ''; }
 function update_post_meta( $id, $key, $value ) {
 	// False for an unchanged value, as core does — a stub that always said
@@ -469,12 +469,19 @@ function get_posts( $args = array() ) {
  * worth testing.
  */
 class WP_Query {
-	/** @var list<int> */
+	/** @var list<int|object> */
 	public array $posts = array();
 
 	public int $found_posts = 0;
 
 	public function __construct( $args = array() ) {
+		// A test with posts of its own answers for itself.
+		if ( isset( $GLOBALS['stub_query'] ) ) {
+			$this->posts       = $GLOBALS['stub_query']( (array) $args );
+			$this->found_posts = count( $this->posts );
+			return;
+		}
+
 		$this->posts = array_keys( (array) ( $GLOBALS['stub_attachments'] ?? array() ) );
 
 		$limit = (int) ( $args['posts_per_page'] ?? -1 );
@@ -813,4 +820,25 @@ if ( ! function_exists( 'post_password_required' ) ) {
 
 if ( ! function_exists( 'get_post_status' ) ) {
 	function get_post_status( $id ) { return (string) ( $GLOBALS['stub_posts'][ (int) $id ]['status'] ?? 'publish' ); }
+}
+
+/*
+ * Which page this is. None in particular, so that nothing is told to search
+ * engines unless a test has a page of its own.
+ */
+if ( ! function_exists( 'is_singular' ) ) { function is_singular() { return false; } }
+if ( ! function_exists( 'is_preview' ) ) { function is_preview() { return false; } }
+if ( ! function_exists( 'is_feed' ) ) { function is_feed() { return false; } }
+if ( ! function_exists( 'is_404' ) ) { function is_404() { return false; } }
+if ( ! function_exists( 'is_search' ) ) { function is_search() { return false; } }
+if ( ! function_exists( 'wp_doing_cron' ) ) { function wp_doing_cron() { return false; } }
+if ( ! function_exists( 'wp_doing_ajax' ) ) { function wp_doing_ajax() { return false; } }
+if ( ! function_exists( 'get_post_types' ) ) {
+	function get_post_types( $args = array(), $output = '' ) { return array( 'post' => (object) array( 'name' => 'post', 'labels' => (object) array( 'name' => 'Posts' ) ) ); }
+}
+if ( ! function_exists( 'is_post_type_viewable' ) ) {
+	function is_post_type_viewable( $type ) { return in_array( $type, array( 'post', 'page' ), true ); }
+}
+if ( ! function_exists( 'get_object_taxonomies' ) ) {
+	function get_object_taxonomies( $type, $output = '' ) { return array(); }
 }

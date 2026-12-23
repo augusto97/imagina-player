@@ -230,6 +230,12 @@ check( 'the video widget renders a video player for a YouTube address', str_cont
 $list_html = $list->render_to_string( array( 'items' => array( array( 'media' => array( 'id' => 77, 'url' => 'https://example.test/uploads/track.mp3' ), 'title' => 'One' ) ) ) );
 check( 'the playlist widget renders a playlist', str_contains( $list_html, 'imgp-playlist' ) );
 
+$fills = $list->attributes_from( array( 'source' => 'posts', 'post_type' => 'post', 'terms' => array( '7', '8' ), 'number' => 4, 'order' => 'old', 'field' => 'audio', 'items' => array( array( 'title' => 'Left from before' ) ) ) );
+check( 'or a list that fills itself with posts', 'posts' === $fills['source'] && 'post' === $fills['postType'] && array( 7, 8 ) === array_map( 'intval', $fills['terms'] ) && 4 === (int) $fills['number'] && 'old' === $fills['order'] && 'audio' === $fills['field'] );
+$fills = $list->attributes_from( array( 'source' => 'feed', 'feed' => array( 'url' => 'https://show.example.com/feed' ) ) );
+check( 'or with a podcast', 'feed' === $fills['source'] && 'https://show.example.com/feed' === $fills['feed'] );
+check( 'each choice shown only where it means something', array( 'source' => '' ) === ( $list_controls['items']['condition'] ?? null ) && array( 'source' => 'feed' ) === ( $list_controls['feed']['condition'] ?? null ) && array( 'source' => 'posts' ) === ( $list_controls['terms']['condition'] ?? null ) );
+
 echo PHP_EOL . '# The play-button-only skin' . PHP_EOL;
 
 check( 'its background has a control of its own, beside the icon’s', 'color' === ( $audio_controls['button_color']['type'] ?? '' ) && array( 'skin' => 'button' ) === ( $audio_controls['button_color']['condition'] ?? null ) && 'Button background' === $audio_controls['button_color']['label'] && 'Icon colour' === ( $audio_controls['button_icon_color']['label'] ?? '' ) );

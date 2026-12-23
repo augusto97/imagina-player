@@ -29,12 +29,14 @@ import { __, sprintf } from '@wordpress/i18n';
 
 import { WaveformNotice } from './waveform-notice';
 import { AccessPanel } from './access-panel';
+import { AutomaticList, FillItself, SourcePanel } from './automatic';
 import { clock, merge, seconds, toItem } from './playlist-items';
 import { down, gear, list as listIcon, up } from './icons';
 import { ChapterList, SubtitleList } from './track-lists';
 import type { Item, Selected } from './playlist-items';
+import type { Ask } from './automatic';
 
-interface PlaylistAttributes {
+interface PlaylistAttributes extends Ask {
 	items?: Item[];
 	layout?: string;
 	heading?: string;
@@ -149,6 +151,7 @@ function Texts( {
 export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 	const blockProps = useBlockProps( { className: 'imgp-playlist-editor' } );
 	const items = attributes.items ?? [];
+	const automatic = Boolean( attributes.source );
 
 	// Only to re-key the list after measuring, so the covers and titles are
 	// re-read rather than left showing what was there before.
@@ -181,9 +184,15 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 		replace( next );
 	};
 
-	if ( 0 === items.length ) {
+	if ( 0 === items.length && ! automatic ) {
 		return (
 			<div { ...blockProps }>
+				<InspectorControls>
+					<SourcePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+				</InspectorControls>
 				<MediaPlaceholder
 					icon={ listIcon }
 					labels={ {
@@ -215,45 +224,56 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 							},
 						] )
 					}
-				/>
+				>
+					<FillItself
+						onChoose={ ( source ) => setAttributes( { source } ) }
+					/>
+				</MediaPlaceholder>
 			</div>
 		);
 	}
 
 	return (
 		<div { ...blockProps }>
-			<BlockControls>
-				<ToolbarGroup>
-					<MediaUploadCheck>
-						<MediaUpload
-							multiple
-							addToGallery
-							gallery={ false }
-							allowedTypes={ [ 'audio', 'video' ] }
-							value={ items.map( ( item ) => item.id ?? 0 ) }
-							onSelect={ ( media: Selected[] ) =>
-								replace( merge( items, media ) )
-							}
-							render={ ( {
-								open: pick,
-							}: {
-								open: () => void;
-							} ) => (
-								<ToolbarButton
-									icon="edit"
-									label={ __(
-										'Edit tracks',
-										'imagina-player'
-									) }
-									onClick={ pick }
-								/>
-							) }
-						/>
-					</MediaUploadCheck>
-				</ToolbarGroup>
-			</BlockControls>
+			{ ! automatic && (
+				<BlockControls>
+					<ToolbarGroup>
+						<MediaUploadCheck>
+							<MediaUpload
+								multiple
+								addToGallery
+								gallery={ false }
+								allowedTypes={ [ 'audio', 'video' ] }
+								value={ items.map( ( item ) => item.id ?? 0 ) }
+								onSelect={ ( media: Selected[] ) =>
+									replace( merge( items, media ) )
+								}
+								render={ ( {
+									open: pick,
+								}: {
+									open: () => void;
+								} ) => (
+									<ToolbarButton
+										icon="edit"
+										label={ __(
+											'Edit tracks',
+											'imagina-player'
+										) }
+										onClick={ pick }
+									/>
+								) }
+							/>
+						</MediaUploadCheck>
+					</ToolbarGroup>
+				</BlockControls>
+			) }
 
 			<InspectorControls>
+				<SourcePanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+
 				<PanelBody title={ __( 'Playlist', 'imagina-player' ) }>
 					<TextControl
 						__nextHasNoMarginBottom
@@ -305,42 +325,46 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 					/>
 				</PanelBody>
 
-				<PanelBody
-					title={ __( 'Add by address', 'imagina-player' ) }
-					initialOpen={ false }
-				>
-					<TextControl
-						__nextHasNoMarginBottom
-						label={ __( 'Address', 'imagina-player' ) }
-						help={ __(
-							'A YouTube or Vimeo link, an MP4, an MP3 or an HLS stream on any site.',
-							'imagina-player'
-						) }
-						placeholder="https://…"
-						value={ address }
-						onChange={ setAddress }
-					/>
-					<Button
-						variant="secondary"
-						disabled={ ! /^https?:\/\/\S+$/.test( address.trim() ) }
-						onClick={ () => {
-							replace( [
-								...items,
-								{
-									id: 0,
-									src: address.trim(),
-									title: '',
-									artist: '',
-									thumbnail: '',
-									duration: 0,
-								},
-							] );
-							setAddress( '' );
-						} }
+				{ ! automatic && (
+					<PanelBody
+						title={ __( 'Add by address', 'imagina-player' ) }
+						initialOpen={ false }
 					>
-						{ __( 'Add to the list', 'imagina-player' ) }
-					</Button>
-				</PanelBody>
+						<TextControl
+							__nextHasNoMarginBottom
+							label={ __( 'Address', 'imagina-player' ) }
+							help={ __(
+								'A YouTube or Vimeo link, an MP4, an MP3 or an HLS stream on any site.',
+								'imagina-player'
+							) }
+							placeholder="https://…"
+							value={ address }
+							onChange={ setAddress }
+						/>
+						<Button
+							variant="secondary"
+							disabled={
+								! /^https?:\/\/\S+$/.test( address.trim() )
+							}
+							onClick={ () => {
+								replace( [
+									...items,
+									{
+										id: 0,
+										src: address.trim(),
+										title: '',
+										artist: '',
+										thumbnail: '',
+										duration: 0,
+									},
+								] );
+								setAddress( '' );
+							} }
+						>
+							{ __( 'Add to the list', 'imagina-player' ) }
+						</Button>
+					</PanelBody>
+				) }
 
 				<PanelBody
 					title={ __( 'Course', 'imagina-player' ) }
@@ -396,212 +420,238 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 					setAttributes={ setAttributes }
 				/>
 
-				<PanelBody title={ __( 'Waveforms', 'imagina-player' ) }>
-					{ /*
+				{ ! automatic && (
+					<PanelBody title={ __( 'Waveforms', 'imagina-player' ) }>
+						{ /*
 					     In the sidebar, like every other editing tool. On the
 					     block it read as something the visitors would see.
 					*/ }
-					<WaveformNotice
-						attachmentIds={ items.map( ( item ) => item.id ?? 0 ) }
-						urls={ items
-							.filter( ( item ) => ! item.id )
-							.map( ( item ) => item.src ?? '' ) }
-						onMeasured={ () => setRefresh( ( n ) => n + 1 ) }
-					/>
-				</PanelBody>
+						<WaveformNotice
+							attachmentIds={ items.map(
+								( item ) => item.id ?? 0
+							) }
+							urls={ items
+								.filter( ( item ) => ! item.id )
+								.map( ( item ) => item.src ?? '' ) }
+							onMeasured={ () => setRefresh( ( n ) => n + 1 ) }
+						/>
+					</PanelBody>
+				) }
 			</InspectorControls>
 
-			<ol className="imgp-playlist-editor__items" key={ refresh }>
-				{ items.map( ( item, index ) => (
-					// The position and the file together: the same file can be
-					// in the list twice, and two rows with one key made React
-					// mix their fields up.
-					<li key={ `${ index }-${ item.id || item.src }` }>
-						{ item.thumbnail ? (
-							// eslint-disable-next-line jsx-a11y/alt-text -- decorative cover art beside its own title.
-							<img
-								className="imgp-playlist-editor__art"
-								src={ item.thumbnail }
-								alt=""
-							/>
-						) : (
-							// Holds the column, so a row without a cover lines up.
-							<span className="imgp-playlist-editor__art imgp-playlist-editor__art--blank" />
-						) }
+			{ automatic && (
+				<AutomaticList
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+			) }
 
-						<TextControl
-							__nextHasNoMarginBottom
-							label={ sprintf(
-								/* translators: %d: track number. */
-								__( 'Track %d', 'imagina-player' ),
-								index + 1
+			{ ! automatic && (
+				<ol className="imgp-playlist-editor__items" key={ refresh }>
+					{ items.map( ( item, index ) => (
+						// The position and the file together: the same file can be
+						// in the list twice, and two rows with one key made React
+						// mix their fields up.
+						<li key={ `${ index }-${ item.id || item.src }` }>
+							{ item.thumbnail ? (
+								// eslint-disable-next-line jsx-a11y/alt-text -- decorative cover art beside its own title.
+								<img
+									className="imgp-playlist-editor__art"
+									src={ item.thumbnail }
+									alt=""
+								/>
+							) : (
+								// Holds the column, so a row without a cover lines up.
+								<span className="imgp-playlist-editor__art imgp-playlist-editor__art--blank" />
 							) }
-							value={ item.title ?? '' }
-							onChange={ ( value: string ) => {
-								const next = items.slice();
 
-								next[ index ] = { ...item, title: value };
-								replace( next );
-							} }
-						/>
+							<TextControl
+								__nextHasNoMarginBottom
+								label={ sprintf(
+									/* translators: %d: track number. */
+									__( 'Track %d', 'imagina-player' ),
+									index + 1
+								) }
+								value={ item.title ?? '' }
+								onChange={ ( value: string ) => {
+									const next = items.slice();
 
-						<div className="imgp-playlist-editor__actions">
-							<Button
-								size="small"
-								icon={ gear }
-								label={ __( 'Details', 'imagina-player' ) }
-								isPressed={ open === index }
-								onClick={ () => {
-									setOpen( open === index ? -1 : index );
-									setTyped( '' );
+									next[ index ] = { ...item, title: value };
+									replace( next );
 								} }
 							/>
-							<Button
-								size="small"
-								icon={ up }
-								label={ __( 'Move up', 'imagina-player' ) }
-								disabled={ 0 === index }
-								onClick={ () => move( index, -1 ) }
-							/>
-							<Button
-								size="small"
-								icon={ down }
-								label={ __( 'Move down', 'imagina-player' ) }
-								disabled={ index === items.length - 1 }
-								onClick={ () => move( index, 1 ) }
-							/>
-							<Button
-								size="small"
-								isDestructive
-								variant="tertiary"
-								onClick={ () =>
-									replace(
-										items.filter( ( _x, i ) => i !== index )
-									)
-								}
-							>
-								{ __( 'Remove', 'imagina-player' ) }
-							</Button>
-						</div>
 
-						{ open === index && (
-							<div className="imgp-playlist-editor__details">
-								<TextControl
-									__nextHasNoMarginBottom
-									label={ __( 'Artist', 'imagina-player' ) }
-									value={ item.artist ?? '' }
-									onChange={ ( value: string ) =>
-										patch( index, { artist: value } )
-									}
+							<div className="imgp-playlist-editor__actions">
+								<Button
+									size="small"
+									icon={ gear }
+									label={ __( 'Details', 'imagina-player' ) }
+									isPressed={ open === index }
+									onClick={ () => {
+										setOpen( open === index ? -1 : index );
+										setTyped( '' );
+									} }
 								/>
-								<div className="imgp-editor__media-picker">
-									<MediaUploadCheck>
-										<MediaUpload
-											allowedTypes={ [ 'image' ] }
-											onSelect={ ( media: {
-												url?: string;
-												sizes?: Record<
-													string,
-													{ url?: string }
-												>;
-											} ) =>
-												patch( index, {
-													thumbnail:
-														media.sizes?.medium
-															?.url ??
-														media.url ??
-														'',
-												} )
-											}
-											render={ ( {
-												open: choose,
-											}: {
-												open: () => void;
-											} ) => (
-												<Button
-													variant="secondary"
-													size="small"
-													onClick={ choose }
-												>
-													{ item.thumbnail
-														? __(
-																'Replace cover',
-																'imagina-player'
-														  )
-														: __(
-																'Choose a cover',
-																'imagina-player'
-														  ) }
-												</Button>
-											) }
-										/>
-									</MediaUploadCheck>
-									{ item.thumbnail && (
-										<Button
-											variant="tertiary"
-											size="small"
-											isDestructive
-											onClick={ () =>
-												patch( index, {
-													thumbnail: '',
-												} )
-											}
-										>
-											{ __(
-												'Remove cover',
-												'imagina-player'
-											) }
-										</Button>
+								<Button
+									size="small"
+									icon={ up }
+									label={ __( 'Move up', 'imagina-player' ) }
+									disabled={ 0 === index }
+									onClick={ () => move( index, -1 ) }
+								/>
+								<Button
+									size="small"
+									icon={ down }
+									label={ __(
+										'Move down',
+										'imagina-player'
 									) }
-								</div>
-								{ ! item.id && (
-									<>
-										<TextControl
-											__nextHasNoMarginBottom
-											label={ __(
-												'Address',
-												'imagina-player'
-											) }
-											value={ item.src ?? '' }
-											onChange={ ( value: string ) =>
-												patch( index, { src: value } )
-											}
-										/>
-										<TextControl
-											__nextHasNoMarginBottom
-											label={ __(
-												'Length',
-												'imagina-player'
-											) }
-											help={ __(
-												'As in 3:14. Files from the media library know their own.',
-												'imagina-player'
-											) }
-											placeholder="3:14"
-											value={
-												typed ||
-												clock( item.duration ?? 0 )
-											}
-											onChange={ ( value: string ) => {
-												setTyped( value );
-												patch( index, {
-													duration: seconds( value ),
-												} );
-											} }
-										/>
-									</>
-								) }
-								<Texts
-									item={ item }
-									onChange={ ( next ) =>
-										patch( index, next )
-									}
+									disabled={ index === items.length - 1 }
+									onClick={ () => move( index, 1 ) }
 								/>
+								<Button
+									size="small"
+									isDestructive
+									variant="tertiary"
+									onClick={ () =>
+										replace(
+											items.filter(
+												( _x, i ) => i !== index
+											)
+										)
+									}
+								>
+									{ __( 'Remove', 'imagina-player' ) }
+								</Button>
 							</div>
-						) }
-					</li>
-				) ) }
-			</ol>
+
+							{ open === index && (
+								<div className="imgp-playlist-editor__details">
+									<TextControl
+										__nextHasNoMarginBottom
+										label={ __(
+											'Artist',
+											'imagina-player'
+										) }
+										value={ item.artist ?? '' }
+										onChange={ ( value: string ) =>
+											patch( index, { artist: value } )
+										}
+									/>
+									<div className="imgp-editor__media-picker">
+										<MediaUploadCheck>
+											<MediaUpload
+												allowedTypes={ [ 'image' ] }
+												onSelect={ ( media: {
+													url?: string;
+													sizes?: Record<
+														string,
+														{ url?: string }
+													>;
+												} ) =>
+													patch( index, {
+														thumbnail:
+															media.sizes?.medium
+																?.url ??
+															media.url ??
+															'',
+													} )
+												}
+												render={ ( {
+													open: choose,
+												}: {
+													open: () => void;
+												} ) => (
+													<Button
+														variant="secondary"
+														size="small"
+														onClick={ choose }
+													>
+														{ item.thumbnail
+															? __(
+																	'Replace cover',
+																	'imagina-player'
+															  )
+															: __(
+																	'Choose a cover',
+																	'imagina-player'
+															  ) }
+													</Button>
+												) }
+											/>
+										</MediaUploadCheck>
+										{ item.thumbnail && (
+											<Button
+												variant="tertiary"
+												size="small"
+												isDestructive
+												onClick={ () =>
+													patch( index, {
+														thumbnail: '',
+													} )
+												}
+											>
+												{ __(
+													'Remove cover',
+													'imagina-player'
+												) }
+											</Button>
+										) }
+									</div>
+									{ ! item.id && (
+										<>
+											<TextControl
+												__nextHasNoMarginBottom
+												label={ __(
+													'Address',
+													'imagina-player'
+												) }
+												value={ item.src ?? '' }
+												onChange={ ( value: string ) =>
+													patch( index, {
+														src: value,
+													} )
+												}
+											/>
+											<TextControl
+												__nextHasNoMarginBottom
+												label={ __(
+													'Length',
+													'imagina-player'
+												) }
+												help={ __(
+													'As in 3:14. Files from the media library know their own.',
+													'imagina-player'
+												) }
+												placeholder="3:14"
+												value={
+													typed ||
+													clock( item.duration ?? 0 )
+												}
+												onChange={ (
+													value: string
+												) => {
+													setTyped( value );
+													patch( index, {
+														duration:
+															seconds( value ),
+													} );
+												} }
+											/>
+										</>
+									) }
+									<Texts
+										item={ item }
+										onChange={ ( next ) =>
+											patch( index, next )
+										}
+									/>
+								</div>
+							) }
+						</li>
+					) ) }
+				</ol>
+			) }
 		</div>
 	);
 }

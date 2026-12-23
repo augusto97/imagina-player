@@ -158,11 +158,16 @@ function imagina_player_uninstall_site(): void {
 		'imagina_player_vault_unwatched',
 		// Which files have been asked for a waveform.
 		'imagina_player_peaks_asked',
+		// Which pages carry a list that fills itself.
+		'imagina_player_list_pages',
 	) as $option ) {
 		delete_option( $option );
 	}
 
 	delete_site_transient( 'imgp_update' );
+
+	// The covers of other sites' feeds.
+	ImaginaPlayer\Playlist\Covers::forget_all();
 
 	// Waveforms cached against attachments.
 	delete_post_meta_by_key( '_imagina_player_peaks' );

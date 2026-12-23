@@ -24,6 +24,8 @@ export interface EditorData {
 	assetUrl: string;
 	/** Those pieces, to be written into the preview frame with the script. */
 	frontendChunks: string[];
+	/** The kinds of post a list can fill itself with. */
+	postTypes?: Array< { value: string; label: string } >;
 	/** A transcription service is set up for "Transcribe automatically". */
 	transcription?: boolean;
 }

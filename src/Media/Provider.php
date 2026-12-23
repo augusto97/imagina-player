@@ -251,6 +251,15 @@ final class Provider {
 		return '';
 	}
 
+	/** The address of its own page, which is the one people paste. */
+	public function watch_url(): string {
+		return match ( $this->name ) {
+			'youtube' => 'https://www.youtube.com/watch?v=' . rawurlencode( $this->id ),
+			'vimeo'   => 'https://vimeo.com/' . rawurlencode( $this->id ) . ( '' === $this->hash ? '' : '/' . rawurlencode( $this->hash ) ),
+			default   => '',
+		};
+	}
+
 	/** How the provider is named to a person. */
 	public function label(): string {
 		return array(

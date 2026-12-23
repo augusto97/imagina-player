@@ -91,6 +91,7 @@ export interface SettingsPayload {
 		show_speed: boolean;
 		big_play: boolean;
 		block_download: boolean;
+		schema: boolean;
 		/** Load YouTube from the domain that sets no cookie before playback. */
 		provider_privacy: boolean;
 		/** Hide the provider's own interface on a video hosted elsewhere. */

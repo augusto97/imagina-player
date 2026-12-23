@@ -150,6 +150,8 @@ final class Settings {
 				// The browser's own download button, "Save video as" and casting
 				// the raw file. Off by default, since that is the point.
 				'block_download'  => true,
+				// What search engines are told about a page's videos.
+				'schema'          => true,
 				'caption_size'    => 'medium',
 				'caption_bg'      => 'solid',
 				// The control bar over the picture, and the subtitle text.

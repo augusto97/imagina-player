@@ -26,6 +26,8 @@ use ImaginaPlayer\Player\Attributes;
 use ImaginaPlayer\Player\Config;
 use ImaginaPlayer\Player\CourseProgress;
 use ImaginaPlayer\Player\Skins;
+use ImaginaPlayer\Playlist\Automatic;
+use ImaginaPlayer\Playlist\Feed;
 use ImaginaPlayer\Protection\ProtectedMedia;
 use ImaginaPlayer\Protection\Vault;
 use ImaginaPlayer\Settings;
@@ -63,16 +65,22 @@ final class PlaylistRenderer {
 	 * @param array<string, mixed> $atts Raw block attributes.
 	 */
 	public function render( array $atts ): string {
-		$first = (array) ( ( (array) ( $atts['items'] ?? array() ) )[0] ?? array() );
+		$rules = array_flip( array( 'accessRule', 'accessIds', 'accessMessage', 'accessButton', 'accessUrl' ) );
+		$first = Automatic::is( $atts ) ? array() : (array) ( ( (array) ( $atts['items'] ?? array() ) )[0] ?? array() );
 		$mark  = Sighting::mark(
 			array(
 				'src'          => (string) ( $first['src'] ?? '' ),
 				'attachmentId' => (int) ( $first['id'] ?? 0 ),
-			)
+			) + array_intersect_key( $atts, $rules )
 		);
 
 		if ( null !== $mark ) {
 			return $mark;
+		}
+
+		// Filled with what there is today, from here on it is any other list.
+		if ( Automatic::is( $atts ) ) {
+			$atts['items'] = Automatic::items( $atts );
 		}
 
 		/*
@@ -81,8 +89,8 @@ final class PlaylistRenderer {
 		 * address: every item was a link to its file.
 		 */
 		$access  = array_intersect_key(
-			Attributes::sanitize( $atts ),
-			array_flip( array( 'accessRule', 'accessIds', 'accessMessage', 'accessButton', 'accessUrl' ) )
+			Attributes::sanitize( array_intersect_key( $atts, $rules ) ),
+			$rules
 		);
 		$allowed = Access::allows( $access );
 
@@ -104,8 +112,9 @@ final class PlaylistRenderer {
 		$items = self::sanitize_items( (array) ( $atts['items'] ?? array() ) );
 
 		if ( array() === $items ) {
-			return '<div class="imgp imgp--empty"><p>'
-				. esc_html__( 'Imagina Player: this playlist has no tracks yet.', 'imagina-player' )
+			// To whoever can do something about it, as an empty player does.
+			return ! current_user_can( 'edit_posts' ) ? '' : '<div class="imgp imgp--empty"><p>'
+				. esc_html( self::empty_note( $atts ) )
 				. '</p></div>';
 		}
 
@@ -157,7 +166,8 @@ final class PlaylistRenderer {
 		 */
 		$player = $this->player->for_list(
 			array() !== array_filter( array_column( $items, 'tracks' ) ),
-			array() !== array_filter( array_column( $items, 'chapters' ) )
+			array() !== array_filter( array_column( $items, 'chapters' ) ),
+			(float) $first['duration']
 		)->render(
 			array(
 				'src'          => $first['src'],
@@ -173,6 +183,10 @@ final class PlaylistRenderer {
 			// A course remembers where each lesson stopped, whatever its
 			// preset says.
 			+ ( $course ? array( 'rememberPosition' => 'yes' ) : array() )
+			// A podcast's server counts who asks for its files, and the feed
+			// has already said how long this one is: nothing to ask until
+			// somebody plays it.
+			+ ( Automatic::FEED === ( $atts['source'] ?? '' ) && $first['duration'] > 0 ? array( 'preload' => 'none' ) : array() )
 			// As it was written, for the note an author gets about a rule
 			// there is no such thing as.
 			+ array( 'accessRule' => (string) ( $atts['accessRule'] ?? '' ) )
@@ -329,6 +343,22 @@ final class PlaylistRenderer {
 	}
 
 	/**
+	 * Why there is nothing in it.
+	 *
+	 * @param array<string, mixed> $atts Raw block attributes.
+	 */
+	private static function empty_note( array $atts ): string {
+		$ask     = Automatic::sanitize( $atts );
+		$trouble = Automatic::FEED === $ask['source'] ? Feed::trouble( $ask['feed'], $ask['order'] ) : '';
+
+		return match ( true ) {
+			'' !== $trouble                    => 'Imagina Player: ' . $trouble,
+			Automatic::POSTS === $ask['source'] => __( 'Imagina Player: none of the posts chosen for this playlist has a player everybody can see yet.', 'imagina-player' ),
+			default                            => __( 'Imagina Player: this playlist has no tracks yet.', 'imagina-player' ),
+		};
+	}
+
+	/**
 	 * What the runtime needs to swap a track in.
 	 *
 	 * Peaks travel with the item when the server already has them measured: the
@@ -401,8 +431,10 @@ final class PlaylistRenderer {
 	 *
 	 * A video item wants a picture in the list whether or not the author gave
 	 * it one: the poster a provider serves, or the cover an upload carries.
-	 * An upload also knows its own length. The player resolves all of this
-	 * for the one it shows; the list needs it for every item.
+	 * An upload also knows its own length and what it is called, and a list
+	 * of nothing but numbers or addresses had rows with no name. The player
+	 * resolves all of this for the one it shows; the list needs it for every
+	 * item.
 	 *
 	 * @param array<string, mixed> $item Sanitised item.
 	 * @return array<string, mixed>
@@ -413,7 +445,9 @@ final class PlaylistRenderer {
 				'src'          => $item['src'],
 				'attachmentId' => $item['id'],
 				'title'        => $item['title'],
+				'artist'       => $item['artist'],
 				'thumbnail'    => $item['thumbnail'],
+				'poster'       => $item['poster'],
 			)
 		);
 
@@ -427,6 +461,8 @@ final class PlaylistRenderer {
 		return array_merge(
 			$item,
 			array(
+				'title'        => $track->title,
+				'artist'       => $track->artist,
 				'video'        => $track->is_video(),
 				'stream'       => $track->is_stream(),
 				'poster'       => $track->poster,
@@ -471,7 +507,7 @@ final class PlaylistRenderer {
 
 	/**
 	 * @param array<int, mixed> $items Raw items.
-	 * @return array<int, array{id: int, src: string, title: string, artist: string, thumbnail: string, duration: float, tracks: array<int, array<string, mixed>>, chapters: array<int, array<string, mixed>>}>
+	 * @return array<int, array{id: int, src: string, title: string, artist: string, thumbnail: string, poster: string, duration: float, tracks: array<int, array<string, mixed>>, chapters: array<int, array<string, mixed>>}>
 	 */
 	public static function sanitize_items( array $items ): array {
 		$clean = array();
@@ -524,6 +560,9 @@ final class PlaylistRenderer {
 				'title'     => sanitize_text_field( (string) ( $item['title'] ?? '' ) ),
 				'artist'    => sanitize_text_field( (string) ( $item['artist'] ?? '' ) ),
 				'thumbnail' => Attributes::sanitize_media_url( (string) ( $item['thumbnail'] ?? '' ) ),
+				// Only a list that fills itself has one: the post's picture,
+				// at the size of a player rather than of a row.
+				'poster'    => Attributes::sanitize_media_url( (string) ( $item['poster'] ?? '' ) ),
 				'duration'  => max( 0.0, (float) ( $item['duration'] ?? 0 ) ),
 				'tracks'    => Attributes::sanitize_tracks( (array) ( $item['tracks'] ?? array() ) ),
 				'chapters'  => Attributes::sanitize_chapters( (array) ( $item['chapters'] ?? array() ) ),

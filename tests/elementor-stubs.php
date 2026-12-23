@@ -15,6 +15,7 @@ class Controls_Manager {
 	const NUMBER   = 'number';
 	const TEXTAREA = 'textarea';
 	const SELECT   = 'select';
+	const SELECT2  = 'select2';
 	const SWITCHER = 'switcher';
 	const HEADING  = 'heading';
 	const COLOR    = 'color';

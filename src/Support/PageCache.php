@@ -49,4 +49,54 @@ final class PageCache {
 		/** Fires when pages kept in a cache should be let go, for one not listed above. */
 		do_action( 'imagina_player_clear_page_cache' );
 	}
+
+	/** One page's functions, called with its number. */
+	private const PAGE_FUNCTIONS = array(
+		'rocket_clean_post',           // WP Rocket.
+		'wpsc_delete_post_cache',      // WP Super Cache.
+		'w3tc_flush_post',             // W3 Total Cache.
+		'wpfc_clear_post_cache_by_id', // WP Fastest Cache.
+	);
+
+	private const PAGE_ACTIONS = array(
+		'litespeed_purge_post',                   // LiteSpeed Cache.
+		'cache_enabler_clear_page_cache_by_post', // Cache Enabler.
+		'wphb_clear_page_cache',                  // Hummingbird.
+	);
+
+	/**
+	 * Let go of one page, because something it shows has changed elsewhere.
+	 *
+	 * @param int $post_id The page.
+	 */
+	public static function forget( int $post_id ): void {
+		$url = (string) get_permalink( $post_id );
+
+		if ( '' === $url ) {
+			return;
+		}
+
+		foreach ( self::PAGE_FUNCTIONS as $clear ) {
+			if ( function_exists( $clear ) ) {
+				$clear( $post_id );
+			}
+		}
+
+		// SiteGround asks for the address instead.
+		if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+			sg_cachepress_purge_cache( $url );
+		}
+
+		foreach ( self::PAGE_ACTIONS as $action ) {
+			do_action( $action, $post_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- theirs, not ours.
+		}
+
+		// Breeze has no way to let go of only one.
+		if ( has_action( 'breeze_clear_all_cache' ) ) {
+			do_action( 'breeze_clear_all_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- theirs, not ours.
+		}
+
+		/** Fires when one page kept in a cache should be let go, for a cache not listed above. */
+		do_action( 'imagina_player_forget_page', $post_id, $url );
+	}
 }
