@@ -231,7 +231,7 @@ if ( '' === $node ) {
 	} else {
 		file_put_contents(
 			$script,
-			"import { identify, placement } from '" . $compiled . "';\n"
+			"import { identify, isRefused, placement } from '" . $compiled . "';\n"
 			. 'const cases = ' . wp_json_encode( $cases ) . ";\n"
 			. "const out = {};\n"
 			. "const where = {};\n"
@@ -241,6 +241,12 @@ if ( '' === $node ) {
 			. "  hls: placement('https://cdn.example.com/live.m3u8'),"
 			. "  audio: placement('https://cdn.example.com/track.mp3'),"
 			. "  empty: placement('   ')"
+			. "}, refused: {"
+			. "  station: isRefused(' http://radio.example.com:8000/live', 'https://example.com/wp-admin/post.php'),"
+			. "  secure: isRefused('https://radio.example.com/live', 'https://example.com/'),"
+			. "  own: isRefused('http://example.com/a.mp3', 'https://example.com/'),"
+			. "  plain: isRefused('http://radio.example.com/live', 'http://example.com/'),"
+			. "  words: isRefused('radio', 'https://example.com/')"
 			. "} }));\n"
 		);
 
@@ -251,6 +257,14 @@ if ( '' === $node ) {
 		if ( ! is_array( $js ) ) {
 			check( 'the editor copy ran', false, trim( $raw ) );
 		} else {
+			echo PHP_EOL . '# An address without the s' . PHP_EOL;
+
+			$refused = (array) ( $parsed['refused'] ?? array() );
+
+			check( 'a station over http is warned about on a site with https', true === ( $refused['station'] ?? null ) );
+			check( 'one over https is not, nor the site’s own files', false === ( $refused['secure'] ?? null ) && false === ( $refused['own'] ?? null ) );
+			check( 'nor any on a site without it, nor what is not an address', false === ( $refused['plain'] ?? null ) && false === ( $refused['words'] ?? null ) );
+
 			echo PHP_EOL . '# Where the editor is allowed to say it' . PHP_EOL;
 
 			/*

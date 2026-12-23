@@ -2,7 +2,7 @@
 # This file is distributed under the same licence as the Imagina Player plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Imagina Player 1.60.0\n"
+"Project-Id-Version: Imagina Player 1.61.0\n"
 "Report-Msgid-Bugs-To: https://github.com/augusto97/imagina-player\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,7 +23,7 @@ msgid "%1$d of %2$d generated."
 msgstr ""
 
 #. translators: 1: lessons watched, 2: lessons in the course.
-#: src/Assets.php:303
+#: src/Assets.php:304
 #: src/Render/PlaylistRenderer.php:231
 msgid "%1$d of %2$d watched"
 msgstr ""
@@ -101,12 +101,12 @@ msgid "%d in total"
 msgstr ""
 
 #. translators: %d: minutes
-#: src/Assets.php:309
+#: src/Assets.php:310
 msgid "%d min left"
 msgstr ""
 
 #. translators: %d: minutes
-#: src/Assets.php:311
+#: src/Assets.php:312
 msgid "%d minutes"
 msgstr ""
 
@@ -202,7 +202,7 @@ msgstr ""
 msgid "7 days"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2205
+#: assets/src/editor/edit.tsx:2222
 msgid "A WebVTT storyboard, which most video tools can export. It shows a still where the pointer is on the seek bar. Nothing is downloaded until a visitor actually drags it."
 msgstr ""
 
@@ -247,7 +247,7 @@ msgstr ""
 msgid "A link with no token is refused"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1338
+#: assets/src/editor/edit.tsx:1347
 #: src/Integrations/Elementor/VideoWidget.php:170
 msgid "A logo in a corner of the picture. It makes a copy traceable; it does not stop one being made."
 msgstr ""
@@ -256,7 +256,7 @@ msgstr ""
 msgid "A note to yourself about when to use this preset."
 msgstr ""
 
-#: assets/src/editor/source-notice.tsx:97
+#: assets/src/editor/source-notice.tsx:116
 msgid "A page or a channel is not a video. For YouTube the address of a single video is the one with watch?v= in it, or a youtu.be link."
 msgstr ""
 
@@ -277,7 +277,7 @@ msgid "A short summary of the lesson. The transcript under the video lets a stud
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1558
-#: assets/src/editor/edit.tsx:2131
+#: assets/src/editor/edit.tsx:2148
 msgid "A solid band reads over any footage. A shadow is lighter but struggles over a bright, busy shot."
 msgstr ""
 
@@ -329,7 +329,7 @@ msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:543
 #: assets/src/admin/panels.tsx:1658
-#: assets/src/editor/edit.tsx:1618
+#: assets/src/editor/edit.tsx:1627
 msgid "Accent"
 msgstr ""
 
@@ -341,7 +341,7 @@ msgstr ""
 msgid "Account → Extras → API keys. It ends in the data centre, such as -us21."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2481
+#: assets/src/editor/edit.tsx:2498
 #: src/Integrations/Elementor/PlayerWidget.php:404
 msgid "Across (percent from the left)"
 msgstr ""
@@ -366,7 +366,7 @@ msgstr ""
 msgid "Add a soundtrack"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2748
+#: assets/src/editor/edit.tsx:2765
 msgid "Add an overlay"
 msgstr ""
 
@@ -407,7 +407,7 @@ msgstr ""
 msgid "Adds a barrier to forwarding, but a listener moving from Wi-Fi to mobile needs a fresh link."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:396
+#: assets/src/editor/edit.tsx:397
 msgid "Adds a small × to put it away."
 msgstr ""
 
@@ -428,11 +428,11 @@ msgstr ""
 msgid "Also removes “Save video as” and casting the raw file to a device. It has no effect on a player that deliberately offers a download."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2781
+#: assets/src/editor/edit.tsx:2798
 msgid "Also removes “Save video as” and casting the raw file. It has no effect on a player that deliberately offers a download."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2543
+#: assets/src/editor/edit.tsx:2560
 msgid "Alternative text"
 msgstr ""
 
@@ -456,7 +456,7 @@ msgstr ""
 msgid "Another language for the same video: an audio file as long as the video, played in step with the picture in place of its own sound. The viewer picks it in the settings menu."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2386
+#: assets/src/editor/edit.tsx:2403
 msgid "Any shortcode another plugin provides — a form, a button, a countdown. It runs when the page is shown."
 msgstr ""
 
@@ -472,20 +472,20 @@ msgstr ""
 msgid "Anyone who can open a page with the player can play the file. Links expire and cannot be shared for long, but nothing limits playback to members: give the player a rule under “Who can play it”, which its links obey too, turn on “Require a logged-in user”, or decide it per visitor with the imagina_player_can_stream filter."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1052
+#: assets/src/editor/edit.tsx:1061
 #: src/Integrations/Elementor/PlayerWidget.php:168
 msgid "Appearance"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2327
+#: assets/src/editor/edit.tsx:2344
 msgid "Appears at"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2280
+#: assets/src/editor/edit.tsx:2297
 msgid "Appears part-way through, under the player. A call to action and an email gate stop playback until answered or closed; a bar, a text, an image and a shortcode sit alongside it."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2276
+#: assets/src/editor/edit.tsx:2293
 msgid "Appears part-way through. A call to action and an email gate stop playback until answered or closed; a bar, a text, an image, a hotspot and a shortcode sit alongside it."
 msgstr ""
 
@@ -493,16 +493,16 @@ msgstr ""
 #: assets/src/admin/PresetsPanel.tsx:585
 #: assets/src/admin/panels.tsx:1039
 #: assets/src/admin/panels.tsx:1681
-#: assets/src/editor/edit.tsx:756
-#: assets/src/editor/edit.tsx:1717
+#: assets/src/editor/edit.tsx:761
+#: assets/src/editor/edit.tsx:1726
 #: assets/src/editor/playlist.tsx:491
 #: src/Integrations/Elementor/AudioWidget.php:63
-#: src/Integrations/Elementor/AudioWidget.php:131
+#: src/Integrations/Elementor/AudioWidget.php:179
 #: src/Integrations/Elementor/PlaylistWidget.php:50
 msgid "Artist"
 msgstr ""
 
-#: src/Rest/SettingsController.php:597
+#: src/Rest/SettingsController.php:598
 msgid "Artist name"
 msgstr ""
 
@@ -515,8 +515,16 @@ msgstr ""
 msgid "As it appears in the menu, such as 1080p."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:704
+#: assets/src/editor/station-panel.tsx:56
+msgid "As the button’s tooltip and on the screen of a locked phone. Stations on Icecast and SHOUTcast say it; one that does not shows nothing."
+msgstr ""
+
+#: assets/src/editor/edit.tsx:709
 msgid "Ask Vimeo again"
+msgstr ""
+
+#: assets/src/editor/source-notice.tsx:83
+msgid "Ask whoever runs the station or the server for its https:// address."
 msgstr ""
 
 #: src/Integrations/Elementor/VideoWidget.php:90
@@ -527,12 +535,12 @@ msgstr ""
 msgid "At"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1148
+#: assets/src/editor/edit.tsx:1157
 #: src/Integrations/Elementor/PlayerWidget.php:229
 msgid "At the end of the line"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1134
+#: assets/src/editor/edit.tsx:1143
 #: src/Integrations/Elementor/PlayerWidget.php:227
 msgid "At the start of the line"
 msgstr ""
@@ -546,7 +554,7 @@ msgid "Audience → Settings → Audience name and defaults."
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:188
-#: src/Assets.php:282
+#: src/Assets.php:283
 #: src/Integrations/Elementor/AudioWidget.php:55
 msgid "Audio"
 msgstr ""
@@ -562,8 +570,8 @@ msgid "Audio files often carry their own artwork, and WordPress pulls it out whe
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:423
-#: assets/src/editor/edit.tsx:1898
-#: src/Assets.php:281
+#: assets/src/editor/edit.tsx:1907
+#: src/Assets.php:282
 msgid "Auto"
 msgstr ""
 
@@ -575,13 +583,13 @@ msgstr ""
 msgid "Automatic transcription"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1822
+#: assets/src/editor/edit.tsx:1831
 #: src/Integrations/Elementor/AudioWidget.php:88
 #: src/Integrations/Elementor/VideoWidget.php:97
 msgid "Autoplay"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1858
+#: assets/src/editor/edit.tsx:1867
 msgid "Autoplay is on but the sound is not muted, so no browser will start this by itself. It will show its play button instead."
 msgstr ""
 
@@ -590,7 +598,7 @@ msgstr ""
 msgid "Average watched"
 msgstr ""
 
-#: src/Assets.php:301
+#: src/Assets.php:302
 msgid "Back"
 msgstr ""
 
@@ -598,7 +606,12 @@ msgstr ""
 msgid "Background"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:274
+#: assets/src/editor/station-panel.tsx:68
+#: src/Integrations/Elementor/AudioWidget.php:122
+msgid "Backup address"
+msgstr ""
+
+#: assets/src/editor/edit.tsx:275
 msgid "Bar (does not stop playback)"
 msgstr ""
 
@@ -629,8 +642,13 @@ msgid "Behaviour"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1556
-#: assets/src/editor/edit.tsx:2127
+#: assets/src/editor/edit.tsx:2144
 msgid "Behind the subtitles"
+msgstr ""
+
+#: assets/src/editor/station-panel.tsx:60
+#: src/Integrations/Elementor/AudioWidget.php:114
+msgid "Beside “Live” and on the screen of a locked phone. Stations on Icecast and SHOUTcast say it; one that does not shows nothing."
 msgstr ""
 
 #. translators: 1: the smallest value, 2: the largest.
@@ -642,42 +660,42 @@ msgstr ""
 msgid "Big play button over the picture"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2777
+#: assets/src/editor/edit.tsx:2794
 #: src/Integrations/Elementor/VideoWidget.php:288
 msgid "Block the browser download"
 msgstr ""
 
 #. translators: %d: minutes
-#: src/Assets.php:312
+#: src/Assets.php:313
 msgid "Bookmark this moment"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:314
+#: src/Assets.php:315
 msgid "Bookmarked at %s"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:315
+#: src/Assets.php:316
 msgid "Bookmarks"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:336
+#: assets/src/editor/edit.tsx:337
 #: src/Integrations/Elementor/PlayerWidget.php:421
 msgid "Bottom"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:522
-#: assets/src/editor/edit.tsx:335
-#: assets/src/editor/edit.tsx:344
+#: assets/src/editor/edit.tsx:336
+#: assets/src/editor/edit.tsx:345
 #: src/Integrations/Elementor/PlayerWidget.php:420
 #: src/Integrations/Elementor/VideoWidget.php:182
 msgid "Bottom left"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:529
-#: assets/src/editor/edit.tsx:337
-#: assets/src/editor/edit.tsx:345
+#: assets/src/editor/edit.tsx:338
+#: assets/src/editor/edit.tsx:346
 #: src/Integrations/Elementor/PlayerWidget.php:422
 #: src/Integrations/Elementor/VideoWidget.php:183
 msgid "Bottom right"
@@ -703,7 +721,7 @@ msgstr ""
 msgid "Browsers allow it only when muted."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1828
+#: assets/src/editor/edit.tsx:1837
 msgid "Browsers only allow autoplay when the player is muted."
 msgstr ""
 
@@ -711,42 +729,47 @@ msgstr ""
 msgid "Builds waveforms for every audio and video file that does not have one yet, without waiting for scheduled tasks."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1584
+#: assets/src/editor/edit.tsx:1593
 #: src/Integrations/Elementor/PlayerWidget.php:282
 msgid "Button background"
 msgstr ""
 
 #: assets/src/editor/access-panel.tsx:113
-#: assets/src/editor/edit.tsx:2582
+#: assets/src/editor/edit.tsx:2599
 #: src/Integrations/Elementor/PlayerWidget.php:429
 #: src/Integrations/Elementor/PlayerWidget.php:546
 msgid "Button label"
 msgstr ""
 
 #: assets/src/editor/access-panel.tsx:121
-#: assets/src/editor/edit.tsx:2664
+#: assets/src/editor/edit.tsx:2681
 #: src/Integrations/Elementor/PlayerWidget.php:547
 msgid "Button links to"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1118
+#: assets/src/editor/edit.tsx:1127
 #: src/Integrations/Elementor/PlayerWidget.php:223
 msgid "Button position"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1091
+#: assets/src/editor/edit.tsx:1100
 #: src/Integrations/Elementor/PlayerWidget.php:208
 msgid "Button size"
 msgstr ""
 
+#: assets/src/editor/station-panel.tsx:82
+#: src/Integrations/Elementor/AudioWidget.php:133
+msgid "Button to listen in a small window"
+msgstr ""
+
 #: assets/src/admin/PresetsPanel.tsx:594
 #: assets/src/admin/panels.tsx:1688
-#: assets/src/editor/edit.tsx:1698
+#: assets/src/editor/edit.tsx:1707
 msgid "Buttons"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1482
-#: assets/src/editor/edit.tsx:1662
+#: assets/src/editor/edit.tsx:1671
 msgid "Buttons and times"
 msgstr ""
 
@@ -754,11 +777,11 @@ msgstr ""
 msgid "Buy it"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:270
+#: assets/src/editor/edit.tsx:271
 msgid "Call to action (stops playback)"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2698
+#: assets/src/editor/edit.tsx:2715
 msgid "Can be closed"
 msgstr ""
 
@@ -778,12 +801,12 @@ msgstr ""
 msgid "Card with cover"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:333
+#: assets/src/editor/edit.tsx:334
 #: src/Integrations/Elementor/PlayerWidget.php:418
 msgid "Centre"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1141
+#: assets/src/editor/edit.tsx:1150
 #: src/Integrations/Elementor/PlayerWidget.php:228
 msgid "Centred"
 msgstr ""
@@ -792,7 +815,7 @@ msgstr ""
 msgid "Certain roles"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2431
+#: assets/src/editor/edit.tsx:2448
 msgid "Change image"
 msgstr ""
 
@@ -802,22 +825,22 @@ msgstr ""
 #: src/Integrations/Elementor/PlayerWidget.php:505
 #: src/Integrations/Elementor/PlaylistWidget.php:54
 #: src/Integrations/Elementor/VideoWidget.php:278
-#: src/Render/PlayerRenderer.php:801
-#: src/Render/PlayerRenderer.php:1117
-#: src/Render/PlayerRenderer.php:1521
+#: src/Render/PlayerRenderer.php:835
+#: src/Render/PlayerRenderer.php:1151
+#: src/Render/PlayerRenderer.php:1555
 msgid "Chapters"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2183
+#: assets/src/editor/edit.tsx:2200
 msgid "Chapters and previews"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2057
+#: assets/src/editor/edit.tsx:2074
 msgid "Chapters are listed under the player, and marked on its bar. Times can be written as 90, 1:30 or 0:01:30."
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1292
-#: assets/src/editor/edit.tsx:78
+#: assets/src/editor/edit.tsx:79
 msgid "Chapters button"
 msgstr ""
 
@@ -846,13 +869,13 @@ msgstr ""
 msgid "Choose a logo"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2240
+#: assets/src/editor/edit.tsx:2257
 msgid "Choose a storyboard file"
 msgstr ""
 
 #: assets/src/admin/controls.tsx:488
-#: assets/src/editor/edit.tsx:1390
-#: assets/src/editor/edit.tsx:2435
+#: assets/src/editor/edit.tsx:1399
+#: assets/src/editor/edit.tsx:2452
 msgid "Choose an image"
 msgstr ""
 
@@ -861,9 +884,9 @@ msgstr ""
 msgid "Choose file"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:833
-#: assets/src/editor/edit.tsx:932
-#: assets/src/editor/edit.tsx:1023
+#: assets/src/editor/edit.tsx:838
+#: assets/src/editor/edit.tsx:937
+#: assets/src/editor/edit.tsx:1031
 msgid "Choose from media library"
 msgstr ""
 
@@ -871,31 +894,31 @@ msgstr ""
 msgid "Choose several files from your media library, or start from one address. They play in the order you pick them, and you can reorder them and add more afterwards."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1168
+#: assets/src/editor/edit.tsx:1177
 #: src/Integrations/Elementor/PlayerWidget.php:242
 msgid "Circle"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1166
-#: assets/src/editor/edit.tsx:401
+#: assets/src/editor/edit.tsx:402
 msgid "Classic (4:3)"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:316
+#: src/Assets.php:317
 msgid "Clear bookmarks"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:677
+#: assets/src/editor/edit.tsx:682
 msgid "Clear them"
 msgstr ""
 
-#: src/Assets.php:288
+#: src/Assets.php:289
 msgid "Clip link copied"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1333
-#: src/Render/PlayerRenderer.php:1466
+#: src/Render/PlayerRenderer.php:1367
+#: src/Render/PlayerRenderer.php:1500
 msgid "Close"
 msgstr ""
 
@@ -908,7 +931,7 @@ msgstr ""
 msgid "Colours and subtitles"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1572
+#: assets/src/editor/edit.tsx:1581
 msgid "Colours left unset come from the preset, or from the site settings."
 msgstr ""
 
@@ -936,14 +959,14 @@ msgid "Consent text"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1472
-#: assets/src/editor/edit.tsx:1651
+#: assets/src/editor/edit.tsx:1660
 msgid "Control bar"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:211
 #: assets/src/admin/panels.tsx:1223
-#: assets/src/editor/edit.tsx:1754
-#: src/Integrations/Elementor/AudioWidget.php:103
+#: assets/src/editor/edit.tsx:1763
+#: src/Integrations/Elementor/AudioWidget.php:151
 #: src/Integrations/Elementor/VideoWidget.php:112
 msgid "Controls"
 msgstr ""
@@ -956,12 +979,12 @@ msgstr ""
 msgid "Controls over the picture, fading out while it plays. What most video players do."
 msgstr ""
 
-#: src/Assets.php:287
+#: src/Assets.php:288
 msgid "Copy clip link"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:317
+#: src/Assets.php:318
 msgid "Copy link to this moment"
 msgstr ""
 
@@ -1004,7 +1027,7 @@ msgid "Course with its lessons"
 msgstr ""
 
 #: src/Integrations/Elementor/AudioWidget.php:72
-#: src/Integrations/Elementor/AudioWidget.php:133
+#: src/Integrations/Elementor/AudioWidget.php:181
 msgid "Cover art"
 msgstr ""
 
@@ -1013,11 +1036,11 @@ msgid "Cover art alongside the waveform and the controls."
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:306
-#: assets/src/editor/edit.tsx:862
+#: assets/src/editor/edit.tsx:867
 msgid "Cover image"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:881
+#: assets/src/editor/edit.tsx:886
 msgid "Cover image URL"
 msgstr ""
 
@@ -1026,7 +1049,7 @@ msgid "Creates the contact, or updates it, and adds it to the lists given."
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1196
-#: assets/src/editor/edit.tsx:1312
+#: assets/src/editor/edit.tsx:1321
 #: src/Integrations/Elementor/VideoWidget.php:134
 msgid "Crop to fill"
 msgstr ""
@@ -1035,7 +1058,7 @@ msgstr ""
 msgid "Crop to fill cuts the edges to fill the box. Show all of it shows the whole image and lets the black show through."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1293
+#: assets/src/editor/edit.tsx:1302
 msgid "Crop to fill, or show the whole image and let the black show through."
 msgstr ""
 
@@ -1056,11 +1079,11 @@ msgstr ""
 msgid "Date (UTC)"
 msgstr ""
 
-#: assets/src/admin/StatsPanel.tsx:937
+#: assets/src/admin/StatsPanel.tsx:949
 msgid "Days older than this are deleted once a day."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:123
+#: assets/src/editor/edit.tsx:124
 #: assets/src/editor/playlist.tsx:84
 #: src/Settings.php:53
 msgid "Default"
@@ -1102,7 +1125,7 @@ msgid "Details"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:322
+#: src/Assets.php:323
 msgid "Dismiss"
 msgstr ""
 
@@ -1111,18 +1134,18 @@ msgstr ""
 msgid "Double opt-in: they confirm by email before they are added"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2496
+#: assets/src/editor/edit.tsx:2513
 #: src/Integrations/Elementor/PlayerWidget.php:405
 msgid "Down (percent from the top)"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:349
-#: src/Integrations/Elementor/AudioWidget.php:143
-#: src/Render/PlayerRenderer.php:2012
+#: src/Integrations/Elementor/AudioWidget.php:191
+#: src/Render/PlayerRenderer.php:2046
 msgid "Download"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:985
+#: assets/src/editor/edit.tsx:991
 msgid "Download URL"
 msgstr ""
 
@@ -1131,7 +1154,7 @@ msgstr ""
 msgid "Download as CSV"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:961
+#: assets/src/editor/edit.tsx:967
 #: src/Integrations/Elementor/AudioWidget.php:81
 msgid "Download file"
 msgstr ""
@@ -1160,7 +1183,7 @@ msgstr ""
 msgid "Earlier episodes"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1231
+#: assets/src/editor/edit.tsx:1240
 msgid "Edit presets"
 msgstr ""
 
@@ -1169,7 +1192,7 @@ msgid "Edit tracks"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1256
-#: assets/src/editor/edit.tsx:73
+#: assets/src/editor/edit.tsx:74
 msgid "Elapsed and total time"
 msgstr ""
 
@@ -1178,11 +1201,11 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1277
+#: src/Render/PlayerRenderer.php:1311
 msgid "Email address"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:276
+#: assets/src/editor/edit.tsx:277
 #: src/Integrations/Elementor/PlayerWidget.php:388
 msgid "Email gate"
 msgstr ""
@@ -1196,12 +1219,12 @@ msgid "Emails given to players"
 msgstr ""
 
 #. translators: %s: the title the file itself carries.
-#: assets/src/editor/edit.tsx:743
-#: assets/src/editor/edit.tsx:767
+#: assets/src/editor/edit.tsx:748
+#: assets/src/editor/edit.tsx:772
 msgid "Empty shows “%s”, taken from the file."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1248
+#: assets/src/editor/edit.tsx:1257
 msgid "Empty uses the preset. Rounds the picture, the bar and the floating card together."
 msgstr ""
 
@@ -1213,16 +1236,16 @@ msgstr ""
 msgid "Empty: from the start for text, images, hotspots and shortcodes; at the end for a call to action."
 msgstr ""
 
-#: src/Assets.php:285
+#: src/Assets.php:286
 msgid "End"
 msgstr ""
 
-#: src/Assets.php:290
+#: src/Assets.php:291
 msgid "End of the clip"
 msgstr ""
 
 #. translators: 1: lessons watched, 2: lessons in the course.
-#: src/Assets.php:307
+#: src/Assets.php:308
 msgid "End of this one"
 msgstr ""
 
@@ -1261,7 +1284,7 @@ msgstr ""
 msgid "Episodes as a row of pictures under the player."
 msgstr ""
 
-#: src/Assets.php:327
+#: src/Assets.php:328
 msgid "Erase my progress?"
 msgstr ""
 
@@ -1321,7 +1344,7 @@ msgstr ""
 msgid "File address"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2769
+#: assets/src/editor/edit.tsx:2786
 msgid "File download"
 msgstr ""
 
@@ -1329,7 +1352,7 @@ msgstr ""
 msgid "Files you mark as protected move out of the public uploads folder and are served through a signed link that expires. Mark a file on its own screen in the media library."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1197
+#: assets/src/editor/edit.tsx:1206
 #: src/Integrations/Elementor/PlayerWidget.php:257
 msgid "Filled"
 msgstr ""
@@ -1343,7 +1366,7 @@ msgid "Find out more"
 msgstr ""
 
 #. translators: 1: lessons watched, 2: lessons in the course.
-#: src/Assets.php:305
+#: src/Assets.php:306
 msgid "Finish the one before to open this"
 msgstr ""
 
@@ -1360,11 +1383,11 @@ msgstr ""
 msgid "Focus mode"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1572
+#: src/Render/PlayerRenderer.php:1606
 msgid "Follow the audio"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1572
+#: src/Render/PlayerRenderer.php:1606
 msgid "Follow the video"
 msgstr ""
 
@@ -1376,6 +1399,11 @@ msgstr ""
 msgid "For paid lessons. Shown only to somebody signed in, and only their own name or email, moving every few seconds, so a screen recording carries the name of whoever made it. Picture-in-picture is turned off with it. Each block can say otherwise."
 msgstr ""
 
+#: assets/src/editor/station-panel.tsx:36
+#: src/Integrations/Elementor/AudioWidget.php:104
+msgid "For the address of a radio station. It shows that it is live in place of the bar and the times, and leaves out what a broadcast has no use for."
+msgstr ""
+
 #: assets/src/admin/IntegrationsPanel.tsx:198
 msgid "For the video block’s “Transcribe automatically”: any service that answers OpenAI’s transcription API — OpenAI’s Whisper, Groq, or a Whisper server of your own. The sound is sent to it, and the subtitles it writes are saved to the media library."
 msgstr ""
@@ -1385,7 +1413,7 @@ msgid "For the weekly podcast"
 msgstr ""
 
 #. translators: %d: number of seconds
-#: src/Render/PlayerRenderer.php:1995
+#: src/Render/PlayerRenderer.php:2029
 msgid "Forward %d seconds"
 msgstr ""
 
@@ -1412,13 +1440,13 @@ msgstr ""
 msgid "From the file’s tags"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2337
+#: assets/src/editor/edit.tsx:2354
 msgid "From the start, before anything is played."
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1322
 #: src/Integrations/Elementor/VideoWidget.php:286
-#: src/Render/PlayerRenderer.php:1162
+#: src/Render/PlayerRenderer.php:1196
 msgid "Full screen"
 msgstr ""
 
@@ -1426,7 +1454,7 @@ msgstr ""
 msgid "Full width, bottom"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:85
+#: assets/src/editor/edit.tsx:86
 msgid "Fullscreen button"
 msgstr ""
 
@@ -1469,7 +1497,7 @@ msgstr ""
 msgid "Given on"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2358
+#: assets/src/editor/edit.tsx:2375
 msgid "Goes away at"
 msgstr ""
 
@@ -1485,7 +1513,7 @@ msgstr ""
 msgid "Group IDs"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2602
+#: assets/src/editor/edit.tsx:2619
 msgid "Groups the addresses this player captures. Anything you like: \"course\", \"newsletter\"."
 msgstr ""
 
@@ -1504,7 +1532,7 @@ msgstr ""
 msgid "Heading level"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2547
+#: assets/src/editor/edit.tsx:2564
 msgid "Headline"
 msgstr ""
 
@@ -1534,7 +1562,7 @@ msgstr ""
 msgid "Hide the controls after"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1931
+#: assets/src/editor/edit.tsx:1940
 #: src/Integrations/Elementor/VideoWidget.php:123
 msgid "Hide the controls after (seconds)"
 msgstr ""
@@ -1543,11 +1571,11 @@ msgstr ""
 msgid "Hide the controls after was kept between 0 and 20 seconds."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:96
+#: assets/src/editor/edit.tsx:97
 msgid "Hide the provider’s own interface"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:281
+#: assets/src/editor/edit.tsx:282
 #: src/Integrations/Elementor/PlayerWidget.php:391
 msgid "Hotspot (a spot to press)"
 msgstr ""
@@ -1568,7 +1596,7 @@ msgstr ""
 msgid "How long a link lasts was kept between one hour and one week."
 msgstr ""
 
-#: src/Rest/SettingsController.php:328
+#: src/Rest/SettingsController.php:329
 msgid "How long statistics are kept was held between 30 days and ten years."
 msgstr ""
 
@@ -1588,7 +1616,7 @@ msgstr ""
 msgid "IDs"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1595
+#: assets/src/editor/edit.tsx:1604
 #: src/Integrations/Elementor/PlayerWidget.php:293
 msgid "Icon colour"
 msgstr ""
@@ -1604,20 +1632,20 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2445
+#: assets/src/editor/edit.tsx:2462
 msgid "Image URL"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:278
+#: assets/src/editor/edit.tsx:279
 #: src/Integrations/Elementor/PlayerWidget.php:390
 msgid "Image over the picture"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:298
+#: assets/src/editor/edit.tsx:299
 msgid "Image under the player"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:551
+#: assets/src/editor/edit.tsx:552
 #: src/Integrations/Elementor/AudioWidget.php:41
 msgid "Imagina Audio Player"
 msgstr ""
@@ -1641,7 +1669,7 @@ msgid "Imagina Player: emails given to players"
 msgstr ""
 
 #. translators: %s: the name of a custom field.
-#: src/Render/PlayerRenderer.php:2175
+#: src/Render/PlayerRenderer.php:2259
 msgid "Imagina Player: no audio file selected."
 msgstr ""
 
@@ -1651,7 +1679,7 @@ msgid "Imagina Player: progress through courses"
 msgstr ""
 
 #. translators: %s: the name of a custom field.
-#: src/Render/PlayerRenderer.php:2166
+#: src/Render/PlayerRenderer.php:2250
 msgid "Imagina Player: the file comes from the custom field “%s” of the post this block is shown on. This one has none, so visitors see nothing here."
 msgstr ""
 
@@ -1665,7 +1693,7 @@ msgid "Imagina Player: this playlist has no tracks yet."
 msgstr ""
 
 #. translators: 1: what was typed as the rule, 2: the rules there are, separated by commas.
-#: src/Render/PlayerRenderer.php:94
+#: src/Render/PlayerRenderer.php:96
 msgid "Imagina Player: “%1$s” is not a rule for who can play it, so this player is locked for everyone who cannot edit this page. The rules are: %2$s."
 msgstr ""
 
@@ -1674,7 +1702,7 @@ msgstr ""
 msgid "Imagina Playlist"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:549
+#: assets/src/editor/edit.tsx:550
 #: src/Integrations/Elementor/VideoWidget.php:52
 msgid "Imagina Video Player"
 msgstr ""
@@ -1716,16 +1744,16 @@ msgstr ""
 msgid "Keep addresses for"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:238
+#: assets/src/editor/edit.tsx:239
 #: src/Integrations/Elementor/VideoWidget.php:290
 msgid "Keep playing in a corner while scrolling"
 msgstr ""
 
-#: assets/src/admin/StatsPanel.tsx:935
+#: assets/src/admin/StatsPanel.tsx:947
 msgid "Keep statistics for"
 msgstr ""
 
-#: src/Assets.php:292
+#: src/Assets.php:293
 msgid "Keep watching"
 msgstr ""
 
@@ -1733,7 +1761,7 @@ msgstr ""
 msgid "Keeping the file"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2298
+#: assets/src/editor/edit.tsx:2315
 #: src/Integrations/Elementor/PlayerWidget.php:382
 msgid "Kind"
 msgstr ""
@@ -1753,8 +1781,8 @@ msgid "Language name"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1545
-#: assets/src/editor/edit.tsx:1108
-#: assets/src/editor/edit.tsx:2112
+#: assets/src/editor/edit.tsx:1117
+#: assets/src/editor/edit.tsx:2129
 #: src/Integrations/Elementor/PlayerWidget.php:214
 #: src/Integrations/Elementor/VideoWidget.php:149
 msgid "Large"
@@ -1801,7 +1829,7 @@ msgid "Leave empty to use the file’s own title."
 msgstr ""
 
 #. translators: %s: the title the file itself carries.
-#: assets/src/editor/edit.tsx:749
+#: assets/src/editor/edit.tsx:754
 msgid "Leave empty to use the file’s own title. This one has none, so set where titles come from under Track details."
 msgstr ""
 
@@ -1814,11 +1842,11 @@ msgstr ""
 msgid "Leave it empty"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1298
+#: src/Render/PlayerRenderer.php:1332
 msgid "Leave this field empty"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:332
+#: assets/src/editor/edit.tsx:333
 #: src/Integrations/Elementor/PlayerWidget.php:417
 msgid "Left"
 msgstr ""
@@ -1864,7 +1892,7 @@ msgid "Link"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:318
+#: src/Assets.php:319
 msgid "Link copied"
 msgstr ""
 
@@ -1876,7 +1904,7 @@ msgstr ""
 msgid "Links to"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2660
+#: assets/src/editor/edit.tsx:2677
 msgid "Links to (optional)"
 msgstr ""
 
@@ -1893,9 +1921,17 @@ msgstr ""
 msgid "List IDs"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2598
+#: assets/src/editor/edit.tsx:2615
 #: src/Integrations/Elementor/PlayerWidget.php:433
 msgid "List name"
+msgstr ""
+
+#: src/Render/PlayerRenderer.php:2148
+msgid "Listen in a small window"
+msgstr ""
+
+#: src/Render/PlayerRenderer.php:2133
+msgid "Live"
 msgstr ""
 
 #: assets/src/admin/PreviewFrame.tsx:126
@@ -1921,7 +1957,7 @@ msgstr ""
 msgid "Loads the video from youtube-nocookie.com, which sets nothing until a visitor presses play. Turn this off only if you need YouTube’s own analytics for these videos."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1783
+#: src/Render/PlayerRenderer.php:1817
 msgid "Locked"
 msgstr ""
 
@@ -1933,7 +1969,7 @@ msgstr ""
 msgid "Looking for files without a waveform…"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1834
+#: assets/src/editor/edit.tsx:1843
 #: src/Integrations/Elementor/AudioWidget.php:89
 #: src/Integrations/Elementor/VideoWidget.php:99
 msgid "Loop"
@@ -1947,7 +1983,7 @@ msgstr ""
 msgid "Marks each lesson once watched, counts them, and carries on where the student stopped."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2190
+#: assets/src/editor/edit.tsx:2207
 msgid "Marks on the progress bar, and a menu to jump between sections. Times can be written as 90, 1:30 or 0:01:30."
 msgstr ""
 
@@ -1968,7 +2004,7 @@ msgid "Measured here, in this browser, and stored for every visitor. Nobody brow
 msgstr ""
 
 #: assets/src/admin/StatsPanel.tsx:782
-#: assets/src/editor/edit.tsx:630
+#: assets/src/editor/edit.tsx:631
 msgid "Media"
 msgstr ""
 
@@ -1978,8 +2014,8 @@ msgid "Media library"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1541
-#: assets/src/editor/edit.tsx:1104
-#: assets/src/editor/edit.tsx:2108
+#: assets/src/editor/edit.tsx:1113
+#: assets/src/editor/edit.tsx:2125
 #: src/Integrations/Elementor/PlayerWidget.php:213
 #: src/Integrations/Elementor/VideoWidget.php:148
 msgid "Medium"
@@ -2007,7 +2043,7 @@ msgid "Message"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:416
-#: assets/src/editor/edit.tsx:1894
+#: assets/src/editor/edit.tsx:1903
 msgid "Metadata"
 msgstr ""
 
@@ -2033,7 +2069,7 @@ msgstr ""
 msgid "Model"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:2054
+#: src/Render/PlayerRenderer.php:2088
 msgid "More"
 msgstr ""
 
@@ -2041,8 +2077,8 @@ msgstr ""
 msgid "More: sleep timer, bookmarks and a link to the moment"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:257
-#: src/Integrations/Elementor/AudioWidget.php:145
+#: assets/src/editor/edit.tsx:258
+#: src/Integrations/Elementor/AudioWidget.php:193
 msgid "More: sleep timer, bookmarks, link"
 msgstr ""
 
@@ -2058,8 +2094,8 @@ msgstr ""
 msgid "Moves the file out of the public uploads folder and serves it through a signed, expiring link."
 msgstr ""
 
-#: src/Assets.php:278
-#: src/Render/PlayerRenderer.php:2021
+#: src/Assets.php:279
+#: src/Render/PlayerRenderer.php:2055
 msgid "Mute"
 msgstr ""
 
@@ -2084,23 +2120,23 @@ msgstr ""
 msgid "Name of the video’s own sound"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:356
+#: assets/src/editor/edit.tsx:357
 msgid "Needs a headline or some text to appear."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:361
+#: assets/src/editor/edit.tsx:362
 msgid "Needs a label, some text or a link to appear."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:365
+#: assets/src/editor/edit.tsx:366
 msgid "Needs a shortcode, in brackets, to appear."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:369
+#: assets/src/editor/edit.tsx:370
 msgid "Needs an address for its button to appear."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:359
+#: assets/src/editor/edit.tsx:360
 msgid "Needs an image to appear."
 msgstr ""
 
@@ -2141,7 +2177,7 @@ msgid "No waveform data was supplied."
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:409
-#: assets/src/editor/edit.tsx:1890
+#: assets/src/editor/edit.tsx:1899
 msgid "None"
 msgstr ""
 
@@ -2149,7 +2185,7 @@ msgstr ""
 msgid "None of this stops a screen recorder, and neither does DRM. What protects the file is that it lives outside the public folder and its link expires — see Protection."
 msgstr ""
 
-#: src/Assets.php:300
+#: src/Assets.php:301
 msgid "Normal"
 msgstr ""
 
@@ -2176,12 +2212,12 @@ msgstr ""
 msgid "Not enough viewings in this period to draw this."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:906
+#: src/Render/PlayerRenderer.php:940
 msgid "Not started"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1576
-#: assets/src/editor/edit.tsx:2160
+#: assets/src/editor/edit.tsx:2177
 msgid "Nothing"
 msgstr ""
 
@@ -2196,7 +2232,7 @@ msgid_plural "Nothing failed, but %d checks could not be confirmed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Assets.php:298
+#: src/Assets.php:299
 msgid "Nothing found."
 msgstr ""
 
@@ -2209,12 +2245,12 @@ msgstr ""
 msgid "Nothing yet. Add an email gate to a player under “Overlays and calls to action” in the block, and addresses will appear here."
 msgstr ""
 
-#: src/Assets.php:286
+#: src/Assets.php:287
 msgid "Now"
 msgstr ""
 
 #. translators: %s: the title of the track that has just started
-#: src/Assets.php:329
+#: src/Assets.php:330
 msgid "Now playing: %s"
 msgstr ""
 
@@ -2227,8 +2263,8 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:1398
 #: assets/src/editor/controls.tsx:69
-#: assets/src/editor/edit.tsx:1469
-#: src/Assets.php:280
+#: assets/src/editor/edit.tsx:1478
+#: src/Assets.php:281
 #: src/Integrations/Elementor/VideoWidget.php:196
 msgid "Off"
 msgstr ""
@@ -2294,11 +2330,11 @@ msgstr ""
 msgid "One sentence that says why the visitor should keep reading."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:391
+#: assets/src/editor/edit.tsx:392
 msgid "One that appears part-way through can always be closed, so the video is never stuck behind it. This decides it for one at the end."
 msgstr ""
 
-#: src/Rest/SettingsController.php:483
+#: src/Rest/SettingsController.php:484
 msgid "Only a Vimeo video has a picture that must be asked for."
 msgstr ""
 
@@ -2346,29 +2382,29 @@ msgstr ""
 msgid "Opacity of the name. Faint enough not to spoil the picture, strong enough to survive a recording."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2679
+#: assets/src/editor/edit.tsx:2696
 #: src/Integrations/Elementor/PlayerWidget.php:431
 msgid "Open in a new tab"
 msgstr ""
 
-#: src/Assets.php:326
+#: src/Assets.php:327
 msgid "Open it where it is published"
 msgstr ""
 
-#: assets/src/editor/source-notice.tsx:106
+#: assets/src/editor/source-notice.tsx:125
 msgid "Open what you pasted"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1218
+#: assets/src/editor/edit.tsx:1227
 #: src/Integrations/Elementor/PlayerWidget.php:269
 msgid "Optional, such as “Listen live”. Empty leaves the icon on its own."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:969
+#: assets/src/editor/edit.tsx:975
 msgid "Optional. Defaults to the audio file itself."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:965
+#: assets/src/editor/edit.tsx:971
 msgid "Optional. Defaults to the video file itself."
 msgstr ""
 
@@ -2389,7 +2425,7 @@ msgstr ""
 #: assets/src/editor/sources-panel.tsx:229
 #: src/Integrations/Elementor/VideoWidget.php:217
 #: src/Integrations/Elementor/VideoWidget.php:235
-#: src/Render/PlayerRenderer.php:1026
+#: src/Render/PlayerRenderer.php:1060
 msgid "Original"
 msgstr ""
 
@@ -2397,7 +2433,7 @@ msgstr ""
 msgid "Other qualities"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1202
+#: assets/src/editor/edit.tsx:1211
 #: src/Integrations/Elementor/PlayerWidget.php:258
 msgid "Outline"
 msgstr ""
@@ -2416,7 +2452,7 @@ msgstr ""
 msgid "Overlays"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2268
+#: assets/src/editor/edit.tsx:2285
 #: src/Integrations/Elementor/PlayerWidget.php:374
 msgid "Overlays and calls to action"
 msgstr ""
@@ -2455,7 +2491,7 @@ msgstr ""
 msgid "Paste the address of a video into a Video block and it plays here, with your own controls and your own calls to action."
 msgstr ""
 
-#: src/Assets.php:277
+#: src/Assets.php:278
 msgid "Pause"
 msgstr ""
 
@@ -2467,11 +2503,11 @@ msgstr ""
 msgid "Per play"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2341
+#: assets/src/editor/edit.tsx:2358
 msgid "Percentage of the track. 100 means when it ends."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2366
+#: assets/src/editor/edit.tsx:2383
 msgid "Percentage of the track. Rewinding past it brings it back."
 msgstr ""
 
@@ -2481,11 +2517,11 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:1329
 #: src/Integrations/Elementor/VideoWidget.php:284
-#: src/Render/PlayerRenderer.php:1155
+#: src/Render/PlayerRenderer.php:1189
 msgid "Picture in picture"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:84
+#: assets/src/editor/edit.tsx:85
 msgid "Picture-in-picture button"
 msgstr ""
 
@@ -2493,9 +2529,9 @@ msgstr ""
 msgid "Pill"
 msgstr ""
 
-#: src/Assets.php:276
-#: src/Render/PlayerRenderer.php:982
-#: src/Render/PlayerRenderer.php:1929
+#: src/Assets.php:277
+#: src/Render/PlayerRenderer.php:1016
+#: src/Render/PlayerRenderer.php:1963
 msgid "Play"
 msgstr ""
 
@@ -2516,25 +2552,25 @@ msgstr ""
 msgid "Play button only"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:71
+#: assets/src/editor/edit.tsx:72
 #: src/Integrations/Elementor/VideoWidget.php:264
 msgid "Play button over the picture"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1817
+#: assets/src/editor/edit.tsx:1826
 msgid "Playback"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:340
 #: assets/src/admin/panels.tsx:1276
-#: src/Render/PlayerRenderer.php:2003
+#: src/Render/PlayerRenderer.php:2037
 msgid "Playback speed"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:566
 #: assets/src/admin/panels.tsx:1502
-#: assets/src/editor/edit.tsx:1640
-#: assets/src/editor/edit.tsx:1673
+#: assets/src/editor/edit.tsx:1649
+#: assets/src/editor/edit.tsx:1682
 msgid "Played portion"
 msgstr ""
 
@@ -2582,14 +2618,14 @@ msgstr ""
 msgid "Podcast episode with earlier episodes"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2518
+#: assets/src/editor/edit.tsx:2535
 #: src/Integrations/Elementor/PlayerWidget.php:409
 msgid "Position"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1184
-#: assets/src/editor/edit.tsx:781
-#: assets/src/editor/edit.tsx:1291
+#: assets/src/editor/edit.tsx:786
+#: assets/src/editor/edit.tsx:1300
 #: src/Integrations/Elementor/VideoWidget.php:74
 #: src/Integrations/Elementor/VideoWidget.php:129
 msgid "Poster"
@@ -2600,7 +2636,7 @@ msgid "Posts each address as JSON to any address: Zapier, Make, n8n or your own.
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:394
-#: assets/src/editor/edit.tsx:1879
+#: assets/src/editor/edit.tsx:1888
 msgid "Preload"
 msgstr ""
 
@@ -2609,7 +2645,7 @@ msgstr ""
 msgid "Preparing…"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1057
+#: assets/src/editor/edit.tsx:1066
 #: assets/src/editor/playlist.tsx:299
 #: src/Integrations/Elementor/PlayerWidget.php:180
 #: src/Integrations/Elementor/PlaylistWidget.php:111
@@ -2696,8 +2732,18 @@ msgstr ""
 msgid "Qualities and languages"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1137
+#: src/Render/PlayerRenderer.php:1171
 msgid "Quality"
+msgstr ""
+
+#: assets/src/editor/station-panel.tsx:25
+#: src/Integrations/Elementor/AudioWidget.php:96
+msgid "Radio station"
+msgstr ""
+
+#. translators: %s: the title of the track that has just started
+#: src/Assets.php:331
+msgid "Reconnecting…"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:688
@@ -2713,12 +2759,12 @@ msgstr ""
 msgid "Refused with 401, which is correct: “Require login” is on and this check runs as a logged-out visitor."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:245
-#: src/Integrations/Elementor/AudioWidget.php:149
+#: assets/src/editor/edit.tsx:246
+#: src/Integrations/Elementor/AudioWidget.php:197
 msgid "Remember where the listener left off"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:244
+#: assets/src/editor/edit.tsx:245
 #: src/Integrations/Elementor/VideoWidget.php:292
 msgid "Remember where the viewer left off"
 msgstr ""
@@ -2732,12 +2778,12 @@ msgid "Remembered for the viewer: the next video in this language starts in it."
 msgstr ""
 
 #: assets/src/admin/controls.tsx:543
-#: assets/src/editor/edit.tsx:851
-#: assets/src/editor/edit.tsx:950
-#: assets/src/editor/edit.tsx:1038
-#: assets/src/editor/edit.tsx:1408
-#: assets/src/editor/edit.tsx:2258
-#: assets/src/editor/edit.tsx:2722
+#: assets/src/editor/edit.tsx:856
+#: assets/src/editor/edit.tsx:955
+#: assets/src/editor/edit.tsx:1046
+#: assets/src/editor/edit.tsx:1417
+#: assets/src/editor/edit.tsx:2275
+#: assets/src/editor/edit.tsx:2739
 #: assets/src/editor/playlist.tsx:483
 #: assets/src/editor/sources-panel.tsx:130
 #: assets/src/editor/track-lists.tsx:135
@@ -2749,9 +2795,9 @@ msgstr ""
 msgid "Remove cover"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:829
-#: assets/src/editor/edit.tsx:1386
-#: assets/src/editor/edit.tsx:2236
+#: assets/src/editor/edit.tsx:834
+#: assets/src/editor/edit.tsx:1395
+#: assets/src/editor/edit.tsx:2253
 msgid "Replace"
 msgstr ""
 
@@ -2759,11 +2805,11 @@ msgstr ""
 msgid "Replace cover"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:928
+#: assets/src/editor/edit.tsx:933
 msgid "Replace cover image"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1019
+#: assets/src/editor/edit.tsx:1027
 msgid "Replace download file"
 msgstr ""
 
@@ -2772,7 +2818,7 @@ msgstr ""
 msgid "Replace file"
 msgstr ""
 
-#: src/Assets.php:291
+#: src/Assets.php:292
 msgid "Replay clip"
 msgstr ""
 
@@ -2785,12 +2831,12 @@ msgid "Reset"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:320
+#: src/Assets.php:321
 msgid "Resume from %s"
 msgstr ""
 
 #. translators: %d: number of seconds
-#: src/Render/PlayerRenderer.php:1990
+#: src/Render/PlayerRenderer.php:2024
 msgid "Rewind %d seconds"
 msgstr ""
 
@@ -2798,7 +2844,7 @@ msgstr ""
 msgid "Rewind to the start"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:334
+#: assets/src/editor/edit.tsx:335
 #: src/Integrations/Elementor/PlayerWidget.php:419
 msgid "Right"
 msgstr ""
@@ -2819,11 +2865,11 @@ msgstr ""
 msgid "Rounded bars"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1244
+#: assets/src/editor/edit.tsx:1253
 msgid "Rounded corners (px)"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1173
+#: assets/src/editor/edit.tsx:1182
 #: src/Integrations/Elementor/PlayerWidget.php:243
 msgid "Rounded square"
 msgstr ""
@@ -2836,7 +2882,7 @@ msgstr ""
 msgid "Run the check"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1446
+#: src/Render/PlayerRenderer.php:1480
 msgid "Runs on the published page."
 msgstr ""
 
@@ -2865,20 +2911,20 @@ msgstr ""
 msgid "Saving…"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2203
+#: assets/src/editor/edit.tsx:2220
 msgid "Scrub previews"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1570
-#: src/Render/PlayerRenderer.php:1571
+#: src/Render/PlayerRenderer.php:1604
+#: src/Render/PlayerRenderer.php:1605
 msgid "Search the transcript"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1299
-#: assets/src/editor/edit.tsx:79
-#: src/Assets.php:296
+#: assets/src/editor/edit.tsx:80
+#: src/Assets.php:297
 #: src/Integrations/Elementor/VideoWidget.php:280
-#: src/Render/PlayerRenderer.php:1129
+#: src/Render/PlayerRenderer.php:1163
 msgid "Search what is said"
 msgstr ""
 
@@ -2898,7 +2944,7 @@ msgstr ""
 msgid "Sections of a page built around a player."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:902
+#: src/Render/PlayerRenderer.php:936
 msgid "Seek"
 msgstr ""
 
@@ -2958,23 +3004,23 @@ msgid "Server-side waveform generation is unavailable on this host."
 msgstr ""
 
 #: src/Admin/Dashboard.php:57
-#: src/Render/PlayerRenderer.php:1147
+#: src/Render/PlayerRenderer.php:1181
 msgid "Settings"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1572
-#: assets/src/editor/edit.tsx:2154
+#: assets/src/editor/edit.tsx:2171
 msgid "Shadow only"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1147
-#: assets/src/editor/edit.tsx:1159
-#: assets/src/editor/edit.tsx:1262
+#: assets/src/editor/edit.tsx:1168
+#: assets/src/editor/edit.tsx:1271
 #: src/Integrations/Elementor/PlayerWidget.php:238
 msgid "Shape"
 msgstr ""
 
-#: src/Assets.php:283
+#: src/Assets.php:284
 msgid "Share a clip"
 msgstr ""
 
@@ -2987,8 +3033,8 @@ msgid "Short clip"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1794
-#: assets/src/editor/edit.tsx:283
-#: assets/src/editor/edit.tsx:2382
+#: assets/src/editor/edit.tsx:284
+#: assets/src/editor/edit.tsx:2399
 #: src/Integrations/Elementor/PlayerWidget.php:392
 #: src/Integrations/Elementor/PlayerWidget.php:401
 msgid "Shortcode"
@@ -3000,12 +3046,12 @@ msgid "Show"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1200
-#: assets/src/editor/edit.tsx:1319
+#: assets/src/editor/edit.tsx:1328
 #: src/Integrations/Elementor/VideoWidget.php:135
 msgid "Show all of it"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:249
+#: assets/src/editor/edit.tsx:250
 msgid "Show artist"
 msgstr ""
 
@@ -3021,31 +3067,36 @@ msgstr ""
 msgid "Show by default"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:254
+#: assets/src/editor/edit.tsx:255
 msgid "Show download button"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:256
+#: assets/src/editor/edit.tsx:257
 msgid "Show skip buttons"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:255
+#: assets/src/editor/edit.tsx:256
 msgid "Show speed control"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:251
-msgid "Show thumbnail"
-msgstr ""
-
-#: assets/src/editor/edit.tsx:253
-msgid "Show times"
-msgstr ""
-
-#: assets/src/editor/edit.tsx:250
-msgid "Show title"
+#: assets/src/editor/station-panel.tsx:46
+#: src/Integrations/Elementor/AudioWidget.php:111
+msgid "Show the song that is playing"
 msgstr ""
 
 #: assets/src/editor/edit.tsx:252
+msgid "Show thumbnail"
+msgstr ""
+
+#: assets/src/editor/edit.tsx:254
+msgid "Show times"
+msgstr ""
+
+#: assets/src/editor/edit.tsx:251
+msgid "Show title"
+msgstr ""
+
+#: assets/src/editor/edit.tsx:253
 msgid "Show volume"
 msgstr ""
 
@@ -3057,15 +3108,15 @@ msgstr ""
 msgid "Shown before play. Leave empty to use YouTube’s or Vimeo’s own picture."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:783
+#: assets/src/editor/edit.tsx:788
 msgid "Shown before play. Often the largest image on the page, so pick one that is already the right size."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:864
+#: assets/src/editor/edit.tsx:869
 msgid "Shown next to the title. Optional."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2634
+#: assets/src/editor/edit.tsx:2651
 msgid "Shown once the address is in, before playback carries on."
 msgstr ""
 
@@ -3073,11 +3124,11 @@ msgstr ""
 msgid "Shown only to somebody signed in, and only their own, moving over the picture so a screen recording carries their name."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1423
+#: assets/src/editor/edit.tsx:1432
 msgid "Shown only to somebody signed in, and only their own. It moves every few seconds, so a screen recording carries the name of whoever made it. Picture-in-picture is turned off with it."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1777
+#: src/Render/PlayerRenderer.php:1811
 msgid "Sign in"
 msgstr ""
 
@@ -3114,7 +3165,7 @@ msgid "Site: on"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:271
-#: assets/src/editor/edit.tsx:1066
+#: assets/src/editor/edit.tsx:1075
 #: src/Integrations/Elementor/PlayerWidget.php:196
 msgid "Skin"
 msgstr ""
@@ -3124,8 +3175,8 @@ msgid "Skip amount"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1264
-#: assets/src/editor/edit.tsx:74
-#: src/Integrations/Elementor/AudioWidget.php:141
+#: assets/src/editor/edit.tsx:75
+#: src/Integrations/Elementor/AudioWidget.php:189
 #: src/Integrations/Elementor/VideoWidget.php:272
 msgid "Skip back and forward"
 msgstr ""
@@ -3134,34 +3185,34 @@ msgstr ""
 msgid "Skip buttons"
 msgstr ""
 
-#: src/Integrations/Elementor/AudioWidget.php:112
+#: src/Integrations/Elementor/AudioWidget.php:160
 #: src/Integrations/Elementor/VideoWidget.php:125
 msgid "Skip by (seconds)"
 msgstr ""
 
-#: src/Integrations/Elementor/AudioWidget.php:108
+#: src/Integrations/Elementor/AudioWidget.php:156
 msgid "Skipping"
 msgstr ""
 
 #. translators: 1: lessons watched, 2: lessons in the course.
-#: src/Assets.php:306
+#: src/Assets.php:307
 msgid "Sleep timer"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1537
-#: assets/src/editor/edit.tsx:1100
-#: assets/src/editor/edit.tsx:2104
+#: assets/src/editor/edit.tsx:1109
+#: assets/src/editor/edit.tsx:2121
 #: src/Integrations/Elementor/PlayerWidget.php:212
 #: src/Integrations/Elementor/VideoWidget.php:147
 msgid "Small"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2615
+#: assets/src/editor/edit.tsx:2632
 msgid "Small print"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1568
-#: assets/src/editor/edit.tsx:2149
+#: assets/src/editor/edit.tsx:2166
 msgid "Solid band"
 msgstr ""
 
@@ -3173,23 +3224,23 @@ msgstr ""
 msgid "Source"
 msgstr ""
 
-#: src/Assets.php:299
-#: src/Integrations/Elementor/AudioWidget.php:139
+#: src/Assets.php:300
+#: src/Integrations/Elementor/AudioWidget.php:187
 #: src/Integrations/Elementor/VideoWidget.php:274
 msgid "Speed"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:76
+#: assets/src/editor/edit.tsx:77
 msgid "Speed control"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1179
+#: assets/src/editor/edit.tsx:1188
 #: src/Integrations/Elementor/PlayerWidget.php:244
 msgid "Square"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1170
-#: assets/src/editor/edit.tsx:402
+#: assets/src/editor/edit.tsx:403
 msgid "Square (1:1)"
 msgstr ""
 
@@ -3197,27 +3248,27 @@ msgstr ""
 msgid "Stacked"
 msgstr ""
 
-#: src/Assets.php:284
+#: src/Assets.php:285
 msgid "Start"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1911
+#: assets/src/editor/edit.tsx:1920
 #: src/Integrations/Elementor/AudioWidget.php:90
 #: src/Integrations/Elementor/VideoWidget.php:100
 msgid "Start at (seconds)"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1842
+#: assets/src/editor/edit.tsx:1851
 #: src/Integrations/Elementor/VideoWidget.php:98
 msgid "Start muted"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1869
+#: assets/src/editor/edit.tsx:1878
 msgid "Start muted as well"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:321
+#: src/Assets.php:322
 #: src/Render/PlaylistRenderer.php:239
 msgid "Start over"
 msgstr ""
@@ -3233,8 +3284,8 @@ msgid "Statistics"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:471
-#: assets/src/editor/edit.tsx:239
-#: src/Integrations/Elementor/AudioWidget.php:147
+#: assets/src/editor/edit.tsx:240
+#: src/Integrations/Elementor/AudioWidget.php:195
 msgid "Stick to the edge while scrolling"
 msgstr ""
 
@@ -3242,12 +3293,12 @@ msgstr ""
 msgid "Still watching"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1840
+#: src/Render/PlayerRenderer.php:1874
 msgid "Stop following"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1362
-#: assets/src/editor/edit.tsx:92
+#: assets/src/editor/edit.tsx:93
 msgid "Stop when it leaves the screen"
 msgstr ""
 
@@ -3264,7 +3315,7 @@ msgid "Streaming through PHP keeps a worker busy for the whole playback. On a si
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:216
-#: assets/src/editor/edit.tsx:1188
+#: assets/src/editor/edit.tsx:1197
 #: src/Integrations/Elementor/PlayerWidget.php:253
 msgid "Style"
 msgstr ""
@@ -3274,7 +3325,7 @@ msgid "Subtitle file (.vtt or .srt)"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1530
-#: assets/src/editor/edit.tsx:2088
+#: assets/src/editor/edit.tsx:2105
 #: src/Integrations/Elementor/VideoWidget.php:142
 msgid "Subtitle size"
 msgstr ""
@@ -3284,12 +3335,12 @@ msgid "Subtitle tracks"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1521
-#: assets/src/editor/edit.tsx:1687
-#: assets/src/editor/edit.tsx:2071
+#: assets/src/editor/edit.tsx:1696
+#: assets/src/editor/edit.tsx:2088
 #: src/Integrations/Elementor/PlayerWidget.php:467
 #: src/Integrations/Elementor/VideoWidget.php:276
-#: src/Player/Attributes.php:746
-#: src/Render/PlayerRenderer.php:1110
+#: src/Player/Attributes.php:770
+#: src/Render/PlayerRenderer.php:1144
 msgid "Subtitles"
 msgstr ""
 
@@ -3306,12 +3357,12 @@ msgid "Subtitles added. The transcript had no times, so its text is spread over 
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1281
-#: assets/src/editor/edit.tsx:77
+#: assets/src/editor/edit.tsx:78
 msgid "Subtitles button"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1350
-#: assets/src/editor/edit.tsx:115
+#: assets/src/editor/edit.tsx:116
 #: src/Integrations/Elementor/VideoWidget.php:296
 msgid "Subtitles on from the start"
 msgstr ""
@@ -3341,35 +3392,39 @@ msgstr ""
 msgid "Take away the browser download button"
 msgstr ""
 
+#: assets/src/admin/StatsPanel.tsx:934
+msgid "Tell Google Analytics as well"
+msgstr ""
+
 #: assets/src/admin/IntegrationsPanel.tsx:412
 msgid "Test the connection"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2562
+#: assets/src/editor/edit.tsx:2579
 #: src/Integrations/Elementor/PlayerWidget.php:428
 msgid "Text"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1214
+#: assets/src/editor/edit.tsx:1223
 #: src/Integrations/Elementor/PlayerWidget.php:267
 msgid "Text beside the icon"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:277
+#: assets/src/editor/edit.tsx:278
 #: src/Integrations/Elementor/PlayerWidget.php:389
 msgid "Text over the picture"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:297
+#: assets/src/editor/edit.tsx:298
 msgid "Text under the player"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2638
+#: assets/src/editor/edit.tsx:2655
 #: src/Player/Layers.php:151
 msgid "Thank you."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2630
+#: assets/src/editor/edit.tsx:2647
 msgid "Thank-you message"
 msgstr ""
 
@@ -3390,12 +3445,12 @@ msgid "That could not be saved. Please try again."
 msgstr ""
 
 #: assets/src/admin/LeadsPanel.tsx:231
-#: src/Assets.php:293
+#: src/Assets.php:294
 #: src/Rest/LeadController.php:197
 msgid "That could not be sent. Please try again."
 msgstr ""
 
-#: src/Assets.php:295
+#: src/Assets.php:296
 #: src/Rest/LeadController.php:178
 msgid "That does not look like an email address."
 msgstr ""
@@ -3410,6 +3465,10 @@ msgstr ""
 
 #: src/Rest/PeaksController.php:1143
 msgid "That is not a media file."
+msgstr ""
+
+#: src/Rest/StationController.php:57
+msgid "That station is not on this site."
 msgstr ""
 
 #: assets/src/editor/dynamic-source.tsx:48
@@ -3440,7 +3499,7 @@ msgstr ""
 msgid "The directory answers with an empty page rather than a listing."
 msgstr ""
 
-#: src/Assets.php:289
+#: src/Assets.php:290
 msgid "The end has to come after the start."
 msgstr ""
 
@@ -3460,7 +3519,7 @@ msgstr ""
 msgid "The ffmpeg path was cleared: it has to be the full path to a program on the server, such as /usr/bin/ffmpeg."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:659
+#: assets/src/editor/edit.tsx:664
 msgid "The file changed. The subtitles, chapters, poster and storyboard of the previous one are still on this block."
 msgstr ""
 
@@ -3534,7 +3593,7 @@ msgstr ""
 msgid "The player follows the reader when it scrolls out of view while playing: a bar at the edge of the screen for audio, a small card in a corner for a video."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1264
+#: assets/src/editor/edit.tsx:1273
 msgid "The player holds this shape before the video loads, so the page does not jump when it arrives."
 msgstr ""
 
@@ -3580,6 +3639,11 @@ msgstr ""
 
 #: assets/src/editor/access-panel.tsx:123
 msgid "The sales page, say. Empty goes to the product or the course the rule names, when it names one."
+msgstr ""
+
+#: assets/src/editor/station-panel.tsx:74
+#: src/Integrations/Elementor/AudioWidget.php:125
+msgid "The same station somewhere else, when it has it. When the connection drops the player reconnects by itself, and tries this one too."
 msgstr ""
 
 #: assets/src/editor/sources-panel.tsx:182
@@ -3648,6 +3712,11 @@ msgstr ""
 msgid "The sound is sent to the service set up under Imagina Player → Integrations, and the subtitles it writes are saved to the media library. It takes a few minutes for a long recording; you can keep editing."
 msgstr ""
 
+#: assets/src/editor/station-panel.tsx:90
+#: src/Integrations/Elementor/AudioWidget.php:135
+msgid "The station goes on playing there while the visitor moves around the site. Not offered on a player that is not for everybody."
+msgstr ""
+
 #: assets/src/admin/StatsPanel.tsx:565
 msgid "The statistics could not be loaded."
 msgstr ""
@@ -3656,7 +3725,7 @@ msgstr ""
 msgid "The subtitles could not be saved to the media library."
 msgstr ""
 
-#: src/Assets.php:297
+#: src/Assets.php:298
 msgid "The subtitles have not loaded yet."
 msgstr ""
 
@@ -3664,7 +3733,7 @@ msgstr ""
 msgid "The test could not be run."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1122
+#: assets/src/editor/edit.tsx:1131
 msgid "The title is read out to screen readers and shown when the pointer rests on the button."
 msgstr ""
 
@@ -3710,13 +3779,13 @@ msgstr ""
 msgid "The whole of what is said, as a list under the video that follows playback and can be searched. Built from the subtitles the video already carries."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:126
+#: assets/src/editor/edit.tsx:127
 #: src/Player/Skins.php:63
 msgid "Theater"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1406
-#: assets/src/editor/edit.tsx:1481
+#: assets/src/editor/edit.tsx:1490
 #: src/Integrations/Elementor/VideoWidget.php:198
 msgid "Their email"
 msgstr ""
@@ -3726,19 +3795,19 @@ msgid "Their language code"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1402
-#: assets/src/editor/edit.tsx:1474
+#: assets/src/editor/edit.tsx:1483
 #: src/Integrations/Elementor/VideoWidget.php:197
 msgid "Their name"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1411
-#: assets/src/editor/edit.tsx:1488
+#: assets/src/editor/edit.tsx:1497
 #: src/Integrations/Elementor/VideoWidget.php:199
 msgid "Their name and email"
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:324
+#: src/Assets.php:325
 msgid "There is no connection. It carries on by itself when it is back."
 msgstr ""
 
@@ -3768,12 +3837,16 @@ msgstr ""
 msgid "These could not be loaded."
 msgstr ""
 
-#: assets/src/editor/source-notice.tsx:91
+#: assets/src/editor/source-notice.tsx:110
 msgid "This address is not something the player can play. It handles audio and video files, HLS streams (.m3u8), and YouTube and Vimeo links."
 msgstr ""
 
-#: assets/src/editor/source-notice.tsx:87
+#: assets/src/editor/source-notice.tsx:106
 msgid "This address is not something the player can show. It handles YouTube and Vimeo links, MP4 and WebM files, and HLS streams (.m3u8)."
+msgstr ""
+
+#: assets/src/editor/source-notice.tsx:77
+msgid "This address starts with http://, and on a site with https browsers do not play it."
 msgstr ""
 
 #: assets/src/editor/waveform-notice.tsx:234
@@ -3785,7 +3858,7 @@ msgid "This could not be loaded."
 msgstr ""
 
 #. translators: %s: a time such as 12:40
-#: src/Assets.php:323
+#: src/Assets.php:324
 msgid "This could not be played."
 msgstr ""
 
@@ -3799,6 +3872,11 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:51
 msgid "This host does not let PHP start other programs (popen is in disable_functions), so ffmpeg cannot be used even if it is installed."
+msgstr ""
+
+#: assets/src/editor/station-panel.tsx:30
+#: src/Integrations/Elementor/AudioWidget.php:102
+msgid "This is a live station"
 msgstr ""
 
 #: assets/src/editor/subtitle-tools.tsx:244
@@ -3880,7 +3958,7 @@ msgstr ""
 msgid "Tie each link to the visitor’s network"
 msgstr ""
 
-#: src/Integrations/Elementor/AudioWidget.php:135
+#: src/Integrations/Elementor/AudioWidget.php:183
 #: src/Integrations/Elementor/VideoWidget.php:268
 msgid "Time"
 msgstr ""
@@ -3897,10 +3975,10 @@ msgstr ""
 #: assets/src/admin/PresetsPanel.tsx:577
 #: assets/src/admin/panels.tsx:993
 #: assets/src/admin/panels.tsx:1675
-#: assets/src/editor/edit.tsx:729
-#: assets/src/editor/edit.tsx:1708
+#: assets/src/editor/edit.tsx:734
+#: assets/src/editor/edit.tsx:1717
 #: assets/src/editor/track-lists.tsx:192
-#: src/Integrations/Elementor/AudioWidget.php:129
+#: src/Integrations/Elementor/AudioWidget.php:177
 #: src/Integrations/Elementor/PlayerWidget.php:156
 #: src/Integrations/Elementor/PlayerWidget.php:427
 #: src/Integrations/Elementor/PlayerWidget.php:500
@@ -3910,7 +3988,7 @@ msgid "Title"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1250
-#: assets/src/editor/edit.tsx:72
+#: assets/src/editor/edit.tsx:73
 msgid "Title and artist"
 msgstr ""
 
@@ -3923,20 +4001,20 @@ msgstr ""
 msgid "Too many attempts. Try again in a few minutes."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:330
+#: assets/src/editor/edit.tsx:331
 #: src/Integrations/Elementor/PlayerWidget.php:415
 msgid "Top"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:329
-#: assets/src/editor/edit.tsx:342
+#: assets/src/editor/edit.tsx:330
+#: assets/src/editor/edit.tsx:343
 #: src/Integrations/Elementor/PlayerWidget.php:414
 #: src/Integrations/Elementor/VideoWidget.php:180
 msgid "Top left"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:331
-#: assets/src/editor/edit.tsx:343
+#: assets/src/editor/edit.tsx:332
+#: assets/src/editor/edit.tsx:344
 #: src/Integrations/Elementor/PlayerWidget.php:416
 #: src/Integrations/Elementor/VideoWidget.php:181
 msgid "Top right"
@@ -3971,16 +4049,16 @@ msgstr ""
 
 #: assets/src/editor/subtitle-tools.tsx:330
 #: src/Integrations/Elementor/PlayerWidget.php:467
-#: src/Render/PlayerRenderer.php:1569
+#: src/Render/PlayerRenderer.php:1603
 msgid "Transcript"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2037
+#: assets/src/editor/edit.tsx:2054
 msgid "Transcript and chapters"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1309
-#: assets/src/editor/edit.tsx:82
+#: assets/src/editor/edit.tsx:83
 #: src/Integrations/Elementor/VideoWidget.php:282
 msgid "Transcript under the picture"
 msgstr ""
@@ -3999,7 +4077,7 @@ msgstr ""
 
 #. translators: %s: the reason the site gave.
 #: assets/src/editor/preview.tsx:232
-#: src/Assets.php:325
+#: src/Assets.php:326
 msgid "Try again"
 msgstr ""
 
@@ -4019,11 +4097,11 @@ msgstr ""
 msgid "Two letters, as in es, en, pt-br."
 msgstr ""
 
-#: src/Assets.php:279
+#: src/Assets.php:280
 msgid "Unmute"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1563
+#: assets/src/editor/edit.tsx:1572
 msgid "Unset uses the preset’s height."
 msgstr ""
 
@@ -4035,11 +4113,11 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:556
+#: assets/src/editor/edit.tsx:557
 msgid "Upload a video, pick one from your media library, or paste a YouTube or Vimeo address, an MP4, or an HLS stream (.m3u8)."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:560
+#: assets/src/editor/edit.tsx:561
 msgid "Upload an audio file, pick one from your media library, or paste a URL from your streaming provider."
 msgstr ""
 
@@ -4052,16 +4130,16 @@ msgstr ""
 msgid "Use YouTube’s no-cookie domain"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1071
-#: assets/src/editor/edit.tsx:1886
+#: assets/src/editor/edit.tsx:1080
+#: assets/src/editor/edit.tsx:1895
 #: src/Integrations/Elementor/PlayerWidget.php:187
 #: src/Integrations/Elementor/PlayerWidget.php:364
 msgid "Use preset"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1305
-#: assets/src/editor/edit.tsx:2098
-#: assets/src/editor/edit.tsx:2143
+#: assets/src/editor/edit.tsx:1314
+#: assets/src/editor/edit.tsx:2115
+#: assets/src/editor/edit.tsx:2160
 #: src/Integrations/Elementor/VideoWidget.php:81
 #: src/Integrations/Elementor/VideoWidget.php:133
 #: src/Integrations/Elementor/VideoWidget.php:146
@@ -4070,8 +4148,8 @@ msgid "Use site setting"
 msgstr ""
 
 #. translators: %s: the site's shape, as in 16:9.
-#: assets/src/editor/edit.tsx:1274
-#: assets/src/editor/edit.tsx:1437
+#: assets/src/editor/edit.tsx:1283
+#: assets/src/editor/edit.tsx:1446
 msgid "Use site setting (%s)"
 msgstr ""
 
@@ -4100,12 +4178,12 @@ msgid "Version"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1175
-#: assets/src/editor/edit.tsx:403
+#: assets/src/editor/edit.tsx:404
 msgid "Vertical (9:16)"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1549
-#: assets/src/editor/edit.tsx:2116
+#: assets/src/editor/edit.tsx:2133
 msgid "Very large"
 msgstr ""
 
@@ -4138,12 +4216,12 @@ msgstr ""
 msgid "Video with the list beside it"
 msgstr ""
 
-#: src/Leads/Privacy.php:223
+#: src/Leads/Privacy.php:226
 msgid "Videos from YouTube or Vimeo are played by those services, which may collect data about you as if you had visited them."
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1384
-#: assets/src/editor/edit.tsx:1419
+#: assets/src/editor/edit.tsx:1428
 #: src/Integrations/Elementor/VideoWidget.php:191
 msgid "Viewer’s name over the picture"
 msgstr ""
@@ -4174,7 +4252,7 @@ msgid "Vimeo did not hand over a picture"
 msgstr ""
 
 #. translators: %s: why Vimeo did not hand over the picture.
-#: assets/src/editor/edit.tsx:692
+#: assets/src/editor/edit.tsx:697
 msgid "Vimeo did not hand over the video’s picture: %s. Choose a poster below, or ask again once the video is public."
 msgstr ""
 
@@ -4185,20 +4263,20 @@ msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:322
 #: assets/src/admin/panels.tsx:1271
-#: assets/src/editor/edit.tsx:75
-#: src/Integrations/Elementor/AudioWidget.php:137
+#: assets/src/editor/edit.tsx:76
+#: src/Integrations/Elementor/AudioWidget.php:185
 #: src/Integrations/Elementor/VideoWidget.php:270
-#: src/Render/PlayerRenderer.php:2036
+#: src/Render/PlayerRenderer.php:2070
 msgid "Volume"
 msgstr ""
 
 #. translators: %s: YouTube or Vimeo.
-#: src/Render/PlayerRenderer.php:1641
+#: src/Render/PlayerRenderer.php:1675
 msgid "Watch this video on %s"
 msgstr ""
 
 #. translators: 1: lessons watched, 2: lessons in the course.
-#: src/Assets.php:304
+#: src/Assets.php:305
 #: src/Render/PlaylistRenderer.php:316
 msgid "Watched"
 msgstr ""
@@ -4207,29 +4285,29 @@ msgstr ""
 msgid "Watched to the end"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1336
+#: assets/src/editor/edit.tsx:1345
 #: src/Integrations/Elementor/VideoWidget.php:162
 msgid "Watermark"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1503
+#: assets/src/editor/edit.tsx:1512
 msgid "Watermark corner"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1520
+#: assets/src/editor/edit.tsx:1529
 msgid "Watermark opacity (%)"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:556
 #: assets/src/admin/panels.tsx:1669
-#: assets/src/editor/edit.tsx:125
-#: assets/src/editor/edit.tsx:1629
+#: assets/src/editor/edit.tsx:126
+#: assets/src/editor/edit.tsx:1638
 #: src/Player/Skins.php:106
 msgid "Waveform"
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:624
-#: assets/src/editor/edit.tsx:1545
+#: assets/src/editor/edit.tsx:1554
 msgid "Waveform height"
 msgstr ""
 
@@ -4261,7 +4339,7 @@ msgstr ""
 msgid "We keep these addresses until you ask us to delete them."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2076
+#: assets/src/editor/edit.tsx:2093
 msgid "WebVTT or SubRip (.vtt or .srt). SubRip files are converted for the browser automatically."
 msgstr ""
 
@@ -4289,7 +4367,7 @@ msgstr ""
 msgid "What everybody else sees where the player would be. Empty says it in a sentence that suits the rule."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2044
+#: assets/src/editor/edit.tsx:2061
 msgid "What is said, under the player, to read along or to press a line and hear it from there. Search engines read it, and so do people who cannot hear. Take it from a subtitle file (.vtt or .srt) or paste the text."
 msgstr ""
 
@@ -4305,6 +4383,10 @@ msgstr ""
 msgid "What was found about this file"
 msgstr ""
 
+#: src/Leads/Privacy.php:223
+msgid "What you play on this site is also told to Google Analytics."
+msgstr ""
+
 #: src/Blocks/Patterns.php:77
 msgid "What you will learn"
 msgstr ""
@@ -4315,6 +4397,10 @@ msgstr ""
 
 #: assets/src/admin/LeadsPanel.tsx:385
 msgid "When"
+msgstr ""
+
+#: assets/src/admin/StatsPanel.tsx:938
+msgid "When a page has Google Analytics or Tag Manager, plays are sent to it as video_start, video_progress and video_complete, or audio_… for audio. YouTube videos are left out, because Google counts them by itself. It does not add Google to your site, and your cookie notice applies."
 msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:433
@@ -4337,11 +4423,11 @@ msgstr ""
 msgid "Where the field is empty, visitors see nothing — unless the block is also given a file of its own."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1760
+#: assets/src/editor/edit.tsx:1769
 msgid "Which controls this player shows. Left on Site, each one follows the video settings for the whole site, and says what those are."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1764
+#: assets/src/editor/edit.tsx:1773
 msgid "Which controls this player shows. Left on Site, each one follows this block’s preset, and says what that is."
 msgstr ""
 
@@ -4350,7 +4436,7 @@ msgid "Whichever of black or white reads on the control bar."
 msgstr ""
 
 #. translators: %s: the site's setting, in seconds.
-#: assets/src/editor/edit.tsx:1937
+#: assets/src/editor/edit.tsx:1946
 msgid "While the video plays and nobody moves. Empty uses the site setting (%s s); zero keeps them up."
 msgstr ""
 
@@ -4386,11 +4472,11 @@ msgid "Why a file will not measure"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1160
-#: assets/src/editor/edit.tsx:400
+#: assets/src/editor/edit.tsx:401
 msgid "Widescreen (16:9)"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2460
+#: assets/src/editor/edit.tsx:2477
 #: src/Integrations/Elementor/PlayerWidget.php:403
 msgid "Width (percent of the picture)"
 msgstr ""
@@ -4407,7 +4493,7 @@ msgstr ""
 msgid "With the outline style, the colour of its edge. Leave empty to use the preset’s."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:384
+#: assets/src/editor/edit.tsx:385
 msgid "Without this, the email gate has to be answered to carry on."
 msgstr ""
 
@@ -4420,7 +4506,7 @@ msgstr ""
 msgid "Working…"
 msgstr ""
 
-#: src/Assets.php:294
+#: src/Assets.php:295
 msgid "Write your email address first."
 msgstr ""
 
@@ -4440,19 +4526,19 @@ msgstr ""
 msgid "YouTube and Vimeo"
 msgstr ""
 
-#: src/Leads/Privacy.php:222
+#: src/Leads/Privacy.php:225
 msgid "Your browser remembers where you stopped, your speed and your subtitles; that stays in your browser."
 msgstr ""
 
-#: src/Rest/SettingsController.php:596
+#: src/Rest/SettingsController.php:597
 msgid "Your track title"
 msgstr ""
 
-#: src/Rest/SettingsController.php:579
+#: src/Rest/SettingsController.php:580
 msgid "Your video title"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2362
+#: assets/src/editor/edit.tsx:2379
 msgid "Zero: it stays once it has appeared."
 msgstr ""
 
@@ -4593,7 +4679,7 @@ msgstr ""
 msgid "course"
 msgstr ""
 
-#: assets/src/admin/StatsPanel.tsx:945
+#: assets/src/admin/StatsPanel.tsx:957
 msgid "days"
 msgstr ""
 
@@ -4604,7 +4690,7 @@ msgid "downloading %d%%"
 msgstr ""
 
 #. translators: %s: what the site does now.
-#: assets/src/editor/edit.tsx:1451
+#: assets/src/editor/edit.tsx:1460
 msgid "email"
 msgstr ""
 
@@ -4654,11 +4740,11 @@ msgid "measuring was stopped before it finished"
 msgstr ""
 
 #. translators: %s: what the site does now.
-#: assets/src/editor/edit.tsx:1447
+#: assets/src/editor/edit.tsx:1456
 msgid "name"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:1455
+#: assets/src/editor/edit.tsx:1464
 msgid "name and email"
 msgstr ""
 
@@ -4671,8 +4757,8 @@ msgid "nothing in the file decoded as audio"
 msgstr ""
 
 #. translators: %s: what the site does now.
-#: assets/src/editor/edit.tsx:1443
-#: assets/src/editor/edit.tsx:1464
+#: assets/src/editor/edit.tsx:1452
+#: assets/src/editor/edit.tsx:1473
 msgid "off"
 msgstr ""
 
@@ -4775,12 +4861,12 @@ msgstr ""
 msgid "video"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1286
+#: src/Render/PlayerRenderer.php:1320
 msgid "you@example.com"
 msgstr ""
 
 #. translators: %s: what was typed.
-#: src/Rest/SettingsController.php:364
+#: src/Rest/SettingsController.php:365
 msgid "“%s” is not a colour, so a brand colour was left as it was."
 msgstr ""
 

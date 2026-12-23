@@ -118,6 +118,11 @@ check( 'skip seconds as text, as the block stores it', '30' === $from_library['s
 check( 'a call to action in the renderer’s shape', 'cta' === ( $from_library['layers'][0]['type'] ?? '' ) && 50 === ( $from_library['layers'][0]['at'] ?? 0 ) && 'https://example.test/go' === ( $from_library['layers'][0]['url'] ?? '' ) && true === ( $from_library['layers'][0]['newTab'] ?? false ) );
 check( 'and an email gate with its list', 'email' === ( $from_library['layers'][1]['type'] ?? '' ) && 'news' === ( $from_library['layers'][1]['list'] ?? '' ) );
 
+$radio = Attributes::sanitize( $audio->attributes_from( array( 'source' => 'url', 'url' => 'https://radio.example.test/live', 'station' => 'yes', 'show_song' => 'yes', 'backup' => 'https://b.example.test/live', 'popup' => 'yes' ) ) );
+check( 'a radio station, with its song, its other address and its window', true === $radio['station'] && true === $radio['showSong'] && 'https://b.example.test/live' === $radio['backup'] && true === $radio['popup'] );
+check( 'and only when it says so', false === $from_library['station'] && false === $from_library['popup'] );
+check( 'asked about once it is a station', array( 'station' => 'yes' ) === ( $audio_controls['backup']['condition'] ?? null ) && 'yes' === ( $audio_controls['show_song']['default'] ?? '' ) );
+
 $sane = Attributes::sanitize( $from_library );
 check( 'and the renderer’s own sanitiser accepts all of it', 77 === $sane['attachmentId'] && 'card' === $sane['skin'] && 'yes' === $sane['showSpeed'] && 2 === count( $sane['layers'] ) && '12px' === $sane['borderRadius'] );
 

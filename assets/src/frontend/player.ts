@@ -4,6 +4,7 @@ import type {
 	PlayerConfig,
 	PlayerMedia,
 	RuntimeData,
+	Song,
 	TrackChange,
 	VideoConfig,
 } from './types';
@@ -115,7 +116,7 @@ export class Player {
 	private recovering: Promise< boolean > | null = null;
 
 	/** Somebody asked for it to play, and nobody has asked it to stop. */
-	private wanted = false;
+	wanted = false;
 
 	/** What says that it did not play, while it is up. */
 	private trouble: HTMLElement | null = null;
@@ -124,7 +125,17 @@ export class Player {
 	private heldAt = 0;
 
 	/** A broadcast: it has no length and no place to go back to. */
-	private live = false;
+	live = false;
+
+	/** What it is playing, when the station says. */
+	song: Song | null = null;
+
+	/** What keeps a broadcast playing, once it turns out to be one. */
+	private radio: {
+		lost: () => boolean;
+		hold: () => boolean;
+		destroy: () => void;
+	} | null = null;
 
 	/** Where on the bar was pressed before the length was known. */
 	private pressedAt: number | null = null;
@@ -139,7 +150,7 @@ export class Player {
 	 * so anything that needs one — full screen on the picture, picture in
 	 * picture, our own subtitles — has to check rather than assume.
 	 */
-	private readonly element: HTMLMediaElement | null;
+	readonly element: HTMLMediaElement | null;
 
 	private readonly standIn: ProviderStandIn | null;
 
@@ -156,7 +167,7 @@ export class Player {
 	private resumeHide: ( () => void ) | null = null;
 
 	/** The signed address this file was last served at, for a refresh. */
-	private signedSrc = '';
+	signedSrc = '';
 
 	/** The position restored from memory this load, or zero. */
 	private resumedAt = 0;
@@ -168,13 +179,17 @@ export class Player {
 	private layers: { destroy: () => void } | null = null;
 
 	/**
-	 * Counting plays, once the first one has loaded it: null while it
-	 * loads, so a second play does not load it twice.
+	 * Telling the phone, the page and the site's statistics what plays, once
+	 * the first play has loaded it: null while it loads, so a second play
+	 * does not load it twice.
 	 */
-	private audience?: {
+	private playing?: {
 		switchTrack: () => void;
 		destroy: () => void;
 	} | null;
+
+	/** Set by a playlist: the track before, or the one after. */
+	skipTrack?: ( step: number ) => void;
 
 	/**
 	 * @param root    The player element.
@@ -288,6 +303,11 @@ export class Player {
 
 		if ( this.element && this.root.querySelector( '.imgp__transcript' ) ) {
 			void this.setupReading( this.element );
+		}
+
+		if ( this.config.station ) {
+			this.live = true;
+			this.setupRadio();
 		}
 
 		instances.add( this );
@@ -798,8 +818,9 @@ export class Player {
 		) {
 			this.live = true;
 			this.root.classList.add( 'is-live' );
+			this.setupRadio();
 
-			if ( ! this.wanted && element.paused ) {
+			if ( ! this.wanted && element.paused && ! element.autoplay ) {
 				element.preload = 'none';
 				element.src = this.signedSrc || element.src;
 			}
@@ -866,27 +887,34 @@ export class Player {
 		this.applyWaveColors();
 		this.waveform?.resize();
 
-		/*
-		 * Counting how this player is watched, loaded by its first play —
-		 * and not at all when the site does not count, or before anybody
-		 * presses play.
-		 */
-		if ( this.config.stats && undefined === this.audience ) {
-			this.audience = null;
+		// Telling the phone and the page what plays, and counting it: loaded
+		// by the first play, and not by a page nobody presses play on.
+		if ( undefined === this.playing ) {
+			this.playing = null;
 
-			import( /* webpackChunkName: "imagina-stats" */ './stats' )
-				.then( ( { Audience } ) => {
-					this.audience = this.destroyed
-						? null
-						: new Audience( this );
+			import( /* webpackChunkName: "imagina-playing" */ './playing' )
+				.then( ( { Playing } ) => {
+					this.playing = this.destroyed ? null : new Playing( this );
 				} )
 				.catch( () => undefined );
 		}
 	}
 
+	/** A broadcast is dialled again when it drops; a file is not. */
+	private setupRadio(): void {
+		import( /* webpackChunkName: "imagina-radio" */ './radio' )
+			.then( ( { Radio } ) => {
+				if ( ! this.destroyed && this.live ) {
+					this.radio ??= new Radio( this );
+				}
+			} )
+			// Without it, it plays until the connection drops.
+			.catch( () => undefined );
+	}
+
 	private onPause(): void {
 		this.wanted = false;
-		this.root.classList.remove( 'is-playing' );
+		this.root.classList.remove( 'is-playing', 'is-buffering' );
 		this.pressed( false );
 	}
 
@@ -897,7 +925,7 @@ export class Player {
 	 *
 	 * @param on Whether it is playing now.
 	 */
-	private pressed( on: boolean ): void {
+	pressed( on: boolean ): void {
 		const button = this.playButton;
 
 		button?.setAttribute( 'aria-pressed', String( on ) );
@@ -928,6 +956,14 @@ export class Player {
 	endHandledElsewhere = false;
 
 	private onEnded(): void {
+		// A broadcast does not end: the station has hung up.
+		if ( this.live && ! this.endHandledElsewhere ) {
+			this.wanted = true;
+			this.fail();
+
+			return;
+		}
+
 		this.root.classList.remove( 'is-playing' );
 		this.clearPosition();
 
@@ -1289,7 +1325,9 @@ export class Player {
 	toggle(): void {
 		const element = this.element;
 
-		if ( this.trouble ) {
+		if ( this.radio?.hold() ) {
+			this.wanted = false;
+		} else if ( this.trouble ) {
 			this.retry();
 		} else if ( this.media.paused ) {
 			/*
@@ -1300,12 +1338,7 @@ export class Player {
 			 * live edge. A stream hls.js plays is a blob and manages that
 			 * itself.
 			 */
-			if (
-				element &&
-				Infinity === element.duration &&
-				element.currentTime > 0 &&
-				! element.src.startsWith( 'blob:' )
-			) {
+			if ( element && this.live && element.currentTime > 0 ) {
 				element.src = this.signedSrc || element.src;
 			}
 
@@ -1334,7 +1367,13 @@ export class Player {
 	 * said to nobody — the button went down, nothing sounded, and the only
 	 * way to try again was to load the page again.
 	 */
-	private fail(): false {
+	fail(): false {
+		// Told twice, by the element and by the play it refused: once it has
+		// been given up on, the second does not start all over.
+		if ( this.wanted && ! this.trouble && this.radio?.lost() ) {
+			return false;
+		}
+
 		this.heldAt = this.media.currentTime || this.heldAt;
 		this.root.classList.add( 'has-error' );
 		this.root.classList.remove( 'is-buffering', 'is-playing' );
@@ -1503,7 +1542,7 @@ export class Player {
 	 * @param at
 	 * @param playing
 	 */
-	private reload( url: string, at: number, playing: boolean ): void {
+	reload( url: string, at: number, playing: boolean ): void {
 		this.signedSrc = url;
 		this.media.src = url;
 		// Only a real element reloads. A provider link is not ours to sign
@@ -1570,8 +1609,13 @@ export class Player {
 	loadTrack( track: TrackChange, play = true ): void {
 		this.savePosition();
 		this.hideResume();
-		this.audience?.switchTrack();
+		this.playing?.switchTrack();
+		this.radio?.destroy();
+		this.radio = null;
 		this.config.stats = track.stats;
+		this.config.title = track.title;
+		this.config.artist = track.artist;
+		this.config.art = track.thumbnail || track.poster;
 
 		// Its own name and its own grant: a waveform measured for this track
 		// is stored as this track's.
@@ -1655,7 +1699,8 @@ export class Player {
 		this.hideResume();
 		this.sticky?.destroy();
 		this.layers?.destroy();
-		this.audience?.destroy();
+		this.playing?.destroy();
+		this.radio?.destroy();
 		this.resizeObserver?.disconnect();
 		this.video?.destroy();
 		// A provider stand-in holds an iframe and a polling timer; neither

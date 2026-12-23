@@ -178,6 +178,13 @@ export class Playlist {
 		 * playing, "stop" leaves the last one where it finished.
 		 */
 		this.player.endHandledElsewhere = true;
+		this.player.skipTrack = ( step ) => {
+			const index = this.current + step;
+
+			if ( ! this.gate || this.gate( index ) ) {
+				this.play( index );
+			}
+		};
 
 		const ended = (): void => {
 			// The sleep timer said "at the end of this one".

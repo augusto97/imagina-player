@@ -272,6 +272,7 @@ final class Assets {
 			 */
 			'nonce'           => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 			'maxComputeBytes' => (int) ( $peaks['max_client_bytes'] ?? 25 * 1024 * 1024 ),
+			'analytics'       => ! empty( Settings::all()['stats']['analytics'] ) && ! Stats\Stats::previewing(),
 			'i18n'            => array(
 				'play'   => __( 'Play', 'imagina-player' ),
 				'pause'  => __( 'Pause', 'imagina-player' ),
@@ -327,6 +328,7 @@ final class Assets {
 				'courseErase' => __( 'Erase my progress?', 'imagina-player' ),
 				/* translators: %s: the title of the track that has just started */
 				'nowPlaying' => __( 'Now playing: %s', 'imagina-player' ),
+				'reconnecting' => __( 'Reconnecting…', 'imagina-player' ),
 			),
 		);
 	}

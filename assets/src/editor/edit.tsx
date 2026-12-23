@@ -36,6 +36,7 @@ import {
 } from '../shared/source';
 import { SourceStatus, SourceWarning } from './source-notice';
 import { SourcesPanel } from './sources-panel';
+import { StationPanel } from './station-panel';
 import { ChapterList, SubtitleList } from './track-lists';
 import { WaveformNotice } from './waveform-notice';
 import type { EditorData } from './types';
@@ -646,7 +647,11 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 						// A station's address often has no file name at all —
 						// `:8000/live`, `/stream` — and on the button-only
 						// skin that is what to expect, not a fault.
-						isStream={ ! isVideo && 'button' === skin }
+						isStream={
+							! isVideo &&
+							( 'button' === skin ||
+								Boolean( attributes.station ) )
+						}
 					/>
 
 					{ replaced && (
@@ -955,91 +960,95 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 						</div>
 					) }
 
-					<BaseControl
-						__nextHasNoMarginBottom
-						id="imgp-download"
-						label={ __( 'Download file', 'imagina-player' ) }
-						help={
-							isVideo
-								? __(
-										'Optional. Defaults to the video file itself.',
-										'imagina-player'
-								  )
-								: __(
-										'Optional. Defaults to the audio file itself.',
-										'imagina-player'
-								  )
-						}
-					>
-						<div className="imgp-editor__media-picker">
-							{ downloadUrl && (
-								<code className="imgp-editor__media-path">
-									{ downloadUrl }
-								</code>
-							) }
-							<MediaUploadCheck
-								fallback={
-									<TextControl
-										__nextHasNoMarginBottom
-										label={ __(
-											'Download URL',
+					{ ! attributes.station && (
+						<BaseControl
+							__nextHasNoMarginBottom
+							id="imgp-download"
+							label={ __( 'Download file', 'imagina-player' ) }
+							help={
+								isVideo
+									? __(
+											'Optional. Defaults to the video file itself.',
 											'imagina-player'
-										) }
-										value={ downloadUrl }
-										onChange={ ( value: string ) =>
-											setAttributes( {
-												downloadUrl: value,
-											} )
-										}
-									/>
-								}
-							>
-								<MediaUpload
-									allowedTypes={ [
-										'audio',
-										'video',
-										'application',
-									] }
-									onSelect={ ( media: { url?: string } ) =>
-										setAttributes( {
-											downloadUrl: media.url ?? '',
-										} )
-									}
-									render={ ( {
-										open,
-									}: {
-										open: () => void;
-									} ) => (
-										<Button
-											variant="secondary"
-											onClick={ open }
-										>
-											{ downloadUrl
-												? __(
-														'Replace download file',
-														'imagina-player'
-												  )
-												: __(
-														'Choose from media library',
-														'imagina-player'
-												  ) }
-										</Button>
-									) }
-								/>
-							</MediaUploadCheck>
-							{ downloadUrl && (
-								<Button
-									variant="tertiary"
-									isDestructive
-									onClick={ () =>
-										setAttributes( { downloadUrl: '' } )
+									  )
+									: __(
+											'Optional. Defaults to the audio file itself.',
+											'imagina-player'
+									  )
+							}
+						>
+							<div className="imgp-editor__media-picker">
+								{ downloadUrl && (
+									<code className="imgp-editor__media-path">
+										{ downloadUrl }
+									</code>
+								) }
+								<MediaUploadCheck
+									fallback={
+										<TextControl
+											__nextHasNoMarginBottom
+											label={ __(
+												'Download URL',
+												'imagina-player'
+											) }
+											value={ downloadUrl }
+											onChange={ ( value: string ) =>
+												setAttributes( {
+													downloadUrl: value,
+												} )
+											}
+										/>
 									}
 								>
-									{ __( 'Remove', 'imagina-player' ) }
-								</Button>
-							) }
-						</div>
-					</BaseControl>
+									<MediaUpload
+										allowedTypes={ [
+											'audio',
+											'video',
+											'application',
+										] }
+										onSelect={ ( media: {
+											url?: string;
+										} ) =>
+											setAttributes( {
+												downloadUrl: media.url ?? '',
+											} )
+										}
+										render={ ( {
+											open,
+										}: {
+											open: () => void;
+										} ) => (
+											<Button
+												variant="secondary"
+												onClick={ open }
+											>
+												{ downloadUrl
+													? __(
+															'Replace download file',
+															'imagina-player'
+													  )
+													: __(
+															'Choose from media library',
+															'imagina-player'
+													  ) }
+											</Button>
+										) }
+									/>
+								</MediaUploadCheck>
+								{ downloadUrl && (
+									<Button
+										variant="tertiary"
+										isDestructive
+										onClick={ () =>
+											setAttributes( { downloadUrl: '' } )
+										}
+									>
+										{ __( 'Remove', 'imagina-player' ) }
+									</Button>
+								) }
+							</div>
+						</BaseControl>
+					) }
 				</PanelBody>
 
 				<DynamicSourcePanel
@@ -2030,6 +2039,14 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 						/>
 					) }
 				</PanelBody>
+
+				{ ! isVideo && (
+					<StationPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						skin={ skin }
+					/>
+				) }
 
 				{ ! isVideo && (
 					<PanelBody

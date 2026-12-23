@@ -321,6 +321,7 @@ final class SettingsController {
 			$stats = self::with_current( $incoming['stats'], $settings['stats'] );
 
 			$settings['stats']['enabled']   = ! empty( $stats['enabled'] );
+			$settings['stats']['analytics'] = ! empty( $stats['analytics'] );
 			$settings['stats']['keep_days'] = max( 30, min( 3650, (int) ( $stats['keep_days'] ?? 400 ) ) );
 
 			$note(

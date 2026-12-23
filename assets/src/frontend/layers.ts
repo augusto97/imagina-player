@@ -589,6 +589,14 @@ export class LayerStack {
 			return;
 		}
 
+		// For the site's own scripts. That it happened, and not whose.
+		this.host.root.dispatchEvent(
+			new CustomEvent( 'imagina:lead', {
+				bubbles: true,
+				detail: { list: this.specs[ index ]?.list ?? '' },
+			} )
+		);
+
 		form.hidden = true;
 		element.querySelector< HTMLElement >( '.imgp__layer-fine' )?.remove();
 

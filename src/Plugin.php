@@ -80,6 +80,8 @@ final class Plugin {
 			'blocks'      => new BlockRegistrar(),
 			'patterns'    => new Blocks\Patterns(),
 			'clips'       => new Share\ClipShare(),
+			'station'     => new Rest\StationController(),
+			'radio'       => new Radio\Popup(),
 			'stats'       => new Stats\Stats(),
 			'updates'     => new Support\Updates(),
 			'shortcodes'  => new PlayerShortcode(),

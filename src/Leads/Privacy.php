@@ -219,6 +219,9 @@ final class Privacy {
 							Stats::enabled()
 								? __( 'We count how many times each video and audio is played and how far it is watched. These counts do not identify you.', 'imagina-player' )
 								: '',
+							! empty( Settings::all()['stats']['analytics'] )
+								? __( 'What you play on this site is also told to Google Analytics.', 'imagina-player' )
+								: '',
 							__( 'Your browser remembers where you stopped, your speed and your subtitles; that stays in your browser.', 'imagina-player' ),
 							__( 'Videos from YouTube or Vimeo are played by those services, which may collect data about you as if you had visited them.', 'imagina-player' ),
 						) )

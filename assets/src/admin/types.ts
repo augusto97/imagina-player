@@ -56,6 +56,7 @@ export interface SettingsPayload {
 	stats: {
 		enabled: boolean;
 		keep_days: number;
+		analytics: boolean;
 	};
 	leads: {
 		/** Zero is for good. */

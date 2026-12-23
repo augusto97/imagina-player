@@ -929,6 +929,18 @@ export function StatsPanel( { settings, onChange }: PanelProps ) {
 						checked={ stats.enabled }
 						onChange={ ( enabled ) => set( { enabled } ) }
 					/>
+					<Toggle
+						label={ __(
+							'Tell Google Analytics as well',
+							'imagina-player'
+						) }
+						help={ __(
+							'When a page has Google Analytics or Tag Manager, plays are sent to it as video_start, video_progress and video_complete, or audio_… for audio. YouTube videos are left out, because Google counts them by itself. It does not add Google to your site, and your cookie notice applies.',
+							'imagina-player'
+						) }
+						checked={ stats.analytics }
+						onChange={ ( analytics ) => set( { analytics } ) }
+					/>
 				</div>
 
 				<Field

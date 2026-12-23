@@ -395,7 +395,7 @@ final class ClipShare {
 		return '<!DOCTYPE html><html ' . get_language_attributes() . '><head><meta charset="' . esc_attr( (string) get_bloginfo( 'charset' ) ) . '">'
 			. '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
 			. '<title>' . esc_html( (string) get_the_title( $post ) ) . '</title>' . $styles
-			. '<style>html,body{margin:0;padding:0;background:transparent}</style></head><body>'
+			. '<style>html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style></head><body>'
 			. '<div class="imgp-block imgp-block--embed">' . $player . '</div>' . $scripts . '</body></html>';
 	}
 }

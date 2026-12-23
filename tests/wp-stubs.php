@@ -10,6 +10,7 @@ define( 'DAY_IN_SECONDS', 86400 );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'WEEK_IN_SECONDS', 604800 );
 define( 'MONTH_IN_SECONDS', 2592000 );
+define( 'YEAR_IN_SECONDS', 31536000 );
 define( 'MB_IN_BYTES', 1048576 );
 define( 'ARRAY_A', 'ARRAY_A' );
 
@@ -322,6 +323,7 @@ function wp_get_upload_dir() {
 	);
 }
 function wp_mkdir_p( $dir ) { return is_dir( $dir ) || mkdir( $dir, 0777, true ); }
+function set_url_scheme( $url, $scheme = null ) { return $url; }
 function home_url( $path = '/' ) { return 'https://example.test' . $path; }
 /*
  * As WordPress does it: the values handed in are joined as they are, not

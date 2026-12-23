@@ -277,6 +277,9 @@ final class Settings {
 			'stats'      => array(
 				'enabled'   => true,
 				'keep_days' => 400,
+				// To Google Analytics or a tag manager as well. Off: it is
+				// the visitor's consent to somebody else that is needed.
+				'analytics' => false,
 			),
 			/*
 			 * Addresses given to players, kept until somebody deletes them

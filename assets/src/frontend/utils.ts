@@ -62,6 +62,9 @@ export function glide(): ScrollBehavior {
 	return prefersReducedMotion() ? 'auto' : 'smooth';
 }
 
+/** What a station plays has changed: for the lock screen, and for the site. */
+export const SONG_CHANGED = 'imagina:song';
+
 /**
  * Fetch a part of the player, and once more if it did not come.
  *

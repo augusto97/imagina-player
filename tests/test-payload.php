@@ -36,6 +36,8 @@ $course   = $plugin . 'build/imagina-course.js';
 $extras   = $plugin . 'build/imagina-extras.js';
 $sources  = $plugin . 'build/imagina-sources.js';
 $stats    = $plugin . 'build/imagina-stats.js';
+$playing  = $plugin . 'build/imagina-playing.js';
+$radio    = $plugin . 'build/imagina-radio.js';
 $compute  = $plugin . 'build/imagina-compute.js';
 $reading    = $plugin . 'build/imagina-reading.js';
 $transcript = $plugin . 'build/imagina-transcript.js';
@@ -62,7 +64,12 @@ $budgets = array(
 	 * the chunk that reads transcripts and chapters. The compressed budget
 	 * did not move.
 	 */
-	'the core bundle' => array( $core, 28.0 ),
+	/*
+	 * And to 29.0 in 1.61.0: a station that drops is not one that has
+	 * ended, and the loaders for the chunk that dials it again and for the
+	 * one that tells the phone and the page what plays.
+	 */
+	'the core bundle' => array( $core, 29.0 ),
 	/*
 	 * Raised from 14.0 in 1.43.0, deliberately: the bar gained a gear with a
 	 * speed list and a link to the current moment, and the chapter segments
@@ -106,6 +113,11 @@ $budgets = array(
 	'the qualities and soundtracks' => array( $sources, 6.0 ),
 	// Fetched by a player's first play, on a site that counts plays.
 	'the play counter' => array( $stats, 3.0 ),
+	// Fetched by a player's first play: a phone's locked screen, the page's
+	// events and its analytics.
+	'the lock screen and events' => array( $playing, 4.0 ),
+	// Fetched only by a radio station.
+	'the station chunk'          => array( $radio, 4.5 ),
 	// Fetched only by a player with a transcript or, in audio, chapters; and
 	// the lines to press only when the transcript is opened.
 	'the reading chunk'    => array( $reading, 4.0 ),
@@ -188,7 +200,12 @@ $budgets = array(
 	 * been played of it and the chapters' marks were nothing else. With it,
 	 * the audio's chapters, and questions that scroll on a short picture.
 	 */
-	'the stylesheet'  => array( $css, 68.0 ),
+	/*
+	 * And to 70.0 in 1.61.0, for what a radio station shows in place of a
+	 * bar: that it is live, three small bars that move, and the song. The
+	 * compressed budget did not move.
+	 */
+	'the stylesheet'  => array( $css, 70.0 ),
 );
 
 foreach ( $budgets as $label => $budget ) {
@@ -230,7 +247,12 @@ $compressed = array(
 	 * that fail to arrive. What could wait went to one, the waveform lookup
 	 * and link renewal with it, and the raw figure above did not move.
 	 */
-	'the core bundle' => array( $core, 9.5 ),
+	/*
+	 * And to 9.7 in 1.61.0, for the station that drops; the readme still says
+	 * under ten. The counter's loader left with the rest of what the first
+	 * play fetches.
+	 */
+	'the core bundle' => array( $core, 9.7 ),
 	// Tightened from 6.5 in 1.19.0. Today's stylesheet compresses to 5.7 KB,
 	// and the raw budget above has now been raised twice; this is the half of
 	// the pair that has to hold.
@@ -281,6 +303,8 @@ $optional = array(
 	'imgp__chapters-now'        => $reading,
 	'imgp__cue-match'           => $transcript,
 	'sendBeacon'                => $stats,
+	'setPositionState'          => $playing,
+	'is-reconnecting'           => $radio,
 	// Why a waveform was not measured: words only needed once the chunk that
 	// measures has loaded, and half a kilobyte of the core until 1.56.0.
 	'cross-origin reads'        => $compute,

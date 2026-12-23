@@ -163,6 +163,7 @@ check( 'and is sent every group of settings there is', array() === $missing, imp
 echo PHP_EOL . '# And said in the privacy policy' . PHP_EOL;
 
 $privacy->policy();
+check( 'Google Analytics is not in it when nothing is sent there', ! str_contains( $GLOBALS['policy'][1] ?? '', 'Google' ) );
 check( 'a text is offered, under the plugin’s name', 'Imagina Player' === ( $GLOBALS['policy'][0] ?? '' ) );
 check( 'which says how long', str_contains( $GLOBALS['policy'][1] ?? '', '30 days' ), $GLOBALS['policy'][1] ?? '' );
 

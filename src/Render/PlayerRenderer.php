@@ -29,6 +29,8 @@ use ImaginaPlayer\Player\Config;
 use ImaginaPlayer\Player\Skins;
 use ImaginaPlayer\Player\Video;
 use ImaginaPlayer\Protection\ProtectedMedia;
+use ImaginaPlayer\Radio\Popup;
+use ImaginaPlayer\Radio\Station;
 use ImaginaPlayer\Settings;
 use ImaginaPlayer\Share\Sighting;
 use ImaginaPlayer\Stats\Stats;
@@ -156,6 +158,19 @@ final class PlayerRenderer {
 			$config['preload'] = 'none';
 		}
 
+		// A station's likewise, whatever is drawn; and there is no going
+		// back to a moment of it.
+		if ( $track->is_station() ) {
+			$config['preload']           = 'none';
+			$config['remember_position'] = false;
+			$config['show_skip']         = false;
+			$config['show_speed']        = false;
+			$config['show_download']     = false;
+			$config['show_more']         = false;
+			$atts['startTime']           = 0.0;
+			$atts['loop']                = false;
+		}
+
 		// Given the resolved skin, so that whether a waveform is measured and
 		// whether one is drawn are decided from the same answer.
 		$peaks_payload = $this->peaks_payload( $track, $config, $skin );
@@ -235,6 +250,7 @@ final class PlayerRenderer {
 			 * hidden.
 			 */
 			$track->is_provider() && ! empty( $video_config['provider_bare'] ) ? 'imgp--bare-provider' : '',
+			$track->is_station() ? 'imgp--station is-live' : '',
 			(int) $config['border_radius'] > 0 ? 'imgp--rounded-box' : '',
 			$config['rounded_bars'] ? 'imgp--rounded' : '',
 			$atts['className'],
@@ -361,6 +377,22 @@ final class PlayerRenderer {
 		}
 
 		/*
+		 * What plays, for the screen of a locked phone, which the page's own
+		 * markup may not name at all: a button has no title to read.
+		 */
+		$client_config += array_filter(
+			array(
+				'title'  => $track->title,
+				'artist' => $track->artist,
+				'art'    => '' !== $track->thumbnail ? $track->thumbnail : $track->poster,
+			)
+		);
+
+		if ( $track->is_station() ) {
+			$client_config['station'] = $this->station( $track, $atts );
+		}
+
+		/*
 		 * Counting plays: the player's name, the page it is on, and a token
 		 * for both, so the report can be told from an invented one. Absent
 		 * when counting is off, which keeps the counting chunk unloaded.
@@ -456,9 +488,11 @@ final class PlayerRenderer {
 			'media'    => $this->part_media( $track, $atts, $config, $video_config ),
 			// A video always gets a scrubber. A skin that hides it was designed for
 			// a bar of audio controls, and a video without a seek bar is broken.
-			'scrubber' => $track->is_video() || Skins::has_scrubber( $skin )
-				? $this->part_scrubber( $track, $config, $skin, ! $track->is_video() )
-				: '',
+			'scrubber' => match ( true ) {
+				$track->is_station()                                    => 'button' === $skin ? '' : $this->part_live( ! empty( $client_config['station']['file'] ) ),
+				$track->is_video() || Skins::has_scrubber( $skin )      => $this->part_scrubber( $track, $config, $skin, ! $track->is_video() ),
+				default                                                 => '',
+			},
 			/*
 			 * A video's time is text on the bar, the way every video player
 			 * shows it. Two dark pills riding the seek line covered its first
@@ -472,7 +506,7 @@ final class PlayerRenderer {
 			// The brand mark goes inside the group of controls, so that on a
 			// phone, where the group takes a line of its own, the mark goes
 			// with it instead of wrapping onto a third line by itself.
-			'controls' => $this->part_controls( $track, $config, $this->part_logo() ),
+			'controls' => $this->part_controls( $track, $config, $this->part_popout( $track, $atts ) . $this->part_logo() ),
 			// Only when the player may detach. A floating player a reader
 			// cannot dismiss is the thing everybody hates about floating
 			// players; without this the only way out is to scroll back.
@@ -2066,11 +2100,61 @@ final class PlayerRenderer {
 		return (string) ob_get_clean();
 	}
 
+	/**
+	 * What the browser is told about a station: how to ask what it is playing,
+	 * and where else it is broadcast.
+	 *
+	 * @param array<string, mixed> $atts Sanitised attributes.
+	 * @return array<string, string>
+	 */
+	private function station( Track $track, array $atts ): array {
+		// In an editor's preview nobody is listening, and the station is not
+		// asked for the sake of a picture.
+		$ask = $atts['showSong'] && ! Stats::previewing();
+
+		return array_filter(
+			array(
+				'token'  => $ask ? Station::token( $track->src ) : '',
+				'file'   => $ask ? Station::file_url( $track->src ) : '',
+				'backup' => (string) $atts['backup'],
+			)
+		);
+	}
+
+	/**
+	 * A station's place for the bar it has no use for: that it is live, and
+	 * what is playing once somebody knows.
+	 *
+	 * @param bool $says Whether this station has been heard to say it: its
+	 *                   room is kept, and the page does not move when it does.
+	 */
+	private function part_live( bool $says ): string {
+		return '<div class="imgp__live"><span class="imgp__live-badge"><i class="imgp__live-bars" aria-hidden="true"><b></b><b></b><b></b></i><span class="imgp__live-state">'
+			. esc_html__( 'Live', 'imagina-player' )
+			. '</span></span><span class="imgp__song">' . ( $says ? '&nbsp;' : '' ) . '</span></div>';
+	}
+
+	/**
+	 * The button that carries the station on in a small window.
+	 *
+	 * @param array<string, mixed> $atts Sanitised attributes.
+	 */
+	private function part_popout( Track $track, array $atts ): string {
+		$url = $atts['popup'] && $track->is_station() ? Popup::url( $atts ) : '';
+
+		return '' === $url ? '' : sprintf(
+			'<button type="button" class="imgp__popout" data-url="%1$s" aria-label="%2$s" title="%2$s">%3$s</button>',
+			esc_url( $url ),
+			esc_attr__( 'Listen in a small window', 'imagina-player' ),
+			Icons::get( 'popout' )
+		);
+	}
+
 	private function peaks_payload( Track $track, array $config, string $skin ): array {
 		// A video never gets peaks — no waveform is drawn over it, so measuring
 		// one would be a download and a decode for nothing. The resolved skin,
 		// for the same reason as in part_scrubber().
-		if ( $track->is_video() || ! Skins::uses_waveform( $skin ) ) {
+		if ( $track->is_video() || $track->is_station() || ! Skins::uses_waveform( $skin ) ) {
 			return array(
 				'peaks'       => '',
 				'token'       => '',

@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.60.0
+Stable tag: 1.61.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,7 @@ they apply.
 * Shortcode: `[imagina_player src="https://example.com/track.mp3" artist="…" title="…"]`
 * Shortcode, reading the file from a custom field of the current post: `[imagina_player field="video_url"]`
 * Shortcode, with what is said and its chapters: `[imagina_player src="…" subtitles="https://example.com/es.vtt" chapters="0:00 Hello | 1:35 The second question"]`. Several languages are `subtitles="es=https://… | en=https://…"`
+* Shortcode, for a radio station: `[imagina_player src="https://radio.example.com/live" title="…" station="yes" popup="yes" backup="https://…"]`. `show_song="no"` leaves the song out
 * Timestamp button, in the text around a player: `[imagina_time at="1:35"]The second question[/imagina_time]`
 * Link to a moment: `https://example.com/interview/?t=95`, with `&player=intro` naming a block by its HTML anchor
 
@@ -275,10 +276,48 @@ square or a square, filled or an outline, in your colours, with words beside
 it such as "Listen live" if you want them. Nothing is loaded until it is
 pressed, and resuming a live stream rejoins the broadcast where it is now.
 
+Say that it is a station — the next answer — and the button also reconnects by
+itself and names the song under the pointer.
+
 To keep it floating in a corner of every screen, in Elementor set the widget's
 **Advanced → Position** to **Fixed** and give it an offset from the edges. The
 button keeps its size and colours there; under the pointer it lifts a little
 with a halo of its own colour.
+
+= Can it play a live radio station? =
+
+Yes, with any skin. Paste the stream's address and switch on **This is a live
+station**, in the block's **Radio station** panel or the Elementor widget's. In
+place of the bar and the times it shows that it is live, and the song that is
+playing when the station says it, as those on Icecast and SHOUTcast do. When the
+connection drops it reconnects by itself, at a backup address too if you give it
+one. And a button can carry the station on in a small window, so that it does not
+stop when the visitor goes to another page.
+
+The address has to start with https:// if your site does: browsers do not play
+one that does not. The block says so when it sees it. To know the song, your
+server tunes in for a moment, a few times a minute at most and only while somebody
+has the page open. To leave that out, switch off **Show the song that is playing**.
+
+= What shows on a locked phone while it plays? =
+
+The title, the artist and the cover, with buttons to pause, to go back and on,
+and in a playlist to change track. The buttons of a headset, a car or a keyboard
+do the same. There is nothing to set up. A YouTube or Vimeo video shows what
+those services decide.
+
+= Can Google Analytics know what is played? =
+
+Yes: **Statistics → Tell Google Analytics as well**. On a page that has Google
+Analytics or Tag Manager, plays reach it as `video_start`, `video_progress` (25,
+50 and 75) and `video_complete`, `audio_…` for audio, and a captured email as
+`generate_lead`, without the address. It adds nothing of Google's to your site.
+
+Your own scripts can listen to the same thing on the page, whatever that setting
+says: `imagina:play`, `imagina:pause`, `imagina:progress`, `imagina:complete`,
+`imagina:lead` and, on a station, `imagina:song`.
+
+`document.addEventListener( 'imagina:complete', ( event ) => console.log( event.detail.title ) );`
 
 = What personal data does it keep? =
 
@@ -330,6 +369,31 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.61.0 =
+Radio stations, treated as what they are. And what plays, told to the phone, to
+the page and to Google Analytics.
+
+* New: **live stations**. Say that an address is one and the player shows that it
+  is live in place of a bar and times that mean nothing there, with every skin.
+* New: **the song that is playing**, read from the station itself, on Icecast and
+  SHOUTcast.
+* New: **it reconnects by itself** when the station drops or the phone goes from
+  the wifi to the street, and tries a backup address when it has one. It says so
+  meanwhile, and pressing the button stops it. This works for a station in any
+  player, also without marking it as one.
+* New: **a small window** that carries the station on while the visitor moves
+  around the site.
+* New: a locked phone shows the title, the artist and the cover, with buttons that
+  work: pause, back, on, and the next track in a playlist. On a station, the song.
+* New: plays, progress and captured emails can go to **Google Analytics** or Tag
+  Manager as well, under the names Google uses. Off until you switch it on.
+* New: events on the page for your own scripts, `imagina:play` to
+  `imagina:complete`.
+* New: the block warns about an address that starts with http:// on a site with
+  https, which browsers do not play.
+* Elementor: the audio widget has the station's settings. Shortcode: `station`,
+  `backup`, `show_song` and `popup`.
 
 = 1.60.0 =
 For everybody: with the keyboard, with a screen reader, with high contrast, or

@@ -364,7 +364,8 @@
 .imgp__skip,
 .imgp__speed,
 .imgp__download,
-.imgp__more {
+.imgp__more,
+.imgp__popout {
 	display: grid;
 	place-items: center;
 	padding: 0.25rem;
@@ -957,6 +958,126 @@
 	.imgp__time--total {
 		right: auto;
 		left: calc(100% + 0.5rem);
+	}
+}
+
+/* A radio station has no bar. In its place, that it is live and what is on,
+   with three little bars that move while it sounds. */
+.imgp__live {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	min-width: 0;
+	min-height: 1.75rem;
+}
+
+.imgp__live-badge {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.2rem 0.65rem 0.2rem 0.55rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--imgp-text) 8%, transparent);
+	color: var(--imgp-text);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.imgp__live-bars {
+	display: inline-flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 0.65rem;
+
+	b {
+		width: 2px;
+		height: 100%;
+		border-radius: 1px;
+		background: #dc2626;
+		transform: scaleY(0.35);
+		transform-origin: bottom;
+	}
+
+	b:nth-child(2) {
+		transform: scaleY(0.7);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.imgp.is-playing:not(.is-buffering) .imgp__live-bars b {
+		animation: imgp-live 0.8s ease-in-out infinite alternate;
+
+		&:nth-child(2) {
+			animation-delay: -0.5s;
+		}
+
+		&:nth-child(3) {
+			animation-delay: -0.25s;
+		}
+	}
+}
+
+@keyframes imgp-live {
+
+	from {
+		transform: scaleY(0.25);
+	}
+
+	to {
+		transform: scaleY(1);
+	}
+}
+
+.imgp__song {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--imgp-meta);
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.imgp--skin-minimal .imgp__live {
+	margin-bottom: 0.6rem;
+}
+
+/* A line of its own where it would be cut short: a cover on a phone. */
+.imgp__body > .imgp__live {
+	flex-wrap: wrap;
+	row-gap: 0.2rem;
+
+	.imgp__song:not(:empty) {
+		flex-basis: 9rem;
+	}
+}
+
+/* The station's name whole, and the song in what is left. */
+.imgp--station .imgp__row .imgp__meta {
+	flex: 0 1 auto;
+	max-width: 50%;
+}
+
+.imgp__row .imgp__live {
+	flex: 1 1 8rem;
+	min-width: 8rem;
+}
+
+@container (max-width: 30rem) {
+
+	.imgp--station .imgp__row .imgp__meta {
+		flex: 1 1 0;
+		max-width: none;
+	}
+
+	.imgp__row .imgp__live {
+		flex-basis: 100%;
+		order: 5;
 	}
 }
 
@@ -2983,7 +3104,8 @@
 .imgp .imgp__skip,
 .imgp .imgp__speed,
 .imgp .imgp__download,
-.imgp .imgp__more {
+.imgp .imgp__more,
+.imgp .imgp__popout {
 	padding: 0.25rem !important;
 }
 
@@ -3264,11 +3386,11 @@ button.imgp-time:focus-visible {
  */
 @media (pointer: coarse) {
 
-	.imgp :is(.imgp__mute, .imgp__skip, .imgp__speed, .imgp__download, .imgp__more, .imgp__vbtn, .imgp__resume-restart, .imgp__resume-close) {
+	.imgp :is(.imgp__mute, .imgp__skip, .imgp__speed, .imgp__download, .imgp__more, .imgp__popout, .imgp__vbtn, .imgp__resume-restart, .imgp__resume-close) {
 		position: relative;
 	}
 
-	.imgp :is(.imgp__mute, .imgp__skip, .imgp__speed, .imgp__download, .imgp__more, .imgp__vbtn, .imgp__resume-restart, .imgp__resume-close, .imgp__layer-close, .imgp__unstick)::after {
+	.imgp :is(.imgp__mute, .imgp__skip, .imgp__speed, .imgp__download, .imgp__more, .imgp__popout, .imgp__vbtn, .imgp__resume-restart, .imgp__resume-close, .imgp__layer-close, .imgp__unstick)::after {
 		content: "";
 		position: absolute;
 		top: 50%;
@@ -4905,6 +5027,7 @@ li.imgp__cue {
 	}
 
 	.imgp .imgp__progress,
+	.imgp .imgp__live-bars b,
 	.imgp .imgp__mark {
 		background: Highlight;
 	}

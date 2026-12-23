@@ -57,6 +57,9 @@ echo '# The real script, against a vault with nothing left in it' . PHP_EOL;
 
 $vault = Vault::base_dir();
 make_vault( $vault, false );
+mkdir( $uploads . '/imagina-player' );
+touch( $uploads . '/imagina-player/station-0123456789abcdef.json' );
+touch( $uploads . '/imagina-player/something-else.txt' );
 
 check( 'the vault is there before', is_dir( $vault ) && is_file( $vault . '/.htaccess' ) );
 
@@ -65,6 +68,9 @@ require dirname( __DIR__ ) . '/uninstall.php';
 
 check( 'and gone after', ! is_dir( $vault ), implode( ' ', tree( $vault ) ) );
 check( 'the uploads folder itself is untouched', is_dir( $uploads ) );
+check( 'what the stations were playing is gone, and nothing else beside it', array( 'something-else.txt' ) === tree( $uploads . '/imagina-player' ), implode( ' ', tree( $uploads . '/imagina-player' ) ) );
+unlink( $uploads . '/imagina-player/something-else.txt' );
+rmdir( $uploads . '/imagina-player' );
 // By name and whatever they carry: these two are scheduled with a file or a
 // lead in them, which is what clearing them without arguments never found.
 $unscheduled = (array) ( $GLOBALS['stub_unscheduled'] ?? array() );

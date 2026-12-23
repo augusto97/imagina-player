@@ -66,10 +66,7 @@ final class Stats {
 			return null;
 		}
 
-		// A player drawn for an editor — the block editor, the settings
-		// screen, Elementor's or the Customizer's preview — is somebody
-		// checking their work, not an audience.
-		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || self::previewing() ) {
+		if ( self::previewing() ) {
 			return null;
 		}
 
@@ -90,8 +87,16 @@ final class Stats {
 		return trim( mb_substr( sanitize_text_field( $title ), 0, 200 ) );
 	}
 
-	/** A page being edited, shown in a builder's or the Customizer's frame. */
-	private static function previewing(): bool {
+	/**
+	 * A player drawn for an editor — the block editor, the settings screen,
+	 * Elementor's or the Customizer's preview — is somebody checking their
+	 * work, not an audience.
+	 */
+	public static function previewing(): bool {
+		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return true;
+		}
+
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read, never acted on.
 		if ( isset( $_GET['elementor-preview'] ) ) {
 			return true;

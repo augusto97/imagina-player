@@ -134,6 +134,11 @@ function imagina_player_uninstall_site(): void {
 		imagina_player_remove_empty_vault( ImaginaPlayer\Protection\Vault::base_dir() );
 	}
 
+	// What stations were playing, written down for their listeners.
+	if ( class_exists( 'ImaginaPlayer\\Radio\\Station' ) ) {
+		ImaginaPlayer\Radio\Station::forget_all();
+	}
+
 	delete_post_meta_by_key( '_imagina_protected' );
 
 	// Options, including the ones earlier versions used.

@@ -91,6 +91,54 @@ final class AudioWidget extends PlayerWidget {
 
 		$this->end_controls_section();
 
+		$this->start_controls_section(
+			'station_section',
+			array( 'label' => __( 'Radio station', 'imagina-player' ) )
+		);
+
+		$this->add_control(
+			'station',
+			array(
+				'label'       => __( 'This is a live station', 'imagina-player' ),
+				'type'        => Controls_Manager::SWITCHER,
+				'description' => __( 'For the address of a radio station. It shows that it is live in place of the bar and the times, and leaves out what a broadcast has no use for.', 'imagina-player' ),
+			)
+		);
+
+		$this->add_control(
+			'show_song',
+			array(
+				'label'       => __( 'Show the song that is playing', 'imagina-player' ),
+				'type'        => Controls_Manager::SWITCHER,
+				'default'     => 'yes',
+				'description' => __( 'Beside “Live” and on the screen of a locked phone. Stations on Icecast and SHOUTcast say it; one that does not shows nothing.', 'imagina-player' ),
+				'condition'   => array( 'station' => 'yes' ),
+			)
+		);
+
+		$this->add_control(
+			'backup',
+			array(
+				'label'       => __( 'Backup address', 'imagina-player' ),
+				'type'        => Controls_Manager::TEXT,
+				'label_block' => true,
+				'description' => __( 'The same station somewhere else, when it has it. When the connection drops the player reconnects by itself, and tries this one too.', 'imagina-player' ),
+				'condition'   => array( 'station' => 'yes' ),
+			)
+		);
+
+		$this->add_control(
+			'popup',
+			array(
+				'label'       => __( 'Button to listen in a small window', 'imagina-player' ),
+				'type'        => Controls_Manager::SWITCHER,
+				'description' => __( 'The station goes on playing there while the visitor moves around the site. Not offered on a player that is not for everybody.', 'imagina-player' ),
+				'condition'   => array( 'station' => 'yes', 'skin!' => 'button' ),
+			)
+		);
+
+		$this->end_controls_section();
+
 		$this->appearance_controls( 'audio' );
 
 		$switches = array();
@@ -164,6 +212,10 @@ final class AudioWidget extends PlayerWidget {
 			'autoplay'     => self::switch_from( $settings, 'autoplay' ),
 			'loop'         => self::switch_from( $settings, 'loop' ),
 			'startTime'    => (float) ( $settings['start_time'] ?? 0 ),
+			'station'      => self::switch_from( $settings, 'station' ),
+			'showSong'     => self::switch_from( $settings, 'show_song' ),
+			'backup'       => (string) ( $settings['backup'] ?? '' ),
+			'popup'        => self::switch_from( $settings, 'popup' ),
 			'preset'       => (string) ( $settings['preset'] ?? 'default' ),
 			'skin'         => (string) ( $settings['skin'] ?? '' ),
 			'buttonSize'   => (string) ( $settings['button_size'] ?? 'medium' ),

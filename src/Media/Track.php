@@ -30,7 +30,9 @@ final class Track {
 		public string $poster = '',
 		public string $aspect_ratio = '16:9',
 		/** Set when the video lives on YouTube or Vimeo rather than here. */
-		public ?Provider $provider = null
+		public ?Provider $provider = null,
+		/** Its author says it is a broadcast. */
+		public bool $station = false
 	) {}
 
 	public function is_playable(): bool {
@@ -108,6 +110,10 @@ final class Track {
 	 * streaming servers do, is not asked anything until somebody presses play.
 	 */
 	public function is_stream(): bool {
+		if ( $this->is_station() ) {
+			return true;
+		}
+
 		if ( $this->attachment_id > 0 || $this->duration > 0 || $this->is_provider() || $this->is_hls() ) {
 			return false;
 		}
@@ -115,6 +121,14 @@ final class Track {
 		$port = (int) wp_parse_url( $this->src, PHP_URL_PORT );
 
 		return '' === $this->mime || ! in_array( $port, array( 0, 80, 443 ), true );
+	}
+
+	/**
+	 * A radio station, because its author says so. Never a file of the
+	 * library's, nor what is watched rather than listened to.
+	 */
+	public function is_station(): bool {
+		return $this->station && $this->attachment_id <= 0 && ! $this->is_video();
 	}
 
 	/**
@@ -281,7 +295,8 @@ final class Track {
 			download_url: $download,
 			poster: $poster,
 			aspect_ratio: $ratio,
-			provider: $provider->exists() ? $provider : null
+			provider: $provider->exists() ? $provider : null,
+			station: ! empty( $atts['station'] )
 		);
 	}
 

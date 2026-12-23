@@ -14,7 +14,7 @@
 import { ExternalLink, Notice } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
-import { identify, placement } from '../shared/source';
+import { identify, isRefused, placement } from '../shared/source';
 
 interface Props {
 	src: string;
@@ -69,6 +69,25 @@ export function SourceStatus( { src }: Pick< Props, 'src' > ) {
  * @param props.isStream     Whether the block expects a station's stream.
  */
 export function SourceWarning( { src, isVideoBlock, isStream }: Props ) {
+	if ( isRefused( src, window.location.href ) ) {
+		return (
+			<Notice status="warning" isDismissible={ false }>
+				<p>
+					{ __(
+						'This address starts with http://, and on a site with https browsers do not play it.',
+						'imagina-player'
+					) }
+				</p>
+				<p className="imgp-editor__hint">
+					{ __(
+						'Ask whoever runs the station or the server for its https:// address.',
+						'imagina-player'
+					) }
+				</p>
+			</Notice>
+		);
+	}
+
 	if ( 'canvas' !== placement( src ) ) {
 		return null;
 	}

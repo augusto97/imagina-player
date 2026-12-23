@@ -14,6 +14,12 @@ export interface PlayerConfig {
 	onEnd: string;
 	sticky: boolean;
 	duration: number;
+	/** What plays, for a locked phone's screen and for whoever listens in. */
+	title?: string;
+	artist?: string;
+	art?: string;
+	/** Present only for a broadcast its author says is one. */
+	station?: StationConfig;
 	peaksKey: string;
 	/** A name for this player that is stable across page loads. */
 	layerKey?: string;
@@ -35,6 +41,22 @@ export interface PlayerConfig {
 		skip: boolean;
 		list: string;
 	} >;
+}
+
+/** A radio station: what is known of it besides its address. */
+export interface StationConfig {
+	/** Leave to ask the site what it is playing; absent when not shown. */
+	token?: string;
+	/** Where that is written down, once somebody has asked. */
+	file?: string;
+	/** The same broadcast somewhere else. */
+	backup?: string;
+}
+
+/** What a station says it is playing. */
+export interface Song {
+	artist: string;
+	title: string;
 }
 
 /** What a player reports its plays as, signed by the page. */
@@ -225,6 +247,8 @@ export interface RuntimeData {
 	 * bound to that user could never be refreshed after it expired.
 	 */
 	nonce?: string;
+	/** Present when plays are told to the page's own analytics. */
+	analytics?: boolean;
 	i18n: Record< string, string >;
 }
 

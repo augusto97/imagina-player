@@ -410,6 +410,29 @@ final class Attributes {
 				'default' => '',
 			),
 
+			/*
+			 * A broadcast rather than a file: a radio station. It has no
+			 * length and nothing to seek in; it may say what it is playing,
+			 * have a second address for when the first one is down, and be
+			 * left playing in a small window of its own.
+			 */
+			'station'       => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'backup'        => array(
+				'type'    => 'string',
+				'default' => '',
+			),
+			'showSong'      => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'popup'         => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+
 			// The viewer's own name or email over the picture. Empty follows
 			// the site's video settings.
 			'videoViewerMark' => array(
@@ -472,6 +495,7 @@ final class Attributes {
 		$out['src']         = self::sanitize_media_url( (string) $out['src'] );
 		$out['sourceField'] = \ImaginaPlayer\Media\DynamicSource::sanitize_key( (string) $out['sourceField'] );
 		$out['downloadUrl'] = self::sanitize_media_url( (string) $out['downloadUrl'] );
+		$out['backup']      = self::sanitize_media_url( (string) $out['backup'] );
 		$out['thumbnail']   = self::sanitize_media_url( (string) $out['thumbnail'] );
 		$out['title']       = sanitize_text_field( (string) $out['title'] );
 		$out['artist']      = sanitize_text_field( (string) $out['artist'] );
