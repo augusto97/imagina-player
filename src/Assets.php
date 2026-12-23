@@ -304,6 +304,9 @@ final class Assets {
 				'courseProgress' => __( '%1$d of %2$d watched', 'imagina-player' ),
 				'courseWatched' => __( 'Watched', 'imagina-player' ),
 				'courseLocked' => __( 'Finish the one before to open this', 'imagina-player' ),
+				'lessonDone' => __( 'Lesson complete', 'imagina-player' ),
+				'lessonNext' => __( 'Go on to the next one', 'imagina-player' ),
+				'cast' => __( 'Play on a TV or a speaker', 'imagina-player' ),
 				'sleepTimer' => __( 'Sleep timer', 'imagina-player' ),
 				'sleepEnd' => __( 'End of this one', 'imagina-player' ),
 				/* translators: %d: minutes */

@@ -4700,8 +4700,10 @@ li.imgp__cue {
 	z-index: 10;
 }
 
+.imgp-lesson,
 .imgp-sample__offer,
 .imgp--audio .imgp__locked {
+	box-sizing: border-box;
 	display: flex;
 	flex-flow: row wrap;
 	align-items: center;
@@ -4758,6 +4760,7 @@ li.imgp__cue {
 
 .imgp .imgp__locked-button,
 .imgp .imgp__locked-login:only-child,
+.imgp-lesson .imgp-lesson__next,
 .imgp-sample__actions .imgp-sample__offer-button,
 .imgp-sample__actions .imgp-sample__offer-login:only-child {
 	display: inline-block;
@@ -4792,11 +4795,17 @@ li.imgp__cue {
 	line-height: 1.4;
 }
 
+.imgp-lesson__text,
 .imgp-sample__offer .imgp-sample__text {
 	flex: 1 1 12rem;
 	margin: 0 !important;
 	font-weight: 500;
 	line-height: 1.4;
+}
+
+.imgp-lesson__text::before {
+	content: "✓";
+	margin-inline-end: 0.5rem;
 }
 
 /* A locked list keeps its titles and loses its links, so it does not invite

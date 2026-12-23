@@ -32,6 +32,8 @@ interface Data {
 	sequential: boolean;
 	sync: boolean;
 	state: State | null;
+	/** What finishes the lesson of a course plugin this list is in. */
+	lesson?: string;
 }
 
 const STORE = 'imagina-player-course:';
@@ -168,12 +170,17 @@ export class Course {
 
 		media.addEventListener( 'timeupdate', tick );
 		media.addEventListener( 'ended', ended );
+		// On its way down to the file, ahead of the list: after the last one
+		// the list goes back to the first, and the end of a short file, with
+		// no tick in its last tenth, was heard of too late to count.
+		this.root.addEventListener( 'ended', ended, true );
 		media.addEventListener( 'pause', paused );
 		window.addEventListener( 'pagehide', leaving );
 
 		this.cleanup.push( () => {
 			media.removeEventListener( 'timeupdate', tick );
 			media.removeEventListener( 'ended', ended );
+			this.root.removeEventListener( 'ended', ended, true );
 			media.removeEventListener( 'pause', paused );
 			window.removeEventListener( 'pagehide', leaving );
 		} );
@@ -236,14 +243,43 @@ export class Course {
 	private watch( index: number ): void {
 		const key = this.data.items[ index ];
 
-		if ( ! key || this.state.w.includes( key ) ) {
+		if ( ! key ) {
+			return;
+		}
+
+		// Asked with every lesson there is, so also of a list that was watched
+		// whole before it was given this to do.
+		if ( this.state.w.includes( key ) ) {
+			this.finish();
+
 			return;
 		}
 
 		this.state.w.push( key );
+		this.finish();
 		this.save( false );
 		this.send( false );
 		this.paint();
+	}
+
+	/** All of it watched is the lesson it is in finished. */
+	private finish(): void {
+		const { lesson, items } = this.data;
+
+		if (
+			! lesson ||
+			items.some( ( key ) => ! this.state.w.includes( key ) )
+		) {
+			return;
+		}
+
+		this.data.lesson = undefined;
+
+		import( /* webpackChunkName: "imagina-lesson" */ './lesson' )
+			.then( ( { finish } ) => finish( this.root, lesson ) )
+			.catch( () => {
+				this.data.lesson = lesson;
+			} );
 	}
 
 	/** Marks, locks and the count, from the state. */

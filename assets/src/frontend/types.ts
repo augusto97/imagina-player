@@ -27,6 +27,10 @@ export interface PlayerConfig {
 	canCompute: boolean;
 	/** Attachment ID when the file is served through a signed, expiring link. */
 	protectedId: number;
+	/** What finishes the lesson this is in, when it is in one. */
+	lesson?: string;
+	/** May be sent to a television. */
+	cast?: boolean;
 	/** Those of another item, once a list has put one in. */
 	chapters?: Array< { start: number; title: string } >;
 	/** Present only for video. Its absence is what keeps the video chunk unloaded. */

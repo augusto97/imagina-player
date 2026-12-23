@@ -26,6 +26,8 @@ export interface EditorData {
 	frontendChunks: string[];
 	/** The kinds of post a list can fill itself with. */
 	postTypes?: Array< { value: string; label: string } >;
+	/** The course plugin whose lessons a player can finish, by its name. */
+	lessons?: string;
 	/** A transcription service is set up for "Transcribe automatically". */
 	transcription?: boolean;
 }

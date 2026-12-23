@@ -85,6 +85,7 @@ final class Plugin {
 			'lists'       => new Playlist\Automatic(),
 			'listRest'    => new Rest\ListController(),
 			'sampleRest'  => new Rest\SampleController(),
+			'lessonRest'  => new Rest\LessonController(),
 			'videoData'   => new Render\VideoData(),
 			'radio'       => new Radio\Popup(),
 			'stats'       => new Stats\Stats(),

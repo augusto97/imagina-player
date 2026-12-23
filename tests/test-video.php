@@ -116,7 +116,9 @@ check( 'audio is marked as audio', str_contains( $audio, 'imgp--audio' ) );
 echo PHP_EOL . '# Making the file harder to walk off with' . PHP_EOL;
 
 check( 'the browser download button is taken off', str_contains( $video, 'controlslist="nodownload' ), $video );
-check( 'and casting the raw file to a device is refused', str_contains( $video, 'disableremoteplayback' ) );
+// The television has a switch of its own; a protected file is never sent, which
+// test-lessons.php looks at.
+check( 'it may be sent to a television, unless that is turned off', ! str_contains( $video, 'disableremoteplayback' ) && str_contains( $renderer->render( array( 'src' => 'https://example.test/film.mp4', 'videoCast' => 'no' ) ), 'disableremoteplayback' ) );
 
 // Offering a download and then hiding the browser's own would be theatre.
 $with_download = $renderer->render(

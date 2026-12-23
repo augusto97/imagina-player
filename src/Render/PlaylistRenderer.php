@@ -19,6 +19,7 @@ declare( strict_types = 1 );
 
 namespace ImaginaPlayer\Render;
 
+use ImaginaPlayer\Integrations\Lessons;
 use ImaginaPlayer\Media\Track;
 use ImaginaPlayer\Peaks\PeaksRepository;
 use ImaginaPlayer\Player\Access;
@@ -241,7 +242,7 @@ final class PlaylistRenderer {
 				style="<?php echo esc_attr( $style ); ?>"
 			<?php endif; ?>
 			<?php if ( $course ) : ?>
-				data-imagina-course="<?php echo esc_attr( (string) wp_json_encode( array( 'key' => $course_key, 'items' => $item_keys, 'sequential' => $sequential, 'sync' => is_user_logged_in(), 'state' => $progress ) ) ); ?>"
+				data-imagina-course="<?php echo esc_attr( (string) wp_json_encode( array( 'key' => $course_key, 'items' => $item_keys, 'sequential' => $sequential, 'sync' => is_user_logged_in(), 'state' => $progress ) + array_filter( array( 'lesson' => empty( $atts['completeLesson'] ) ? '' : Lessons::claim( Stats::current_post() ) ) ) ) ); ?>"
 			<?php endif; ?>
 		>
 			<?php if ( '' !== $heading ) : ?>

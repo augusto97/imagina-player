@@ -1334,6 +1334,15 @@ export function VideoPanel( { settings, onChange }: PanelProps ) {
 						checked={ video.show_pip }
 						onChange={ ( value ) => set( { show_pip: value } ) }
 					/>
+					<Toggle
+						label={ __( 'Play on a TV', 'imagina-player' ) }
+						help={ __(
+							'AirPlay and Chromecast. The button only appears when there is a TV or a speaker nearby to send it to, and never on a protected file.',
+							'imagina-player'
+						) }
+						checked={ video.show_cast }
+						onChange={ ( value ) => set( { show_cast: value } ) }
+					/>
 				</div>
 			</Card>
 
@@ -1444,7 +1453,7 @@ export function VideoPanel( { settings, onChange }: PanelProps ) {
 							'imagina-player'
 						) }
 						help={ __(
-							'Also removes “Save video as” and casting the raw file to a device. It has no effect on a player that deliberately offers a download.',
+							'Also removes “Save video as”. It has no effect on a player that deliberately offers a download.',
 							'imagina-player'
 						) }
 						checked={ video.block_download }

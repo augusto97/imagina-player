@@ -10,7 +10,8 @@
  *   `imagina:complete` and `imagina:song`, from the player's own element and
  *   up through the document, for a site that wants to do something with them.
  * - Google Analytics or a tag manager, when the site has asked for it.
- * - The site's own statistics, which are another chunk.
+ * - The site's own statistics, which are another chunk; and so are the
+ *   lesson it finishes and the television it can be sent to.
  */
 
 import type { Player } from './player';
@@ -98,6 +99,25 @@ export class Playing {
 		// Loaded by the first play, which has already happened.
 		if ( ! media.paused ) {
 			this.started();
+		}
+
+		if ( host.config.lesson ) {
+			import( /* webpackChunkName: "imagina-lesson" */ './lesson' )
+				.then( ( { Lesson } ) => this.gone || new Lesson( host ) )
+				// The course plugin's own button is still there.
+				.catch( () => undefined );
+		}
+
+		const { element } = host;
+
+		if (
+			element &&
+			host.config.cast &&
+			( element.remote || 'webkitShowPlaybackTargetPicker' in element )
+		) {
+			import( /* webpackChunkName: "imagina-cast" */ './cast' )
+				.then( ( { Cast } ) => this.gone || new Cast( host, element ) )
+				.catch( () => undefined );
 		}
 
 		// Not at all on a site that does not count.

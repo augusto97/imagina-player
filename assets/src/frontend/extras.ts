@@ -111,6 +111,15 @@ class Extras {
 			},
 		];
 
+		const { cast } = this.player;
+
+		if ( cast ) {
+			items.unshift( {
+				label: this.i18n.cast ?? 'Play on a TV or a speaker',
+				run: cast,
+			} );
+		}
+
 		const marks = this.marks();
 
 		if ( marks.length ) {
@@ -376,6 +385,28 @@ class Extras {
 		window.setTimeout( () => toast.remove(), 2200 );
 	}
 
+	/**
+	 * Over the button, and under it where there is no room over it: on a
+	 * player at the top of a page its first lines were off the screen, with
+	 * nowhere to scroll to.
+	 */
+	private place(): void {
+		const { style } = this.menu;
+
+		style.top = '';
+		style.bottom = '';
+
+		const { top, bottom } = this.button.getBoundingClientRect();
+
+		if (
+			this.menu.getBoundingClientRect().top < 0 &&
+			window.innerHeight - bottom > top
+		) {
+			style.top = 'calc(100% + 0.4rem)';
+			style.bottom = 'auto';
+		}
+	}
+
 	private show( items: Item[] ): void {
 		const menu = this.menu;
 
@@ -413,6 +444,7 @@ class Extras {
 		}
 
 		menu.hidden = false;
+		this.place();
 		this.button.setAttribute( 'aria-expanded', 'true' );
 		first?.focus();
 

@@ -85,6 +85,7 @@ final class AudioWidget extends PlayerWidget {
 			)
 		);
 
+		$this->lesson_control();
 		$this->add_control( 'autoplay', array( 'label' => __( 'Autoplay', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER ) );
 		$this->add_control( 'loop', array( 'label' => __( 'Loop', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER ) );
 		$this->add_control( 'start_time', array( 'label' => __( 'Start at (seconds)', 'imagina-player' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'default' => '' ) );
@@ -210,6 +211,7 @@ final class AudioWidget extends PlayerWidget {
 			'thumbnailId'  => $thumbnail['id'],
 			'downloadUrl'  => self::url_from( $settings['download_url'] ?? '' ),
 			'autoplay'     => self::switch_from( $settings, 'autoplay' ),
+			'completeLesson' => self::switch_from( $settings, 'complete_lesson' ),
 			'loop'         => self::switch_from( $settings, 'loop' ),
 			'startTime'    => (float) ( $settings['start_time'] ?? 0 ),
 			'station'      => self::switch_from( $settings, 'station' ),

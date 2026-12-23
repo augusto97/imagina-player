@@ -144,6 +144,12 @@ final class BlockRegistrar {
 						'type'    => 'boolean',
 						'default' => false,
 					),
+					// The lesson of a course plugin it is in, once all of it
+					// has been watched.
+					'completeLesson'   => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 					// The course's own name, set once by the editor, so its
 					// progress survives lessons being added or moved.
 					'courseKey'        => array(
@@ -385,6 +391,8 @@ final class BlockRegistrar {
 					// Who may play a player: the rules, and which of the
 					// plugins they need are active here.
 					'access'         => \ImaginaPlayer\Player\Access::rules(),
+					// The course plugin whose lessons a player can finish.
+					'lessons'        => \ImaginaPlayer\Integrations\Lessons::here(),
 					// What a list that fills itself can be filled with.
 					'postTypes'      => array_map(
 						static fn( string $value, string $label ): array => array(

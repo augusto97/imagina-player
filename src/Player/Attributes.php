@@ -183,6 +183,10 @@ final class Attributes {
 				'type'    => 'tristate',
 				'default' => self::INHERIT,
 			),
+			'videoCast'          => array(
+				'type'    => 'tristate',
+				'default' => self::INHERIT,
+			),
 			'videoSpeed'         => array(
 				'type'    => 'tristate',
 				'default' => self::INHERIT,
@@ -452,6 +456,13 @@ final class Attributes {
 				'default' => true,
 			),
 			'popup'         => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+
+			// Finishes the lesson it is in, of a course plugin, once it has
+			// been watched. See `Integrations\Lessons`.
+			'completeLesson' => array(
 				'type'    => 'bool',
 				'default' => false,
 			),

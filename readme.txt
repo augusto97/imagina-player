@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.63.0
+Stable tag: 1.64.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,7 @@ they apply.
 * Elementor widgets: the same three, under the **Imagina Player** category (Elementor 3.5 or newer)
 * Shortcode: `[imagina_player src="https://example.com/track.mp3" artist="…" title="…"]`
 * Shortcode, with a file of the library, for members, and thirty seconds of it for everybody else: `[imagina_player id="12" access_rule="logged_in" sample="30" sample_start="0:45"]`
+* Shortcode that completes the lesson it is in: `[imagina_player id="12" complete_lesson="yes"]`
 * Shortcode, reading the file from a custom field of the current post: `[imagina_player field="video_url"]`
 * Shortcode, with what is said and its chapters: `[imagina_player src="…" subtitles="https://example.com/es.vtt" chapters="0:00 Hello | 1:35 The second question"]`. Several languages are `subtitles="es=https://… | en=https://…"`
 * Shortcode, for a radio station: `[imagina_player src="https://radio.example.com/live" title="…" station="yes" popup="yes" backup="https://…"]`. `show_song="no"` leaves the song out
@@ -269,6 +270,31 @@ follows them to another device. **One lesson at a time** keeps a lesson shut
 until the one before has been watched; it guides students, it does not protect
 the files — use **Who can play it** for that.
 
+= Can watching a video complete the lesson of my course? =
+
+Yes, in LearnDash, Tutor LMS, LifterLMS and Sensei LMS. Put the player in the
+lesson and turn on “Complete the lesson once watched”, under Playback, or write
+`complete_lesson="yes"` in the shortcode. When a student who is signed in and
+enrolled has really watched nine tenths of it, the lesson is marked as complete
+and they are offered the next one. Skipping to the end does not count, and half
+of it today and half tomorrow does.
+
+Your course plugin keeps the last word: a lesson with a quiz to pass, or one
+that has to wait for another, is not completed by watching. A playlist that is a
+course can do it too, once every item has been watched. For another course
+plugin there are the filters `imagina_player_lesson_system` and
+`imagina_player_lesson_is_complete`, and the action
+`imagina_player_complete_lesson`.
+
+= Can it be played on a TV? =
+
+Yes, by AirPlay from Safari and by Chromecast from the browsers that offer it.
+A video shows a button once it is playing and there is a TV or a speaker near;
+an audio has it in its “More” menu. Some browsers cannot tell what is near, and
+there the button is always shown. A file you protect is never sent, because the
+TV fetches it by itself and out of reach of your rules, and YouTube and Vimeo
+have their own button. It is turned off in Settings → Video, or in one player.
+
 = Can I share just part of a video or an episode? =
 
 Yes: **Share a clip** in the video's settings menu, or in the audio player's
@@ -423,6 +449,21 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.64.0 =
+A course that knows you watched the class, and the TV in the living room.
+
+* New: **complete the lesson by watching it**, in LearnDash, Tutor LMS, LifterLMS
+  and Sensei LMS. Nine tenths really watched, for a student who is enrolled, and
+  the next lesson is offered. A quiz to pass is still to be passed. For one
+  player or for a playlist that is a course.
+* New: **play it on a TV or a speaker**, by AirPlay or Chromecast. Never a file
+  you protect.
+* Fixed: in a playlist that is a course, the last item was not counted when it
+  was only a few seconds long.
+* Fixed: the “More” menu of an audio at the top of a page opened off the screen.
+* Changed: “Block the browser download” no longer stops a video from being sent
+  to a TV. The new button has its own switch.
 
 = 1.63.0 =
 A taste of what is closed.

@@ -47,6 +47,7 @@ final class Video {
 		'big_play'        => 'videoBigPlay',
 		'show_fullscreen' => 'videoFullscreen',
 		'show_pip'        => 'videoPip',
+		'show_cast'       => 'videoCast',
 		'show_speed'      => 'videoSpeed',
 		'block_download'  => 'videoBlockDownload',
 		'poster_fit'      => 'videoPosterFit',

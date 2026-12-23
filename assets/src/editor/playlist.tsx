@@ -29,6 +29,7 @@ import { __, sprintf } from '@wordpress/i18n';
 
 import { WaveformNotice } from './waveform-notice';
 import { AccessPanel } from './access-panel';
+import { LessonToggle } from './lesson';
 import { AutomaticList, FillItself, SourcePanel } from './automatic';
 import { clock, merge, seconds, toItem } from './playlist-items';
 import { down, gear, list as listIcon, up } from './icons';
@@ -411,6 +412,15 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 							onChange={ ( value: boolean ) =>
 								setAttributes( { courseSequential: value } )
 							}
+						/>
+					) }
+					{ Boolean( attributes.course ) && (
+						<LessonToggle
+							checked={ Boolean( attributes.completeLesson ) }
+							onChange={ ( value ) =>
+								setAttributes( { completeLesson: value } )
+							}
+							list
 						/>
 					) }
 				</PanelBody>

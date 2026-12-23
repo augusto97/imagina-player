@@ -87,6 +87,7 @@ export interface SettingsPayload {
 		ratio: string;
 		hide_after: number;
 		show_pip: boolean;
+		show_cast: boolean;
 		show_fullscreen: boolean;
 		show_speed: boolean;
 		big_play: boolean;

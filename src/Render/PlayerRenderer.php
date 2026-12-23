@@ -17,6 +17,7 @@ namespace ImaginaPlayer\Render;
 use ImaginaPlayer\Assets;
 use ImaginaPlayer\Media\Captions;
 use ImaginaPlayer\Media\DynamicSource;
+use ImaginaPlayer\Integrations\Lessons;
 use ImaginaPlayer\Media\Track;
 use ImaginaPlayer\Rest\CaptionController;
 use ImaginaPlayer\Peaks\PeaksRepository;
@@ -221,6 +222,7 @@ final class PlayerRenderer {
 
 		if ( '' !== $viewer ) {
 			$video_config['show_pip']         = false;
+			$video_config['show_cast']        = false;
 			$video_config['viewer_mark_text'] = $viewer;
 			Access::do_not_cache();
 		}
@@ -404,6 +406,18 @@ final class PlayerRenderer {
 
 		if ( $track->is_station() ) {
 			$client_config['station'] = $this->station( $track, $atts );
+		}
+
+		/*
+		 * A television fetches the file by itself, and from then on the link
+		 * is out of this page's hands: a protected one is not sent to any.
+		 */
+		if ( ! $track->is_provider() && 0 === $client_config['protectedId'] && ( ! $track->is_video() || ! empty( $video_config['show_cast'] ) ) ) {
+			$client_config['cast'] = true;
+		}
+
+		if ( ! empty( $atts['completeLesson'] ) && ! $track->is_station() ) {
+			$client_config += array_filter( array( 'lesson' => Lessons::claim( Stats::current_post() ) ) );
 		}
 
 		/*
@@ -891,8 +905,8 @@ final class PlayerRenderer {
 	 *
 	 * None of these stop a determined person — a screen recorder always works,
 	 * and nothing short of DRM changes that. What they stop is the easy path:
-	 * the browser's own download button, "Save video as", and casting the raw
-	 * URL to a device. The link expiring is what does the real work; this is
+	 * the browser's own download button, "Save video as", and sending a
+	 * protected address to a device. The link expiring is what does the real work; this is
 	 * the layer above it.
 	 *
 	 * @param array<string, mixed> $config       Effective settings.
@@ -906,7 +920,12 @@ final class PlayerRenderer {
 			return '';
 		}
 
-		$guards = array( 'controlslist="nodownload noplaybackrate"', 'disableremoteplayback' );
+		$guards = array( 'controlslist="nodownload noplaybackrate"' );
+
+		// Sent by its own button, when it has one.
+		if ( empty( $video_config['show_cast'] ) || Vault::is_protected( $track->attachment_id ) ) {
+			$guards[] = 'disableremoteplayback';
+		}
 
 		/**
 		 * Filter the hardening attributes placed on a protected video element.
@@ -1201,6 +1220,14 @@ final class PlayerRenderer {
 			$buttons['pip'] = array(
 				'icons' => array( 'pip' ),
 				'label' => __( 'Picture in picture', 'imagina-player' ),
+			);
+		}
+
+		// A provider's frame has its own, where it has one.
+		if ( ! $provider && ! empty( $video_config['show_cast'] ) ) {
+			$buttons['cast'] = array(
+				'icons' => array( 'cast' ),
+				'label' => __( 'Play on a TV', 'imagina-player' ),
 			);
 		}
 
@@ -1933,6 +1960,8 @@ final class PlayerRenderer {
 					'loop'             => false,
 					'showDownload'     => 'no',
 					'rememberPosition' => 'no',
+					// Hearing a piece of it is not attending it.
+					'completeLesson'   => false,
 					// Over the picture once it ends, where the eyes are.
 					'layers'           => ! $track->is_video() ? array() : Layers::sanitize(
 						array(

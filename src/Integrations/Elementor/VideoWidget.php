@@ -33,6 +33,7 @@ final class VideoWidget extends PlayerWidget {
 		'videoSearch'        => 'Search what is said',
 		'videoTranscript'    => 'Transcript under the picture',
 		'videoPip'           => 'Picture in picture',
+		'videoCast'          => 'Play on a TV',
 		'videoFullscreen'    => 'Full screen',
 		'videoBlockDownload' => 'Block the browser download',
 		'videoFocusMode'     => 'Focus mode',
@@ -94,6 +95,7 @@ final class VideoWidget extends PlayerWidget {
 			)
 		);
 
+		$this->lesson_control();
 		$this->add_control( 'autoplay', array( 'label' => __( 'Autoplay', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER, 'description' => __( 'Browsers allow it only when muted.', 'imagina-player' ) ) );
 		$this->add_control( 'muted', array( 'label' => __( 'Start muted', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER ) );
 		$this->add_control( 'loop', array( 'label' => __( 'Loop', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER ) );
@@ -282,6 +284,8 @@ final class VideoWidget extends PlayerWidget {
 				return __( 'Transcript under the picture', 'imagina-player' );
 			case 'videoPip':
 				return __( 'Picture in picture', 'imagina-player' );
+			case 'videoCast':
+				return __( 'Play on a TV', 'imagina-player' );
 			case 'videoFullscreen':
 				return __( 'Full screen', 'imagina-player' );
 			case 'videoBlockDownload':
@@ -317,6 +321,7 @@ final class VideoWidget extends PlayerWidget {
 			'posterId'         => $poster['id'],
 			'aspectRatio'      => (string) ( $settings['aspect_ratio'] ?? '' ),
 			'autoplay'         => self::switch_from( $settings, 'autoplay' ),
+			'completeLesson'   => self::switch_from( $settings, 'complete_lesson' ),
 			'muted'            => self::switch_from( $settings, 'muted' ),
 			'loop'             => self::switch_from( $settings, 'loop' ),
 			'startTime'        => (float) ( $settings['start_time'] ?? 0 ),

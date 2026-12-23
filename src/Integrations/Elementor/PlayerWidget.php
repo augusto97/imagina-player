@@ -19,6 +19,7 @@ use Elementor\Controls_Manager;
 use Elementor\Repeater;
 use Elementor\Widget_Base;
 use ImaginaPlayer\Assets;
+use ImaginaPlayer\Integrations\Lessons;
 use ImaginaPlayer\Player\Attributes;
 use ImaginaPlayer\Settings;
 
@@ -511,6 +512,29 @@ abstract class PlayerWidget extends Widget_Base {
 		);
 
 		$this->end_controls_section();
+	}
+
+	/**
+	 * Finishing the lesson it is in, on a site that has a course plugin.
+	 *
+	 * @param array<string, mixed> $condition When it is asked at all.
+	 */
+	protected function lesson_control( array $condition = array() ): void {
+		$lessons = Lessons::here();
+
+		if ( '' === $lessons ) {
+			return;
+		}
+
+		$this->add_control(
+			'complete_lesson',
+			array(
+				'label'       => __( 'Complete the lesson once watched', 'imagina-player' ),
+				'type'        => Controls_Manager::SWITCHER,
+				/* translators: %s: the name of a course plugin. */
+				'description' => sprintf( __( 'On a page that is a lesson of %s, for a student who is signed in. A lesson with a quiz to pass still needs it.', 'imagina-player' ), $lessons ),
+			) + ( array() === $condition ? array() : array( 'condition' => $condition ) )
+		);
 	}
 
 	/**

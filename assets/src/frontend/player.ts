@@ -188,6 +188,9 @@ export class Player {
 		destroy: () => void;
 	} | null;
 
+	/** Send it to a television, while there is one to send it to. */
+	cast: ( () => void ) | null = null;
+
 	/** Set by a playlist: the track before, or the one after. */
 	skipTrack?: ( step: number ) => void;
 

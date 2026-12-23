@@ -24,6 +24,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { useSelect } from '@wordpress/data';
 
 import { AccessPanel } from './access-panel';
+import { LessonToggle } from './lesson';
 import { Swatches, Tristate, TristateList } from './controls';
 import { DynamicSourcePanel } from './dynamic-source';
 import { audio, video } from './icons';
@@ -83,6 +84,7 @@ const VIDEO_CONTROLS = [
 		__( 'Transcript under the picture', 'imagina-player' ),
 	],
 	[ 'videoPip', __( 'Picture-in-picture button', 'imagina-player' ) ],
+	[ 'videoCast', __( 'Play on a TV button', 'imagina-player' ) ],
 	[ 'videoFullscreen', __( 'Fullscreen button', 'imagina-player' ) ],
 ] as const;
 
@@ -104,7 +106,12 @@ const VIDEO_PLAYBACK = [
  * needs a video element of our own. Offering them there was a switch that
  * did nothing.
  */
-const NOT_FOR_PROVIDERS = [ 'videoSearch', 'videoTranscript', 'videoPip' ];
+const NOT_FOR_PROVIDERS = [
+	'videoSearch',
+	'videoTranscript',
+	'videoPip',
+	'videoCast',
+];
 
 /** And the other way round: only a provider has an interface to hide. */
 const ONLY_FOR_PROVIDERS = [ 'videoProviderBare' ];
@@ -2038,6 +2045,14 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 							}
 						/>
 					) }
+					{ ! attributes.station && (
+						<LessonToggle
+							checked={ Boolean( attributes.completeLesson ) }
+							onChange={ ( value ) =>
+								setAttributes( { completeLesson: value } )
+							}
+						/>
+					) }
 				</PanelBody>
 
 				{ ! isVideo && (
@@ -2801,7 +2816,7 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 									'imagina-player'
 								) }
 								help={ __(
-									'Also removes “Save video as” and casting the raw file. It has no effect on a player that deliberately offers a download.',
+									'Also removes “Save video as”. It has no effect on a player that deliberately offers a download.',
 									'imagina-player'
 								) }
 								value={ String(

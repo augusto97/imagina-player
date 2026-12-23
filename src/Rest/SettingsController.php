@@ -245,6 +245,7 @@ final class SettingsController {
 				__( 'Hide the controls after was kept between 0 and 20 seconds.', 'imagina-player' )
 			);
 			$settings['video']['show_pip']        = ! empty( $video['show_pip'] );
+			$settings['video']['show_cast']       = ! empty( $video['show_cast'] );
 			$settings['video']['show_fullscreen'] = ! empty( $video['show_fullscreen'] );
 			$settings['video']['show_speed']      = ! empty( $video['show_speed'] );
 			$settings['video']['big_play']        = ! empty( $video['big_play'] );

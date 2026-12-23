@@ -142,13 +142,15 @@ final class Settings {
 				// playback. Zero keeps them up for good.
 				'hide_after'      => 2600,
 				'show_pip'        => true,
+				// The television in the room, when there is one.
+				'show_cast'       => true,
 				'show_fullscreen' => true,
 				'show_speed'      => true,
 				// How the poster fills its box. `cover` crops to fill, `contain`
 				// shows the whole image and lets the black show through.
 				'poster_fit'      => 'cover',
-				// The browser's own download button, "Save video as" and casting
-				// the raw file. Off by default, since that is the point.
+				// The browser's own download button and "Save video as". Off by
+				// default, since that is the point.
 				'block_download'  => true,
 				// What search engines are told about a page's videos.
 				'schema'          => true,

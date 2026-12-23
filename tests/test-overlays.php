@@ -141,7 +141,10 @@ $markup = $renderer->render(
 $page = <<<HTML
 <!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="./style-frontend.css">
-<style>html,body{margin:0}#host{width:640px}</style>
+<style>html,body{margin:0}#host{width:640px}
+/* It slides out of the way of the title, and a slow machine measured it on
+   its way down. Where it ends up is what is asked. */
+.imgp__layer--decor{transition:none!important}</style>
 </head><body><div id="host">{$markup}</div>
 <script>
 window.addEventListener('error', function (e) {
@@ -193,6 +196,7 @@ setTimeout(function () {
 	var band = document.querySelector('.imgp__top');
 	var edge = band ? band.getBoundingClientRect().bottom : stage.top;
 	out.textTopLeft = box.left - stage.left < 30 && box.top - edge < 30 && box.top >= edge - 1;
+	out.corner = [box.left - stage.left, box.top - edge];
 	out.hasTitleBand = !!band;
 	var pre = document.createElement('pre');
 	pre.textContent = 'RESULT:' + JSON.stringify(out);
@@ -238,7 +242,7 @@ check( 'at 55% the image has come, and the rest stay', array( true, false, true,
 check( 'playback never stopped', true === ( $r['stillPlaying'] ?? false ) );
 check( 'pressing a hotspot with no link opens its label', true === ( $r['spotOpen'] ?? false ) );
 check( 'and pressing again closes it', true === ( $r['spotClosed'] ?? false ) );
-check( 'the text at the top left is at the top left, under the title over the picture', true === ( $r['textTopLeft'] ?? false ) );
+check( 'the text at the top left is at the top left, under the title over the picture', true === ( $r['textTopLeft'] ?? false ), wp_json_encode( $r['corner'] ?? null ) );
 
 echo PHP_EOL . ( $failures ? "{$failures} FAILURE(S)" : 'All checks passed.' ) . PHP_EOL;
 exit( $failures ? 1 : 0 );

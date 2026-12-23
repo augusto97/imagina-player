@@ -34,6 +34,7 @@ final class Icons {
 		'expand'   => '<path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/>',
 		'collapse' => '<path d="M9 4v5H4V7h3V4zm6 0h2v3h3v2h-5zM4 15h5v5H7v-3H4zm12 2v3h-2v-5h5v2z"/>',
 		'pip'      => '<path d="M3 4h18v10h-2V6H5v10h6v2H3zm10 10h8v6h-8z"/>',
+		'cast'     => '<path d="M3 5h18v14h-7v-2h5V7H5v3H3zm0 12a2 2 0 0 1 2 2H3zm0-3.5A5.5 5.5 0 0 1 8.5 19h-1.8A3.7 3.7 0 0 0 3 15.3z"/>',
 		'close'    => '<path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 5.7 18.3 4.3 16.9 10.6 12 4.3 5.7 5.7 4.3 12 10.6l4.9-4.9z"/>',
 		'quality'  => '<path d="M12 2 4 6v6c0 4.4 3.4 8.5 8 10 4.6-1.5 8-5.6 8-10V6zm-1 5h2v4h3l-4 5-4-5h3z"/>',
 		'back-arrow'    => '<path d="M15.4 5.6 9 12l6.4 6.4-1.4 1.4L6.2 12l7.8-7.8z"/>',
