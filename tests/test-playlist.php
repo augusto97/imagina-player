@@ -246,7 +246,7 @@ HTML;
 
 	$dom = (string) shell_exec(
 		sprintf(
-			'%s --headless=new --no-sandbox --disable-gpu --window-size=900,900 --virtual-time-budget=9000 --dump-dom %s 2>/dev/null',
+			'%s --headless=new --no-sandbox --disable-gpu --force-prefers-reduced-motion --window-size=900,900 --virtual-time-budget=9000 --dump-dom %s 2>/dev/null',
 			escapeshellarg( $browser ),
 			escapeshellarg( 'file://' . $file_path )
 		)

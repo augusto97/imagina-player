@@ -15,6 +15,7 @@
  */
 
 require __DIR__ . '/bootstrap.php';
+require __DIR__ . '/browser.php';
 
 use ImaginaPlayer\Render\PlayerRenderer;
 
@@ -158,45 +159,25 @@ if ( '' === $node ) {
 
 echo PHP_EOL . '# It costs nothing until somebody drags the bar' . PHP_EOL;
 
-function find_browser(): string {
-	$candidates = array_filter(
-		array_merge(
-			array( (string) getenv( 'CHROMIUM_BIN' ) ),
-			glob( '/opt/pw-browsers/chromium-*/chrome-linux*/chrome' ) ?: array(),
-			glob( '/opt/pw-browsers/chromium_headless_shell-*/chrome*linux*/{headless_shell,chrome-headless-shell}', GLOB_BRACE ) ?: array()
-		)
-	);
-
-	foreach ( $candidates as $candidate ) {
-		if ( '' !== $candidate && is_executable( $candidate ) ) {
-			return $candidate;
-		}
-	}
-
-	return '';
-}
-
-$browser = find_browser();
-
-if ( '' === $browser ) {
+if ( '' === imgp_test_browser() ) {
 	echo 'SKIP  no Chromium found; the preview was not driven' . PHP_EOL;
 	echo PHP_EOL . ( $failures ? "{$failures} FAILURE(S)" : 'All checks passed.' ) . PHP_EOL;
 	exit( $failures ? 1 : 0 );
 }
 
+/*
+ * On a site rather than out of a file: a browser without a window does not
+ * always let a page opened from the disk read what is beside it.
+ */
 $workdir = $root . '/build/.board-test';
 
-if ( ! is_dir( $workdir ) ) {
-	mkdir( $workdir, 0777, true );
-}
-
-foreach ( (array) glob( $root . '/build/*.{js,css}', GLOB_BRACE ) as $asset ) {
-	copy( (string) $asset, $workdir . '/' . basename( (string) $asset ) );
+if ( ! is_dir( $workdir . '/uploads' ) ) {
+	mkdir( $workdir . '/uploads', 0777, true );
 }
 
 // A real storyboard beside a real sprite, both served from the same folder.
 file_put_contents(
-	$workdir . '/board.vtt',
+	$workdir . '/uploads/board.vtt',
 	"WEBVTT\n\n00:00:00.000 --> 00:00:50.000\nsprite.png#xywh=0,0,160,90\n\n"
 	. "00:00:50.000 --> 00:01:40.000\nsprite.png#xywh=160,0,160,90\n"
 );
@@ -218,140 +199,73 @@ $png = static function ( int $w, int $h ): string {
 		. $chunk( 'IEND', '' );
 };
 
-file_put_contents( $workdir . '/sprite.png', $png( 320, 90 ) );
+file_put_contents( $workdir . '/uploads/sprite.png', $png( 320, 90 ) );
+file_put_contents( $workdir . '/uploads/clip.mp4', imgp_test_wav( 100 ) );
 
-$html = $renderer->render(
+$film = $renderer->render(
 	array(
-		'src'        => 'https://cdn.example.com/clip.mp4',
-		'storyboard' => './board.vtt',
+		'src'        => 'https://example.test/wp-content/uploads/clip.mp4',
+		'storyboard' => 'https://example.test/wp-content/uploads/board.vtt',
 	)
 );
 
-$page = <<<HTML
-<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="./style-frontend.css">
-<style>html,body{margin:0}</style>
-</head><body>
-{$html}
-<script>
-/*
- * Every request the page makes, so the claim that nothing is fetched before a
- * pointer touches the bar is checked rather than asserted.
- */
-window.__fetched = [];
+$r = imgp_test_visit(
+	$workdir,
+	array( '' => $film ),
+	<<<'JS'
+		const page = await open();
+		const asked = () => page.asked.filter( ( name ) => name.endsWith( '/board.vtt' ) ).length;
+		const still = () => page.evaluate( () => {
+			const { style, hidden } = document.querySelector( '.imgp__preview' ) || { style: {}, hidden: true };
 
-var realFetch = window.fetch;
+			return { shown: ! hidden, position: style.backgroundPosition, width: style.width, image: style.backgroundImage };
+		} );
+		const shown = ( position ) => page.waitForFunction(
+			( where ) => document.querySelector( '.imgp__preview:not([hidden])' )?.style.backgroundPosition === where,
+			position,
+			{ timeout: 5000 }
+		).catch( () => null );
 
-window.fetch = function (input) {
-	window.__fetched.push(String(input && input.url ? input.url : input));
+		await page.waitForFunction( () => document.querySelector( 'video' ).duration > 99 );
+		// Time for the part that draws the controls to come.
+		await sleep( 600 );
 
-	return realFetch.apply(this, arguments);
-};
+		const box = await page.locator( '.imgp__seek' ).boundingBox();
+		const hover = ( part ) => page.mouse.move( box.x + box.width * part, box.y + box.height / 2 );
+		const out = { beforeHover: asked() };
 
-// A duration, so the pointer position maps to a time.
-Object.defineProperty(HTMLMediaElement.prototype, 'duration', {
-	get: function () { return 100; },
-	configurable: true
-});
+		// Three quarters along: past the second tile's start of fifty seconds.
+		await hover( 0.75 );
+		await sleep( 300 );
+		await hover( 0.751 );
+		await shown( '-160px 0px' );
+		out.afterHover = asked();
+		out.style = await still();
 
-window.imaginaPlayer = { restUrl: '', lazyInit: false, maxComputeBytes: 0, assetUrl: './', i18n: {} };
-</script>
-<script src="./frontend.js"></script>
-</body></html>
-HTML;
+		// Twice hovered, still one request: the file is read once.
+		await hover( 0.1 );
+		await shown( '0px 0px' );
+		out.requestsAfterTwo = asked();
+		out.earlyPosition = ( await still() ).position;
 
-$probe = <<<'JS'
-<script>
-function boardRequests() {
-	return window.__fetched.filter(function (u) { return u.indexOf('board.vtt') > -1; }).length;
-}
+		await page.mouse.move( 5, 695 );
+		await sleep( 300 );
+		out.hiddenOnLeave = ! ( await still() ).shown;
 
-setTimeout(function () {
-	var seek = document.querySelector('.imgp__seek');
-	var out = { beforeHover: boardRequests(), seekFound: !!seek };
-	var box = seek.getBoundingClientRect();
-
-	function hover(fraction) {
-		seek.dispatchEvent(new PointerEvent('pointermove', {
-			bubbles: true,
-			clientX: box.left + box.width * fraction,
-			clientY: box.top + box.height / 2
-		}));
-	}
-
-	// Three quarters along: past the second tile's start of fifty seconds.
-	hover(0.75);
-
-	setTimeout(function () {
-		out.afterHover = boardRequests();
-
-		hover(0.75);
-
-		setTimeout(function () {
-			var preview = document.querySelector('.imgp__preview');
-
-			out.shown = !!preview && !preview.hidden;
-			out.style = preview
-				? {
-						position: preview.style.backgroundPosition,
-						width: preview.style.width,
-						image: preview.style.backgroundImage
-				  }
-				: null;
-
-			// Twice hovered, still one request: the file is read once.
-			hover(0.1);
-
-			setTimeout(function () {
-				var p = document.querySelector('.imgp__preview');
-
-				out.requestsAfterTwo = boardRequests();
-				out.earlyPosition = p ? p.style.backgroundPosition : null;
-
-				seek.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-
-				setTimeout(function () {
-					out.hiddenOnLeave = !!p && p.hidden;
-
-					var pre = document.createElement('pre');
-					pre.textContent = 'RESULT:' + JSON.stringify(out);
-					document.body.appendChild(pre);
-				}, 200);
-			}, 400);
-		}, 500);
-	}, 600);
-}, 900);
-</script>
-JS;
-
-$file = $workdir . '/board.html';
-file_put_contents( $file, str_replace( '</body></html>', $probe . '</body></html>', $page ) );
-
-$dom = (string) shell_exec(
-	sprintf(
-		'%s --headless=new --no-sandbox --disable-gpu --allow-file-access-from-files --window-size=900,600 --virtual-time-budget=12000 --dump-dom %s 2>/dev/null',
-		escapeshellarg( $browser ),
-		escapeshellarg( 'file://' . $file )
-	)
+		return out;
+JS
 );
 
 exec( 'rm -rf ' . escapeshellarg( $workdir ) );
 
-if ( ! preg_match( '/RESULT:(\{.*?\})</s', $dom, $matches ) ) {
-	check( 'the page reported', false, 'no result' );
-	echo PHP_EOL . "{$failures} FAILURE(S)" . PHP_EOL;
-	exit( 1 );
-}
-
-$r = json_decode( $matches[1], true );
-
-check( 'nothing is fetched before a pointer touches the bar', 0 === (int) ( $r['beforeHover'] ?? -1 ), (string) ( $r['beforeHover'] ?? '?' ) );
-check( 'and the file is read once a pointer does', 1 === (int) ( $r['afterHover'] ?? 0 ), (string) ( $r['afterHover'] ?? '?' ) );
-check( 'and only once, however much it moves', 1 === (int) ( $r['requestsAfterTwo'] ?? 0 ), (string) ( $r['requestsAfterTwo'] ?? '?' ) );
+check( 'the page did what it was asked to', ! isset( $r['failed'] ) && array() === ( $r['errors'] ?? null ), (string) ( $r['failed'] ?? json_encode( $r['errors'] ?? '' ) ) );
+check( 'nothing is fetched before a pointer touches the bar', 0 === ( $r['beforeHover'] ?? -1 ), (string) ( $r['beforeHover'] ?? '?' ) );
+check( 'and the file is read once a pointer does', 1 === ( $r['afterHover'] ?? 0 ), (string) ( $r['afterHover'] ?? '?' ) );
+check( 'and only once, however much it moves', 1 === ( $r['requestsAfterTwo'] ?? 0 ), (string) ( $r['requestsAfterTwo'] ?? '?' ) );
 
 echo PHP_EOL . '# And it shows the right still' . PHP_EOL;
 
-check( 'a still appears under the pointer', true === ( $r['shown'] ?? false ) );
+check( 'a still appears under the pointer', true === ( $r['style']['shown'] ?? false ) );
 
 $style = (array) ( $r['style'] ?? array() );
 
