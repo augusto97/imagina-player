@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.62.0
+Stable tag: 1.62.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -405,6 +405,10 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.62.1 =
+* Fixed: on a server with PHP 8.0 or 8.1, the song a radio station is playing was
+  never shown.
 
 = 1.62.0 =
 Playlists that fill themselves, and videos that search engines understand.

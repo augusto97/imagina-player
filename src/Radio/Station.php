@@ -303,7 +303,9 @@ final class Station {
 			$size = ord( $heard[ $mark ] ) * 16;
 
 			if ( strlen( $heard ) > $mark + $size ) {
-				$line = preg_match( "/StreamTitle='(.*?)';(?:\s*Stream|\s*\w+=|\0|$)/s", substr( $heard, $mark + 1, $size ), $said ) ? $said[1] : '';
+				// The nought it is filled up with, spelt out: as the character
+				// itself, PHP before 8.2 takes no pattern with one in it.
+				$line = preg_match( "/StreamTitle='(.*?)';(?:\s*Stream|\s*\w+=|\\x00|$)/s", substr( $heard, $mark + 1, $size ), $said ) ? $said[1] : '';
 
 				break;
 			}
