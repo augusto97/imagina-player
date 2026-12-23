@@ -34,6 +34,12 @@ final class PlayerShortcode {
 	/** `class="…"` is what every other shortcode takes; `class_name` nobody guesses. */
 	private const CLASS_ALIAS = 'class';
 
+	/** `id="12"`, the file's number in the library, as every other one says it. */
+	private const ID_ALIAS = 'id';
+
+	/** `sample="30"`, the seconds anybody may play of a player with a rule. */
+	private const SAMPLE_ALIAS = 'sample';
+
 	/** The files of subtitles, which are `tracks` only to a browser. */
 	private const SUBTITLES_ALIAS = 'subtitles';
 
@@ -73,6 +79,9 @@ final class PlayerShortcode {
 		$defaults[ self::FIELD_ALIAS ] = null;
 		$defaults[ self::CLASS_ALIAS ] = null;
 
+		$defaults[ self::ID_ALIAS ]     = null;
+		$defaults[ self::SAMPLE_ALIAS ] = null;
+
 		$defaults[ self::SUBTITLES_ALIAS ] = null;
 
 		$atts = shortcode_atts( $defaults, array_change_key_case( $atts, CASE_LOWER ), self::TAG );
@@ -104,6 +113,14 @@ final class PlayerShortcode {
 
 		if ( empty( $mapped['sourceField'] ) && ! empty( $atts[ self::FIELD_ALIAS ] ) ) {
 			$mapped['sourceField'] = $atts[ self::FIELD_ALIAS ];
+		}
+
+		if ( empty( $mapped['attachmentId'] ) && ! empty( $atts[ self::ID_ALIAS ] ) ) {
+			$mapped['attachmentId'] = $atts[ self::ID_ALIAS ];
+		}
+
+		if ( empty( $mapped['sampleSeconds'] ) && ! empty( $atts[ self::SAMPLE_ALIAS ] ) ) {
+			$mapped['sampleSeconds'] = $atts[ self::SAMPLE_ALIAS ];
 		}
 
 		if ( empty( $mapped['className'] ) && ! empty( $atts[ self::CLASS_ALIAS ] ) ) {

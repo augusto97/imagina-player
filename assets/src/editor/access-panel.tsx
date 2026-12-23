@@ -13,6 +13,8 @@ import {
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
+import { Sample } from './sample';
+
 interface Rule {
 	label: string;
 	ids: string;
@@ -22,6 +24,11 @@ interface Rule {
 interface AccessPanelProps {
 	attributes: Record< string, unknown >;
 	setAttributes: ( next: Record< string, unknown > ) => void;
+	/** What is closed, by its number in the library; 0 for a file elsewhere. */
+	files?: number[];
+	/** Whether it is a list, which has no single file to put in its place. */
+	list?: boolean;
+	video?: boolean;
 }
 
 function rules(): Record< string, Rule > {
@@ -34,7 +41,13 @@ function rules(): Record< string, Rule > {
 	);
 }
 
-export function AccessPanel( { attributes, setAttributes }: AccessPanelProps ) {
+export function AccessPanel( {
+	attributes,
+	setAttributes,
+	files = [],
+	list = false,
+	video = false,
+}: AccessPanelProps ) {
 	const all = rules();
 	const rule = String( attributes.accessRule ?? '' );
 	const current = all[ rule ];
@@ -128,6 +141,13 @@ export function AccessPanel( { attributes, setAttributes }: AccessPanelProps ) {
 						onChange={ ( value: string ) =>
 							setAttributes( { accessUrl: value } )
 						}
+					/>
+					<Sample
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						files={ files }
+						own={ ! list }
+						video={ video }
 					/>
 					<p className="imgp-editor__hint">
 						{ __(

@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.62.1
+Stable tag: 1.63.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,7 @@ they apply.
 * Blocks: **Imagina Audio Player**, **Imagina Video Player**, **Imagina Playlist**, with patterns and variations ready to insert
 * Elementor widgets: the same three, under the **Imagina Player** category (Elementor 3.5 or newer)
 * Shortcode: `[imagina_player src="https://example.com/track.mp3" artist="…" title="…"]`
+* Shortcode, with a file of the library, for members, and thirty seconds of it for everybody else: `[imagina_player id="12" access_rule="logged_in" sample="30" sample_start="0:45"]`
 * Shortcode, reading the file from a custom field of the current post: `[imagina_player field="video_url"]`
 * Shortcode, with what is said and its chapters: `[imagina_player src="…" subtitles="https://example.com/es.vtt" chapters="0:00 Hello | 1:35 The second question"]`. Several languages are `subtitles="es=https://… | en=https://…"`
 * Shortcode, for a radio station: `[imagina_player src="https://radio.example.com/live" title="…" station="yes" popup="yes" backup="https://…"]`. `show_song="no"` leaves the song out
@@ -232,6 +233,23 @@ shortcode, `access_rule` takes `logged_in`, `roles`, `woocommerce`,
 `wc_memberships`, `memberpress` or `learndash`; anything else locks the player,
 and whoever can edit the page is told so.
 
+= Can everybody else hear or see a piece of it? =
+
+Yes: under **Who can play it**, say how many **seconds anybody can play** and
+from which second. They get a player with that much, and under it your message
+and the button to buy or to sign in; in a video, also over the picture when the
+piece ends. A list plays a piece of each of its tracks.
+
+The piece is a file of its own, cut by your server: the whole recording never
+leaves it, and its address is not in the page. It is never more than half of the
+recording, nor more than five minutes. MP3 and WAV are cut by the plugin itself;
+MP4, M4A, OGG and FLAC need ffmpeg, and the editor says so when it is missing.
+Only files of your media library can be cut.
+
+A video or a song can have **another file as the preview** instead, such as a
+trailer, which may be on YouTube or Vimeo. In a shortcode it is `sample="30"`
+and `sample_start="1:10"`, or `sample_src="https://…"`.
+
 = Can the video show who is watching it? =
 
 Yes, for paid lessons: **Viewer's name over the picture** in Settings → Video,
@@ -405,6 +423,19 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.63.0 =
+A taste of what is closed.
+
+* New: **a preview of what not everybody can play**. Say how many seconds and
+  from where, and whoever is left out hears or sees that much, with your message
+  and the button to buy or to sign in. The piece is cut by your server and the
+  rest never leaves it. For a single player and for a whole list.
+* New: another file as the preview, such as a trailer, which may be on YouTube.
+* New: the editor plays the piece, and says which files cannot be cut and why.
+* New: `[imagina_player id="12"]` takes a file of the media library.
+* Fixed: on a site whose address has a port, the waveform of an audio written by
+  its address was never drawn.
 
 = 1.62.1 =
 * Fixed: on a server with PHP 8.0 or 8.1, the song a radio station is playing was

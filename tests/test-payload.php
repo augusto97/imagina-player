@@ -259,8 +259,10 @@ $compressed = array(
 	// Raised to 6.5 in 1.43.0, 7.5 in 1.44.0, 8.0 in 1.45.0 and 10.0 in
 	// 1.48.0, with the raw budget above; see there for what to do about it.
 	// And to 10.5 in 1.51.0, with the raw one, to 11.0 in 1.57.0 and to
-	// 11.5 in 1.58.1. To 12.0 in 1.59.0 and 12.5 in 1.60.0.
-	'the stylesheet'  => array( $css, 12.5 ),
+	// 11.5 in 1.58.1. To 12.0 in 1.59.0 and 12.5 in 1.60.0. To 13.0 in
+	// 1.63.0, for the offer under a sample, once it shared all it could
+	// with the locked player.
+	'the stylesheet'  => array( $css, 13.0 ),
 );
 
 foreach ( $compressed as $label => $budget ) {

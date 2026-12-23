@@ -545,6 +545,33 @@ abstract class PlayerWidget extends Widget_Base {
 		$this->add_control( 'access_message', array( 'label' => __( 'Message', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'condition' => array( 'access_rule!' => '' ) ) );
 		$this->add_control( 'access_button', array( 'label' => __( 'Button label', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'condition' => array( 'access_rule!' => '' ) ) );
 		$this->add_control( 'access_url', array( 'label' => __( 'Button links to', 'imagina-player' ), 'type' => Controls_Manager::URL, 'options' => false, 'condition' => array( 'access_rule!' => '' ) ) );
+		$this->add_control(
+			'sample_seconds',
+			array(
+				'label'       => __( 'Seconds anybody can play', 'imagina-player' ),
+				'type'        => Controls_Manager::NUMBER,
+				'min'         => 0,
+				'max'         => \ImaginaPlayer\Protection\Sample::LONGEST,
+				'default'     => '',
+				'separator'   => 'before',
+				'description' => __( 'A preview cut by the server, for whoever may not play the rest: the whole file never leaves. Never more than half of it. Empty gives none.', 'imagina-player' ),
+				'condition'   => array( 'access_rule!' => '' ),
+			)
+		);
+		$this->add_control( 'sample_start', array( 'label' => __( 'From second', 'imagina-player' ), 'type' => Controls_Manager::NUMBER, 'min' => 0, 'default' => '', 'condition' => array( 'access_rule!' => '', 'sample_seconds!' => array( '', 0 ) ) ) );
+
+		if ( ! $this instanceof PlaylistWidget ) {
+			$this->add_control(
+				'sample_url',
+				array(
+					'label'       => __( 'Or another file as the preview', 'imagina-player' ),
+					'type'        => Controls_Manager::URL,
+					'options'     => false,
+					'description' => __( 'A trailer, say. It is used instead of the seconds.', 'imagina-player' ),
+					'condition'   => array( 'access_rule!' => '' ),
+				)
+			);
+		}
 
 		$this->end_controls_section();
 	}
@@ -605,6 +632,9 @@ abstract class PlayerWidget extends Widget_Base {
 			'accessMessage' => (string) ( $settings['access_message'] ?? '' ),
 			'accessButton'  => (string) ( $settings['access_button'] ?? '' ),
 			'accessUrl'     => self::url_from( $settings['access_url'] ?? '' ),
+			'sampleSeconds' => (int) ( $settings['sample_seconds'] ?? 0 ),
+			'sampleStart'   => (int) ( $settings['sample_start'] ?? 0 ),
+			'sampleSrc'     => self::url_from( $settings['sample_url'] ?? '' ),
 		);
 	}
 

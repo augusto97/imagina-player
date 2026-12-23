@@ -418,6 +418,12 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 				<AccessPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
+					files={
+						automatic
+							? []
+							: items.map( ( item ) => Number( item.id ?? 0 ) )
+					}
+					list
 				/>
 
 				{ ! automatic && (

@@ -60,6 +60,8 @@ make_vault( $vault, false );
 mkdir( $uploads . '/imagina-player' );
 touch( $uploads . '/imagina-player/station-0123456789abcdef.json' );
 touch( $uploads . '/imagina-player/something-else.txt' );
+mkdir( $uploads . '/imagina-player/samples' );
+touch( $uploads . '/imagina-player/samples/12-0123456789abcdef0123.mp3' );
 mkdir( $uploads . '/imagina-player/covers' );
 touch( $uploads . '/imagina-player/covers/' . md5( 'https://img.example.com/show.jpg' ) . '.jpg' );
 $GLOBALS['stub_options']['imagina_player_list_pages'] = array( '12 posts:post' );
@@ -71,7 +73,7 @@ require dirname( __DIR__ ) . '/uninstall.php';
 
 check( 'and gone after', ! is_dir( $vault ), implode( ' ', tree( $vault ) ) );
 check( 'the uploads folder itself is untouched', is_dir( $uploads ) );
-check( 'what the stations were playing and the covers of the feeds are gone, and nothing else beside it', array( 'something-else.txt' ) === tree( $uploads . '/imagina-player' ), implode( ' ', tree( $uploads . '/imagina-player' ) ) );
+check( 'what the stations were playing, the covers of the feeds and the pieces of closed files are gone, and nothing else beside it', array( 'something-else.txt' ) === tree( $uploads . '/imagina-player' ), implode( ' ', tree( $uploads . '/imagina-player' ) ) );
 check( 'and the note of which pages have a list that fills itself', false === get_option( 'imagina_player_list_pages', false ) );
 unlink( $uploads . '/imagina-player/something-else.txt' );
 rmdir( $uploads . '/imagina-player' );

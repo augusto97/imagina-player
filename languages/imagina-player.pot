@@ -2,7 +2,7 @@
 # This file is distributed under the same licence as the Imagina Player plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Imagina Player 1.62.1\n"
+"Project-Id-Version: Imagina Player 1.63.0\n"
 "Report-Msgid-Bugs-To: https://github.com/augusto97/imagina-player\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,9 +22,14 @@ msgstr[1] ""
 msgid "%1$d of %2$d generated."
 msgstr ""
 
+#. translators: 1: how many have a preview, 2: how many there are.
+#: assets/src/editor/sample.tsx:138
+msgid "%1$d of %2$d tracks have their preview. This is the first:"
+msgstr ""
+
 #. translators: 1: lessons watched, 2: lessons in the course.
 #: src/Assets.php:304
-#: src/Render/PlaylistRenderer.php:245
+#: src/Render/PlaylistRenderer.php:260
 msgid "%1$d of %2$d watched"
 msgstr ""
 
@@ -131,6 +136,11 @@ msgid_plural "%d waveforms here were measured an older way, which draws long rec
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %s: what the recording is called.
+#: src/Protection/Sample.php:195
+msgid "%s (excerpt)"
+msgstr ""
+
 #. translators: %s: a number of hours.
 #: assets/src/admin/StatsPanel.tsx:65
 msgid "%s h"
@@ -159,7 +169,7 @@ msgid "%s still watching"
 msgstr ""
 
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:62
+#: assets/src/editor/access-panel.tsx:75
 #: src/Integrations/Elementor/PlayerWidget.php:531
 msgid "%s — not active"
 msgstr ""
@@ -284,6 +294,14 @@ msgstr ""
 msgid "A podcast or a YouTube channel"
 msgstr ""
 
+#: src/Integrations/Elementor/PlayerWidget.php:557
+msgid "A preview cut by the server, for whoever may not play the rest: the whole file never leaves. Never more than half of it. Empty gives none."
+msgstr ""
+
+#: assets/src/editor/sample.tsx:97
+msgid "A preview cut by the server, for whoever may not play the rest: the whole file never leaves. Never more than half of it. Zero gives none."
+msgstr ""
+
 #: src/Player/Skins.php:130
 msgid "A rounded bar that sits inline with your text."
 msgstr ""
@@ -315,6 +333,11 @@ msgstr ""
 
 #: src/Protection/SelfCheck.php:291
 msgid "A token for one file cannot open another"
+msgstr ""
+
+#: assets/src/editor/sample.tsx:182
+#: src/Integrations/Elementor/PlayerWidget.php:570
+msgid "A trailer, say. It is used instead of the seconds."
 msgstr ""
 
 #: assets/src/admin/IntegrationsPanel.tsx:226
@@ -413,7 +436,7 @@ msgstr ""
 #: assets/src/admin/IntegrationsPanel.tsx:180
 #: assets/src/admin/IntegrationsPanel.tsx:205
 #: assets/src/editor/playlist.tsx:335
-#: assets/src/editor/playlist.tsx:606
+#: assets/src/editor/playlist.tsx:612
 #: src/Integrations/Elementor/PlayerWidget.php:109
 #: src/Integrations/Elementor/PlayerWidget.php:128
 msgid "Address"
@@ -452,7 +475,7 @@ msgstr ""
 msgid "Also removes “Save video as” and casting the raw file to a device. It has no effect on a player that deliberately offers a download."
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2798
+#: assets/src/editor/edit.tsx:2804
 msgid "Also removes “Save video as” and casting the raw file. It has no effect on a player that deliberately offers a download."
 msgstr ""
 
@@ -519,7 +542,7 @@ msgstr ""
 #: assets/src/admin/panels.tsx:1702
 #: assets/src/editor/edit.tsx:761
 #: assets/src/editor/edit.tsx:1726
-#: assets/src/editor/playlist.tsx:533
+#: assets/src/editor/playlist.tsx:539
 #: src/Integrations/Elementor/AudioWidget.php:63
 #: src/Integrations/Elementor/AudioWidget.php:179
 #: src/Integrations/Elementor/PlaylistWidget.php:55
@@ -530,7 +553,7 @@ msgstr ""
 msgid "Artist name"
 msgstr ""
 
-#: assets/src/editor/playlist.tsx:623
+#: assets/src/editor/playlist.tsx:629
 msgid "As in 3:14. Files from the media library know their own."
 msgstr ""
 
@@ -688,7 +711,7 @@ msgstr ""
 msgid "Big play button over the picture"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2794
+#: assets/src/editor/edit.tsx:2800
 #: src/Integrations/Elementor/VideoWidget.php:288
 msgid "Block the browser download"
 msgstr ""
@@ -762,14 +785,14 @@ msgstr ""
 msgid "Button background"
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:113
+#: assets/src/editor/access-panel.tsx:126
 #: assets/src/editor/edit.tsx:2599
 #: src/Integrations/Elementor/PlayerWidget.php:429
 #: src/Integrations/Elementor/PlayerWidget.php:546
 msgid "Button label"
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:121
+#: assets/src/editor/access-panel.tsx:134
 #: assets/src/editor/edit.tsx:2681
 #: src/Integrations/Elementor/PlayerWidget.php:547
 msgid "Button links to"
@@ -863,9 +886,9 @@ msgstr ""
 #: src/Integrations/Elementor/PlayerWidget.php:505
 #: src/Integrations/Elementor/PlaylistWidget.php:59
 #: src/Integrations/Elementor/VideoWidget.php:278
-#: src/Render/PlayerRenderer.php:846
-#: src/Render/PlayerRenderer.php:1162
-#: src/Render/PlayerRenderer.php:1576
+#: src/Render/PlayerRenderer.php:849
+#: src/Render/PlayerRenderer.php:1165
+#: src/Render/PlayerRenderer.php:1588
 msgid "Chapters"
 msgstr ""
 
@@ -899,7 +922,7 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
-#: assets/src/editor/playlist.tsx:576
+#: assets/src/editor/playlist.tsx:582
 msgid "Choose a cover"
 msgstr ""
 
@@ -926,6 +949,10 @@ msgstr ""
 #: assets/src/editor/edit.tsx:937
 #: assets/src/editor/edit.tsx:1031
 msgid "Choose from media library"
+msgstr ""
+
+#: assets/src/editor/sample.tsx:208
+msgid "Choose from the library"
 msgstr ""
 
 #: assets/src/editor/playlist.tsx:201
@@ -960,8 +987,8 @@ msgstr ""
 msgid "Clip link copied"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1378
-#: src/Render/PlayerRenderer.php:1511
+#: src/Render/PlayerRenderer.php:1381
+#: src/Render/PlayerRenderer.php:1514
 msgid "Close"
 msgstr ""
 
@@ -1168,7 +1195,7 @@ msgstr ""
 
 #: assets/src/admin/StatsPanel.tsx:811
 #: assets/src/admin/StatsPanel.tsx:892
-#: assets/src/editor/playlist.tsx:488
+#: assets/src/editor/playlist.tsx:494
 msgid "Details"
 msgstr ""
 
@@ -1189,7 +1216,7 @@ msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:349
 #: src/Integrations/Elementor/AudioWidget.php:191
-#: src/Render/PlayerRenderer.php:2067
+#: src/Render/PlayerRenderer.php:2173
 msgid "Download"
 msgstr ""
 
@@ -1249,7 +1276,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1322
+#: src/Render/PlayerRenderer.php:1325
 msgid "Email address"
 msgstr ""
 
@@ -1358,7 +1385,7 @@ msgstr ""
 msgid "Every list"
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:52
+#: assets/src/editor/access-panel.tsx:65
 #: src/Integrations/Elementor/PlayerWidget.php:525
 msgid "Everyone"
 msgstr ""
@@ -1369,6 +1396,10 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:995
 msgid "Everything tries the file’s own tags first, then what the file is called in your library, then the file name itself."
+msgstr ""
+
+#: src/Render/PlayerRenderer.php:1976
+msgid "Excerpt"
 msgstr ""
 
 #: src/Integrations/Elementor/VideoWidget.php:150
@@ -1392,7 +1423,7 @@ msgstr ""
 msgid "File address"
 msgstr ""
 
-#: assets/src/editor/edit.tsx:2786
+#: assets/src/editor/edit.tsx:2792
 msgid "File download"
 msgstr ""
 
@@ -1431,11 +1462,11 @@ msgstr ""
 msgid "Focus mode"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1627
+#: src/Render/PlayerRenderer.php:1639
 msgid "Follow the audio"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1627
+#: src/Render/PlayerRenderer.php:1639
 msgid "Follow the video"
 msgstr ""
 
@@ -1461,7 +1492,7 @@ msgid "For the weekly podcast"
 msgstr ""
 
 #. translators: %d: number of seconds
-#: src/Render/PlayerRenderer.php:2050
+#: src/Render/PlayerRenderer.php:2156
 msgid "Forward %d seconds"
 msgstr ""
 
@@ -1484,6 +1515,11 @@ msgstr ""
 msgid "From a transcript…"
 msgstr ""
 
+#: assets/src/editor/sample.tsx:114
+#: src/Integrations/Elementor/PlayerWidget.php:561
+msgid "From second"
+msgstr ""
+
 #: assets/src/admin/panels.tsx:1047
 msgid "From the file’s tags"
 msgstr ""
@@ -1494,7 +1530,7 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:1322
 #: src/Integrations/Elementor/VideoWidget.php:286
-#: src/Render/PlayerRenderer.php:1207
+#: src/Render/PlayerRenderer.php:1210
 msgid "Full screen"
 msgstr ""
 
@@ -1665,7 +1701,7 @@ msgstr ""
 msgid "How the shape of each track is measured and stored."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:90
+#: assets/src/editor/access-panel.tsx:103
 msgid "IDs"
 msgstr ""
 
@@ -1722,11 +1758,11 @@ msgid "Imagina Player: emails given to players"
 msgstr ""
 
 #. translators: %s: the name of a custom field.
-#: src/Render/PlayerRenderer.php:2280
+#: src/Render/PlayerRenderer.php:2386
 msgid "Imagina Player: no audio file selected."
 msgstr ""
 
-#: src/Render/PlaylistRenderer.php:356
+#: src/Render/PlaylistRenderer.php:375
 msgid "Imagina Player: none of the posts chosen for this playlist has a player everybody can see yet."
 msgstr ""
 
@@ -1736,7 +1772,7 @@ msgid "Imagina Player: progress through courses"
 msgstr ""
 
 #. translators: %s: the name of a custom field.
-#: src/Render/PlayerRenderer.php:2271
+#: src/Render/PlayerRenderer.php:2377
 msgid "Imagina Player: the file comes from the custom field “%s” of the post this block is shown on. This one has none, so visitors see nothing here."
 msgstr ""
 
@@ -1745,12 +1781,12 @@ msgstr ""
 msgid "Imagina Player: this address was also sent to %s. It has to be erased there too."
 msgstr ""
 
-#: src/Render/PlaylistRenderer.php:357
+#: src/Render/PlaylistRenderer.php:376
 msgid "Imagina Player: this playlist has no tracks yet."
 msgstr ""
 
 #. translators: 1: what was typed as the rule, 2: the rules there are, separated by commas.
-#: src/Render/PlayerRenderer.php:99
+#: src/Render/PlayerRenderer.php:100
 msgid "Imagina Player: “%1$s” is not a rule for who can play it, so this player is locked for everyone who cannot edit this page. The rules are: %2$s."
 msgstr ""
 
@@ -1782,6 +1818,10 @@ msgstr ""
 
 #: src/Protection/SelfCheck.php:401
 msgid "It could not be created. Check the permissions on wp-content/uploads."
+msgstr ""
+
+#: src/Rest/SampleController.php:80
+msgid "It could not be cut: it is too short, or the file is not what its name says."
 msgstr ""
 
 #: src/Protection/SelfCheck.php:405
@@ -1913,7 +1953,7 @@ msgstr ""
 msgid "Leave it empty"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1343
+#: src/Render/PlayerRenderer.php:1346
 msgid "Leave this field empty"
 msgstr ""
 
@@ -1922,7 +1962,7 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-#: assets/src/editor/playlist.tsx:619
+#: assets/src/editor/playlist.tsx:625
 msgid "Length"
 msgstr ""
 
@@ -1997,11 +2037,11 @@ msgstr ""
 msgid "List name"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:2169
+#: src/Render/PlayerRenderer.php:2275
 msgid "Listen in a small window"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:2154
+#: src/Render/PlayerRenderer.php:2260
 msgid "Live"
 msgstr ""
 
@@ -2028,7 +2068,7 @@ msgstr ""
 msgid "Loads the video from youtube-nocookie.com, which sets nothing until a visitor presses play. Turn this off only if you need YouTube’s own analytics for these videos."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1838
+#: src/Render/PlayerRenderer.php:1833
 msgid "Locked"
 msgstr ""
 
@@ -2044,6 +2084,10 @@ msgstr ""
 #: src/Integrations/Elementor/AudioWidget.php:89
 #: src/Integrations/Elementor/VideoWidget.php:99
 msgid "Loop"
+msgstr ""
+
+#: src/Rest/SampleController.php:79
+msgid "MP3 and WAV are cut by the plugin itself. The other formats need ffmpeg, which this server does not have: give a file of its own as the preview, or upload an MP3."
 msgstr ""
 
 #: assets/src/editor/subtitle-tools.tsx:346
@@ -2108,7 +2152,7 @@ msgstr ""
 msgid "Membership plan IDs, separated by commas."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:101
+#: assets/src/editor/access-panel.tsx:114
 #: src/Integrations/Elementor/PlayerWidget.php:545
 msgid "Message"
 msgstr ""
@@ -2140,7 +2184,7 @@ msgstr ""
 msgid "Model"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:2109
+#: src/Render/PlayerRenderer.php:2215
 msgid "More"
 msgstr ""
 
@@ -2153,11 +2197,11 @@ msgstr ""
 msgid "More: sleep timer, bookmarks, link"
 msgstr ""
 
-#: assets/src/editor/playlist.tsx:506
+#: assets/src/editor/playlist.tsx:512
 msgid "Move down"
 msgstr ""
 
-#: assets/src/editor/playlist.tsx:498
+#: assets/src/editor/playlist.tsx:504
 msgid "Move up"
 msgstr ""
 
@@ -2166,7 +2210,7 @@ msgid "Moves the file out of the public uploads folder and serves it through a s
 msgstr ""
 
 #: src/Assets.php:279
-#: src/Render/PlayerRenderer.php:2076
+#: src/Render/PlayerRenderer.php:2182
 msgid "Mute"
 msgstr ""
 
@@ -2227,7 +2271,7 @@ msgstr ""
 
 #. translators: 1: current page, 2: total pages.
 #: assets/src/admin/LeadsPanel.tsx:512
-#: src/Render/PlaylistRenderer.php:274
+#: src/Render/PlaylistRenderer.php:292
 msgid "Next"
 msgstr ""
 
@@ -2292,7 +2336,7 @@ msgstr ""
 msgid "Not enough viewings in this period to draw this."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:951
+#: src/Render/PlayerRenderer.php:954
 msgid "Not started"
 msgstr ""
 
@@ -2427,6 +2471,10 @@ msgstr ""
 msgid "Only a file from the media library can be transcribed."
 msgstr ""
 
+#: src/Rest/SampleController.php:78
+msgid "Only a file of the media library can be cut. For one that is elsewhere, give a file of its own as the preview."
+msgstr ""
+
 #: src/Rest/TranscriptionController.php:73
 msgid "Only an audio or video file from the media library can be transcribed."
 msgstr ""
@@ -2511,6 +2559,11 @@ msgstr ""
 msgid "Or an address"
 msgstr ""
 
+#: assets/src/editor/sample.tsx:178
+#: src/Integrations/Elementor/PlayerWidget.php:567
+msgid "Or another file as the preview"
+msgstr ""
+
 #: src/Integrations/Elementor/VideoWidget.php:222
 #: src/Integrations/Elementor/VideoWidget.php:241
 msgid "Or its address"
@@ -2529,7 +2582,7 @@ msgstr ""
 #: assets/src/editor/sources-panel.tsx:229
 #: src/Integrations/Elementor/VideoWidget.php:217
 #: src/Integrations/Elementor/VideoWidget.php:235
-#: src/Render/PlayerRenderer.php:1071
+#: src/Render/PlayerRenderer.php:1074
 msgid "Original"
 msgstr ""
 
@@ -2625,7 +2678,7 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:1329
 #: src/Integrations/Elementor/VideoWidget.php:284
-#: src/Render/PlayerRenderer.php:1200
+#: src/Render/PlayerRenderer.php:1203
 msgid "Picture in picture"
 msgstr ""
 
@@ -2638,8 +2691,8 @@ msgid "Pill"
 msgstr ""
 
 #: src/Assets.php:277
-#: src/Render/PlayerRenderer.php:1027
-#: src/Render/PlayerRenderer.php:1984
+#: src/Render/PlayerRenderer.php:1030
+#: src/Render/PlayerRenderer.php:2090
 msgid "Play"
 msgstr ""
 
@@ -2671,7 +2724,7 @@ msgstr ""
 
 #: assets/src/admin/PresetsPanel.tsx:340
 #: assets/src/admin/panels.tsx:1276
-#: src/Render/PlayerRenderer.php:2058
+#: src/Render/PlayerRenderer.php:2164
 msgid "Playback speed"
 msgstr ""
 
@@ -2701,7 +2754,7 @@ msgid "Plays by itself, without sound, round and round, with no button over the 
 msgstr ""
 
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:49
+#: assets/src/editor/access-panel.tsx:62
 #: src/Integrations/Elementor/PlayerWidget.php:537
 msgid "Plays for"
 msgstr ""
@@ -2790,7 +2843,7 @@ msgid "Preview with"
 msgstr ""
 
 #: assets/src/admin/LeadsPanel.tsx:496
-#: src/Render/PlaylistRenderer.php:273
+#: src/Render/PlaylistRenderer.php:291
 msgid "Previous"
 msgstr ""
 
@@ -2848,7 +2901,7 @@ msgstr ""
 msgid "Qualities and languages"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1182
+#: src/Render/PlayerRenderer.php:1185
 msgid "Quality"
 msgstr ""
 
@@ -2900,14 +2953,14 @@ msgstr ""
 #: assets/src/editor/edit.tsx:1417
 #: assets/src/editor/edit.tsx:2275
 #: assets/src/editor/edit.tsx:2739
-#: assets/src/editor/playlist.tsx:524
+#: assets/src/editor/playlist.tsx:530
 #: assets/src/editor/sources-panel.tsx:130
 #: assets/src/editor/track-lists.tsx:135
 #: assets/src/editor/track-lists.tsx:203
 msgid "Remove"
 msgstr ""
 
-#: assets/src/editor/playlist.tsx:595
+#: assets/src/editor/playlist.tsx:601
 msgid "Remove cover"
 msgstr ""
 
@@ -2917,7 +2970,7 @@ msgstr ""
 msgid "Replace"
 msgstr ""
 
-#: assets/src/editor/playlist.tsx:572
+#: assets/src/editor/playlist.tsx:578
 msgid "Replace cover"
 msgstr ""
 
@@ -2952,7 +3005,7 @@ msgid "Resume from %s"
 msgstr ""
 
 #. translators: %d: number of seconds
-#: src/Render/PlayerRenderer.php:2045
+#: src/Render/PlayerRenderer.php:2151
 msgid "Rewind %d seconds"
 msgstr ""
 
@@ -2969,7 +3022,7 @@ msgstr ""
 msgid "Role names, separated by commas: subscriber, customer."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:89
+#: assets/src/editor/access-panel.tsx:102
 msgid "Roles"
 msgstr ""
 
@@ -2998,7 +3051,7 @@ msgstr ""
 msgid "Run the check"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1491
+#: src/Render/PlayerRenderer.php:1494
 msgid "Runs on the published page."
 msgstr ""
 
@@ -3035,8 +3088,8 @@ msgstr ""
 msgid "Search engines"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1625
-#: src/Render/PlayerRenderer.php:1626
+#: src/Render/PlayerRenderer.php:1637
+#: src/Render/PlayerRenderer.php:1638
 msgid "Search the transcript"
 msgstr ""
 
@@ -3044,8 +3097,13 @@ msgstr ""
 #: assets/src/editor/edit.tsx:80
 #: src/Assets.php:297
 #: src/Integrations/Elementor/VideoWidget.php:280
-#: src/Render/PlayerRenderer.php:1174
+#: src/Render/PlayerRenderer.php:1177
 msgid "Search what is said"
+msgstr ""
+
+#: assets/src/editor/sample.tsx:95
+#: src/Integrations/Elementor/PlayerWidget.php:551
+msgid "Seconds anybody can play"
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1232
@@ -3064,7 +3122,7 @@ msgstr ""
 msgid "Sections of a page built around a player."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:947
+#: src/Render/PlayerRenderer.php:950
 msgid "Seek"
 msgstr ""
 
@@ -3124,7 +3182,7 @@ msgid "Server-side waveform generation is unavailable on this host."
 msgstr ""
 
 #: src/Admin/Dashboard.php:57
-#: src/Render/PlayerRenderer.php:1192
+#: src/Render/PlayerRenderer.php:1195
 msgid "Settings"
 msgstr ""
 
@@ -3248,7 +3306,8 @@ msgstr ""
 msgid "Shown only to somebody signed in, and only their own. It moves every few seconds, so a screen recording carries the name of whoever made it. Picture-in-picture is turned off with it."
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1832
+#: src/Render/PlayerRenderer.php:1885
+#: src/Render/PlayerRenderer.php:1943
 msgid "Sign in"
 msgstr ""
 
@@ -3389,7 +3448,7 @@ msgstr ""
 
 #. translators: %s: a time such as 12:40
 #: src/Assets.php:322
-#: src/Render/PlaylistRenderer.php:253
+#: src/Render/PlaylistRenderer.php:268
 msgid "Start over"
 msgstr ""
 
@@ -3413,7 +3472,7 @@ msgstr ""
 msgid "Still watching"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1895
+#: src/Render/PlayerRenderer.php:2001
 msgid "Stop following"
 msgstr ""
 
@@ -3459,8 +3518,8 @@ msgstr ""
 #: assets/src/editor/edit.tsx:2088
 #: src/Integrations/Elementor/PlayerWidget.php:467
 #: src/Integrations/Elementor/VideoWidget.php:276
-#: src/Player/Attributes.php:770
-#: src/Render/PlayerRenderer.php:1155
+#: src/Player/Attributes.php:797
+#: src/Render/PlayerRenderer.php:1158
 msgid "Subtitles"
 msgstr ""
 
@@ -3731,7 +3790,7 @@ msgid "The player holds this shape before the video loads, so the page does not 
 msgstr ""
 
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:76
+#: assets/src/editor/access-panel.tsx:89
 msgid "The plugin this rule needs is not active, so nobody but editors can play this."
 msgstr ""
 
@@ -3780,7 +3839,7 @@ msgstr ""
 msgid "The protected media directory could not be created."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:123
+#: assets/src/editor/access-panel.tsx:136
 msgid "The sales page, say. Empty goes to the product or the course the rule names, when it names one."
 msgstr ""
 
@@ -4030,6 +4089,11 @@ msgstr ""
 msgid "This is taking longer than the editor waits. The subtitles will be in the media library when it is done."
 msgstr ""
 
+#. translators: 1: how many have a preview, 2: how many there are.
+#: assets/src/editor/sample.tsx:145
+msgid "This is what everybody else will play:"
+msgstr ""
+
 #: assets/src/editor/automatic.tsx:367
 msgid "This list fills itself."
 msgstr ""
@@ -4172,7 +4236,7 @@ msgid "Top right"
 msgstr ""
 
 #. translators: %d: track number.
-#: assets/src/editor/playlist.tsx:472
+#: assets/src/editor/playlist.tsx:478
 msgid "Track %d"
 msgstr ""
 
@@ -4185,6 +4249,10 @@ msgstr ""
 #: src/Integrations/Elementor/PlaylistWidget.php:46
 #: src/Integrations/Elementor/PlaylistWidget.php:64
 msgid "Tracks"
+msgstr ""
+
+#: src/Render/PlayerRenderer.php:1976
+msgid "Trailer"
 msgstr ""
 
 #: assets/src/editor/subtitle-tools.tsx:370
@@ -4201,7 +4269,7 @@ msgstr ""
 
 #: assets/src/editor/subtitle-tools.tsx:330
 #: src/Integrations/Elementor/PlayerWidget.php:467
-#: src/Render/PlayerRenderer.php:1624
+#: src/Render/PlayerRenderer.php:1636
 msgid "Transcript"
 msgstr ""
 
@@ -4418,18 +4486,18 @@ msgstr ""
 #: assets/src/editor/edit.tsx:76
 #: src/Integrations/Elementor/AudioWidget.php:185
 #: src/Integrations/Elementor/VideoWidget.php:270
-#: src/Render/PlayerRenderer.php:2091
+#: src/Render/PlayerRenderer.php:2197
 msgid "Volume"
 msgstr ""
 
 #. translators: %s: YouTube or Vimeo.
-#: src/Render/PlayerRenderer.php:1696
+#: src/Render/PlayerRenderer.php:1708
 msgid "Watch this video on %s"
 msgstr ""
 
 #. translators: 1: lessons watched, 2: lessons in the course.
 #: src/Assets.php:305
-#: src/Render/PlaylistRenderer.php:330
+#: src/Render/PlaylistRenderer.php:349
 msgid "Watched"
 msgstr ""
 
@@ -4469,7 +4537,7 @@ msgstr ""
 
 #: assets/src/admin/App.tsx:35
 #: assets/src/admin/panels.tsx:435
-#: assets/src/editor/playlist.tsx:424
+#: assets/src/editor/playlist.tsx:430
 msgid "Waveforms"
 msgstr ""
 
@@ -4519,7 +4587,7 @@ msgstr ""
 msgid "What appears on the bar over the video, and how long it stays. On a phone the bar keeps play, the time, sound, subtitles, the gear and full screen, and offers the rest in the gear."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:103
+#: assets/src/editor/access-panel.tsx:116
 msgid "What everybody else sees where the player would be. Empty says it in a sentence that suits the rule."
 msgstr ""
 
@@ -4605,7 +4673,7 @@ msgstr ""
 msgid "While the video plays and nobody moves. Empty uses the site setting (%s s); zero keeps them up."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:44
+#: assets/src/editor/access-panel.tsx:57
 #: src/Integrations/Elementor/PlayerWidget.php:522
 msgid "Who can play it"
 msgstr ""
@@ -4628,7 +4696,7 @@ msgstr ""
 msgid "Whoever can edit the page always sees the player. Everybody else who may not play it gets no part of the file: no address, no subtitles, no download."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:134
+#: assets/src/editor/access-panel.tsx:154
 msgid "Whoever can edit this post always sees the player, so this preview shows it playing. Visitors who may not play it get no part of the file in the page: no address, no subtitles, no download."
 msgstr ""
 
@@ -4713,6 +4781,10 @@ msgstr ""
 
 #: src/Rest/SettingsController.php:581
 msgid "Your video title"
+msgstr ""
+
+#: assets/src/editor/sample.tsx:116
+msgid "Zero is the beginning. A song may be better known by its chorus."
 msgstr ""
 
 #: assets/src/editor/edit.tsx:2379
@@ -5056,7 +5128,7 @@ msgstr ""
 msgid "video"
 msgstr ""
 
-#: src/Render/PlayerRenderer.php:1331
+#: src/Render/PlayerRenderer.php:1334
 msgid "you@example.com"
 msgstr ""
 

@@ -471,3 +471,21 @@
 		font-size: 13px;
 	}
 }
+
+/* What anybody may play of something closed, and how it sounds. */
+.imgp-editor__sample {
+	display: grid;
+	gap: 12px;
+	margin-bottom: 16px;
+	padding-top: 12px;
+	border-top: 1px solid #ddd;
+
+	audio,
+	video {
+		width: 100%;
+	}
+
+	.components-notice {
+		margin: 0;
+	}
+}

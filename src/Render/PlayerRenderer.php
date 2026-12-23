@@ -29,6 +29,7 @@ use ImaginaPlayer\Player\Config;
 use ImaginaPlayer\Player\Skins;
 use ImaginaPlayer\Player\Video;
 use ImaginaPlayer\Protection\ProtectedMedia;
+use ImaginaPlayer\Protection\Sample;
 use ImaginaPlayer\Radio\Popup;
 use ImaginaPlayer\Radio\Station;
 use ImaginaPlayer\Settings;
@@ -121,10 +122,11 @@ final class PlayerRenderer {
 		/*
 		 * Who may play it. A player that will not play for this visitor is
 		 * drawn without its file — no address, no subtitles, no download —
-		 * and with the offer where the picture would be.
+		 * and with the offer where the picture would be; or with a piece of
+		 * it and the offer beside it, when there is one to give.
 		 */
 		if ( ! $allowed ) {
-			return $this->render_locked( $track, $atts, $config );
+			return $this->render_sample( $track, $atts, $config ) ?? $this->render_locked( $track, $atts, $config );
 		}
 
 		// Opened for this visitor in particular: not a page to hand to the
@@ -200,7 +202,7 @@ final class PlayerRenderer {
 			$track->duration = $this->list_duration;
 		}
 
-		if ( ! $this->in_list ) {
+		if ( ! $this->in_list && ! $this->sampled ) {
 			VideoData::note( $track, $atts, $track->duration, $this->anchor );
 		}
 
@@ -262,6 +264,7 @@ final class PlayerRenderer {
 			 */
 			$track->is_provider() && ! empty( $video_config['provider_bare'] ) ? 'imgp--bare-provider' : '',
 			$track->is_station() ? 'imgp--station is-live' : '',
+			$this->sampled ? 'imgp--sample' : '',
 			(int) $config['border_radius'] > 0 ? 'imgp--rounded-box' : '',
 			$config['rounded_bars'] ? 'imgp--rounded' : '',
 			$atts['className'],
@@ -408,7 +411,7 @@ final class PlayerRenderer {
 		 * for both, so the report can be told from an invented one. Absent
 		 * when counting is off, which keeps the counting chunk unloaded.
 		 */
-		$stats = '' === $client_config['layerKey'] ? null : Stats::client( (string) $client_config['layerKey'], Stats::current_post(), $track->title, (float) $client_config['duration'] );
+		$stats = '' === $client_config['layerKey'] ? null : Stats::client( (string) $client_config['layerKey'], Stats::current_post(), $this->sampled ? Sample::name( $track->title ) : $track->title, (float) $client_config['duration'] );
 
 		if ( null !== $stats ) {
 			$client_config['stats'] = $stats;
@@ -1541,6 +1544,15 @@ final class PlayerRenderer {
 	/** The name a link tells this player from the page's others by. */
 	private string $anchor = '';
 
+	/** Whether what is drawn is a piece of something that is closed. */
+	private bool $sampled = false;
+
+	public function as_sample(): self {
+		$this->sampled = true;
+
+		return $this;
+	}
+
 	/** Draw this player for a list, any item of which may bring its own text. */
 	public function for_list( bool $tracks, bool $chapters, float $duration = 0.0 ): self {
 		$this->in_list       = true;
@@ -1814,24 +1826,7 @@ final class PlayerRenderer {
 	 */
 	private function render_locked( Track $track, array $atts, array $config ): string {
 		$is_video = $track->is_video();
-		$url      = Access::offer_url( $atts );
-		$actions  = '';
-
-		if ( '' !== $url ) {
-			$actions .= sprintf(
-				'<a class="imgp__locked-button" href="%s">%s</a>',
-				esc_url( $url ),
-				esc_html( Access::button( $atts ) )
-			);
-		}
-
-		if ( ! is_user_logged_in() ) {
-			$actions .= sprintf(
-				'<a class="imgp__locked-login" href="%s">%s</a>',
-				esc_url( wp_login_url( self::here() ) ),
-				esc_html__( 'Sign in', 'imagina-player' )
-			);
-		}
+		$actions  = self::ways_in( $atts, 'imgp__locked' );
 
 		$panel = sprintf(
 			'<div class="imgp__locked" role="group" aria-label="%s"><span class="imgp__locked-icon" aria-hidden="true">%s</span><p class="imgp__locked-text">%s</p>%s</div>',
@@ -1870,6 +1865,117 @@ final class PlayerRenderer {
 			$thumb, // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in part_thumb().
 			$meta, // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in part_meta().
 			$panel // phpcs:ignore WordPress.Security.EscapeOutput -- built above from escaped parts.
+		);
+	}
+
+	/**
+	 * The links of an offer: to where it is had, and to signing in.
+	 *
+	 * @param array<string, mixed> $atts Sanitised attributes.
+	 */
+	private static function ways_in( array $atts, string $name ): string {
+		$url = Access::offer_url( $atts );
+		$out = '';
+
+		if ( '' !== $url ) {
+			$out .= sprintf( '<a class="%s-button" href="%s">%s</a>', esc_attr( $name ), esc_url( $url ), esc_html( Access::button( $atts ) ) );
+		}
+
+		if ( ! is_user_logged_in() ) {
+			$out .= sprintf( '<a class="%s-login" href="%s">%s</a>', esc_attr( $name ), esc_url( wp_login_url( self::here() ) ), esc_html__( 'Sign in', 'imagina-player' ) );
+		}
+
+		return $out;
+	}
+
+	/**
+	 * A piece of it, for whoever may not play the rest, with the offer under
+	 * it. A player like any other, given another file: nothing of the one that
+	 * is closed goes with it, neither its subtitles nor its other qualities.
+	 *
+	 * @param array<string, mixed> $atts   Sanitised attributes.
+	 * @param array<string, mixed> $config Effective settings.
+	 */
+	private function render_sample( Track $track, array $atts, array $config ): ?string {
+		$sample = $track->is_station() ? null : Sample::from( $atts, $track->attachment_id );
+
+		if ( null === $sample ) {
+			return null;
+		}
+
+		$url    = Access::offer_url( $atts );
+		$to     = '' === $url && ! is_user_logged_in() ? wp_login_url( self::here() ) : $url;
+		$player = clone $this;
+
+		$player->sampled       = true;
+		$player->list_duration = $sample['duration'];
+
+		ProtectedMedia::draw( true );
+
+		try {
+			$html = $player->draw(
+				array(
+					'src'              => $sample['src'],
+					'attachmentId'     => $sample['id'],
+					'title'            => $track->title,
+					'artist'           => $track->artist,
+					'thumbnail'        => $track->thumbnail,
+					'poster'           => $track->poster,
+					'sourceField'      => '',
+					'downloadUrl'      => '',
+					'storyboard'       => '',
+					'storyboardId'     => 0,
+					'tracks'           => array(),
+					'chapters'         => array(),
+					'sources'          => array(),
+					'audioTracks'      => array(),
+					'startTime'        => 0.0,
+					'loop'             => false,
+					'showDownload'     => 'no',
+					'rememberPosition' => 'no',
+					// Over the picture once it ends, where the eyes are.
+					'layers'           => ! $track->is_video() ? array() : Layers::sanitize(
+						array(
+							array(
+								'type'   => 'cta',
+								'at'     => 100,
+								'title'  => Access::message( $atts, true ),
+								'button' => '' === $url ? __( 'Sign in', 'imagina-player' ) : Access::button( $atts ),
+								'url'    => $to,
+							),
+						)
+					),
+					'accessRule'       => Access::ANYONE,
+				) + $atts,
+				true
+			);
+		} finally {
+			ProtectedMedia::finish();
+		}
+
+		return sprintf(
+			'<div class="imgp-sample imgp-sample--%s" style="%s">%s%s</div>',
+			$track->is_video() ? 'video' : 'audio',
+			esc_attr( Config::style_attribute( Config::shared_variables( $config ) ) ),
+			$html, // phpcs:ignore WordPress.Security.EscapeOutput -- a player, which escapes.
+			self::sample_offer( $atts, $track->is_video(), $sample['src'] === $atts['sampleSrc'] || $sample['id'] > 0 ) // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in there.
+		);
+	}
+
+	/**
+	 * What says that this is a piece, and how to have the rest.
+	 *
+	 * @param array<string, mixed> $atts Sanitised attributes: the rule and what it says.
+	 * @param bool                 $own  Whether it is a file made to be one.
+	 */
+	public static function sample_offer( array $atts, bool $is_video, bool $own = false ): string {
+		$ways = self::ways_in( $atts, 'imgp-sample__offer' );
+
+		return sprintf(
+			'<div class="imgp-sample__offer"><span class="imgp-sample__tag">%s</span><p class="imgp-sample__text">%s</p>%s</div>',
+			$own ? esc_html__( 'Trailer', 'imagina-player' ) : esc_html__( 'Excerpt', 'imagina-player' ),
+			esc_html( Access::message( $atts, $is_video ) ),
+			'' === $ways ? '' : '<div class="imgp-sample__actions">' . $ways . '</div>'
 		);
 	}
 

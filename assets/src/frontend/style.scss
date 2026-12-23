@@ -58,6 +58,7 @@
    text the page gives the player. Colours an author chose are on the element
    itself and win over these. */
 .imgp.imgp--on-dark,
+.imgp-sample.imgp--on-dark,
 .imgp-playlist.imgp--on-dark {
 	--imgp-accent: #e5e7eb;
 	--imgp-on-accent: #111827;
@@ -2751,8 +2752,12 @@
    the player does — the renderer writes the preset's own over them — and
    takes its words from the page's text colour. */
 
+.imgp-sample,
 .imgp-playlist {
 	--imgp-accent: #1f2937;
+}
+
+.imgp-playlist {
 	--imgp-text: currentcolor;
 	--imgp-meta: color-mix(in srgb, currentcolor 80%, transparent);
 
@@ -4695,11 +4700,15 @@ li.imgp__cue {
 	z-index: 10;
 }
 
+.imgp-sample__offer,
 .imgp--audio .imgp__locked {
-	flex-direction: row;
-	flex-wrap: wrap;
+	display: flex;
+	flex-flow: row wrap;
+	align-items: center;
 	justify-content: flex-start;
-	margin-top: var(--imgp-gap);
+	gap: 0.6rem;
+	margin-top: var(--imgp-gap, 0.75rem);
+	padding: 0.8rem 1.1rem;
 	border-radius: var(--imgp-radius, 0.5rem);
 	background: color-mix(in srgb, currentcolor 6%, transparent);
 	text-align: start;
@@ -4728,7 +4737,8 @@ li.imgp__cue {
 	flex: 1 1 12rem;
 }
 
-.imgp__locked-actions {
+.imgp__locked-actions,
+.imgp-sample__actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -4736,24 +4746,28 @@ li.imgp__cue {
 	gap: 0.4rem 1rem;
 }
 
-.imgp .imgp__locked-button {
+/* Signing in, when that is the only way through, is the button; beside a
+   button to buy, it stays the quieter link. */
+.imgp .imgp__locked-login,
+.imgp-sample__actions .imgp-sample__offer-login {
+	color: inherit !important;
+	font-size: 0.9rem;
+	text-decoration: underline !important;
+	text-underline-offset: 0.15em;
+}
+
+.imgp .imgp__locked-button,
+.imgp .imgp__locked-login:only-child,
+.imgp-sample__actions .imgp-sample__offer-button,
+.imgp-sample__actions .imgp-sample__offer-login:only-child {
 	display: inline-block;
-	padding: 0.55rem 1.1rem !important;
+	padding: 0.5rem 1.1rem !important;
 	border-radius: 0.4rem;
 	background: var(--imgp-accent) !important;
 	color: var(--imgp-on-accent, #fff) !important;
+	font-size: 0.95rem;
 	font-weight: 600;
-	text-decoration: none !important;
-}
-
-/* Signing in, when that is the only way through, is the button; beside a
-   button to buy, it stays the quieter link. */
-.imgp .imgp__locked-login:only-child {
-	padding: 0.5rem 1.1rem !important;
-	border-radius: 0.4rem;
-	background: var(--imgp-accent);
-	color: var(--imgp-on-accent, #fff) !important;
-	font-weight: 600;
+	line-height: 1.4;
 	text-decoration: none !important;
 }
 
@@ -4766,18 +4780,43 @@ li.imgp__cue {
 	text-shadow: none;
 }
 
-.imgp .imgp__locked-login {
-	color: inherit !important;
-	font-size: 0.9rem;
-	text-decoration: underline !important;
-	text-underline-offset: 0.15em;
+/* --- A piece of it, and the offer for the rest ----------------------------
+   A strip under the player, which stays while it plays. */
+
+.imgp-sample__tag {
+	padding: 0.2rem 0.6rem;
+	border: 1px solid;
+	border-radius: 99px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.imgp-sample__offer .imgp-sample__text {
+	flex: 1 1 12rem;
+	margin: 0 !important;
+	font-weight: 500;
+	line-height: 1.4;
 }
 
 /* A locked list keeps its titles and loses its links, so it does not invite
-   a click that cannot go anywhere. */
+   a click that cannot go anywhere; nor does a row that is not open yet, or
+   that has no sample. The picture fades and the title does not go past the
+   grey of the artist's: it is there to be read. */
 .imgp-playlist--locked .imgp-playlist__link {
 	cursor: default;
-	opacity: 0.75;
+}
+
+.imgp-playlist__item.is-locked .imgp-playlist__link {
+	cursor: not-allowed;
+}
+
+.is-locked .imgp-playlist__cover {
+	opacity: 0.5;
+}
+
+.is-locked .imgp-playlist__title {
+	color: var(--imgp-meta);
 }
 
 /* --- A course -------------------------------------------------------------
@@ -4863,11 +4902,6 @@ li.imgp__cue {
 	inset-inline-end: 0.5rem;
 	z-index: 1;
 	box-shadow: 0 0 0 2px #fff;
-}
-
-.imgp-playlist__item.is-locked .imgp-playlist__link {
-	cursor: not-allowed;
-	opacity: 0.5;
 }
 
 /* --- The "more" menu beside audio ----------------------------------------- */

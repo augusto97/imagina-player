@@ -17,6 +17,7 @@ declare( strict_types = 1 );
 namespace ImaginaPlayer\Player;
 
 use ImaginaPlayer\Protection\ProtectedMedia;
+use ImaginaPlayer\Protection\Sample;
 use ImaginaPlayer\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -411,6 +412,28 @@ final class Attributes {
 			),
 
 			/*
+			 * What those it does not play for may hear or see all the same:
+			 * a piece of it, cut by the server, or a file of its own. See
+			 * `Sample`.
+			 */
+			'sampleSeconds' => array(
+				'type'    => 'int',
+				'default' => 0,
+			),
+			'sampleStart'   => array(
+				'type'    => 'int',
+				'default' => 0,
+			),
+			'sampleId'      => array(
+				'type'    => 'int',
+				'default' => 0,
+			),
+			'sampleSrc'     => array(
+				'type'    => 'string',
+				'default' => '',
+			),
+
+			/*
 			 * A broadcast rather than a file: a radio station. It has no
 			 * length and nothing to seek in; it may say what it is playing,
 			 * have a second address for when the first one is down, and be
@@ -539,6 +562,10 @@ final class Attributes {
 		$out['accessMessage'] = sanitize_text_field( (string) $out['accessMessage'] );
 		$out['accessButton']  = sanitize_text_field( (string) $out['accessButton'] );
 		$out['accessUrl']     = esc_url_raw( (string) $out['accessUrl'], array( 'http', 'https' ) );
+		$out['sampleSeconds'] = min( Sample::LONGEST, max( 0, (int) $out['sampleSeconds'] ) );
+		$out['sampleStart']   = max( 0, (int) self::to_seconds( $input['sampleStart'] ?? 0 ) );
+		$out['sampleId']      = max( 0, (int) $out['sampleId'] );
+		$out['sampleSrc']     = self::sanitize_media_url( (string) $out['sampleSrc'] );
 
 		return $out;
 	}

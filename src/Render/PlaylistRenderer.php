@@ -29,6 +29,7 @@ use ImaginaPlayer\Player\Skins;
 use ImaginaPlayer\Playlist\Automatic;
 use ImaginaPlayer\Playlist\Feed;
 use ImaginaPlayer\Protection\ProtectedMedia;
+use ImaginaPlayer\Protection\Sample;
 use ImaginaPlayer\Protection\Vault;
 use ImaginaPlayer\Settings;
 use ImaginaPlayer\Share\Sighting;
@@ -93,11 +94,12 @@ final class PlaylistRenderer {
 			$rules
 		);
 		$allowed = Access::allows( $access );
+		$sample  = array_intersect_key( Attributes::sanitize( $atts ), array_flip( array( 'sampleSeconds', 'sampleStart' ) ) );
 
 		ProtectedMedia::draw( $allowed, $allowed ? ProtectedMedia::claims( $access, (int) get_the_ID() ) : array() );
 
 		try {
-			return $this->draw( $atts, $access, ! $allowed );
+			return $this->draw( $atts, $access, ! $allowed, $access + $sample );
 		} finally {
 			ProtectedMedia::finish();
 		}
@@ -107,8 +109,9 @@ final class PlaylistRenderer {
 	 * @param array<string, mixed> $atts   Raw block attributes.
 	 * @param array<string, mixed> $access Who may play it, sanitised.
 	 * @param bool                 $locked Whether that leaves this visitor out.
+	 * @param array<string, mixed> $sample What there is for those it leaves out.
 	 */
-	private function draw( array $atts, array $access, bool $locked ): string {
+	private function draw( array $atts, array $access, bool $locked, array $sample ): string {
 		$items = self::sanitize_items( (array) ( $atts['items'] ?? array() ) );
 
 		if ( array() === $items ) {
@@ -127,9 +130,18 @@ final class PlaylistRenderer {
 		// and the runtime agree.
 		$items = array_map( array( $this, 'resolve' ), $items );
 
+		/*
+		 * What plays of each: all of it, or for somebody it is closed to, a
+		 * piece of those that can be cut. The rest of them keep their title in
+		 * their place, and nothing to press.
+		 */
+		$plays = $locked ? $this->samples( $items, $sample ) : $items;
+		$shut  = $locked && array() === $plays;
+
 		// The first item is rendered as a real player. The rest are data the
 		// runtime swaps in — but they are also links, so they work without it.
-		$first = $items[0];
+		$opens = (int) array_key_first( $shut ? $items : $plays );
+		$first = $shut ? $items[0] : $plays[ $opens ];
 
 		/*
 		 * A course: each lesson is marked once it has been watched, the list
@@ -164,9 +176,10 @@ final class PlaylistRenderer {
 		 * What is said in it and its parts, for every item: a player that got
 		 * only the first one's file had nothing to show for any of them.
 		 */
-		$player = $this->player->for_list(
-			array() !== array_filter( array_column( $items, 'tracks' ) ),
-			array() !== array_filter( array_column( $items, 'chapters' ) ),
+		$player = $locked && ! $shut ? $this->player->as_sample() : $this->player;
+		$player = $player->for_list(
+			array() !== array_filter( array_column( $plays, 'tracks' ) ),
+			array() !== array_filter( array_column( $plays, 'chapters' ) ),
 			(float) $first['duration']
 		)->render(
 			array(
@@ -187,6 +200,8 @@ final class PlaylistRenderer {
 			// has already said how long this one is: nothing to ask until
 			// somebody plays it.
 			+ ( Automatic::FEED === ( $atts['source'] ?? '' ) && $first['duration'] > 0 ? array( 'preload' => 'none' ) : array() )
+			// A piece is for anybody, and is not taken home or gone back to.
+			+ ( $locked && ! $shut ? array( 'accessRule' => Access::ANYONE, 'showDownload' => 'no', 'rememberPosition' => 'no' ) : array() )
 			// As it was written, for the note an author gets about a rule
 			// there is no such thing as.
 			+ array( 'accessRule' => (string) ( $atts['accessRule'] ?? '' ) )
@@ -201,7 +216,7 @@ final class PlaylistRenderer {
 		 * list plays one medium at a time through one player.
 		 */
 		$waves      = ! $first['video'] && Skins::uses_waveform( Skins::resolve( (string) $config['skin'], false ) );
-		$tracks     = array_map( fn( array $item ): array => $this->client_track( $item, $waves ), $items );
+		$tracks     = $shut ? array() : array_map( fn( array $item ): array => $this->client_track( $item, $waves, $locked ), array_values( $plays ) );
 		$horizontal = in_array( $layout, self::HORIZONTAL, true );
 
 		/*
@@ -216,11 +231,11 @@ final class PlaylistRenderer {
 		ob_start();
 		?>
 		<div
-			class="imgp-playlist imgp-playlist--<?php echo esc_attr( $layout ); ?><?php echo $locked ? ' imgp-playlist--locked' : ''; ?><?php echo $course ? ' imgp-playlist--course' : ''; ?>"
+			class="imgp-playlist imgp-playlist--<?php echo esc_attr( $layout ); ?><?php echo $shut ? ' imgp-playlist--locked' : ''; ?><?php echo $course ? ' imgp-playlist--course' : ''; ?>"
 			id="<?php echo esc_attr( $id ); ?>"
-			<?php if ( ! $locked ) : ?>
+			<?php if ( ! $shut ) : ?>
 				data-imagina-playlist="<?php echo esc_attr( (string) wp_json_encode( $tracks ) ); ?>"
-				data-imagina-playlist-key="<?php echo esc_attr( self::stable_key( $items ) ); ?>"
+				data-imagina-playlist-key="<?php echo esc_attr( self::stable_key( array_values( $plays ) ) ); ?>"
 			<?php endif; ?>
 			<?php if ( '' !== $style ) : ?>
 				style="<?php echo esc_attr( $style ); ?>"
@@ -256,6 +271,9 @@ final class PlaylistRenderer {
 
 			<div class="imgp-playlist__player">
 				<?php echo $player; // phpcs:ignore WordPress.Security.EscapeOutput -- rendered by PlayerRenderer, which escapes. ?>
+				<?php if ( $locked && ! $shut ) : ?>
+					<?php echo PlayerRenderer::sample_offer( $access, $first['video'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in there. ?>
+				<?php endif; ?>
 			</div>
 			<?php // Where the script says what has started by itself. ?>
 			<span class="imgp__sr imgp-playlist__now" role="status"></span>
@@ -279,8 +297,9 @@ final class PlaylistRenderer {
 					<?php
 					$is_watched = $course && isset( $watched[ $item_keys[ $index ] ] );
 					$is_shut    = $sequential && $index > $frontier;
+					$play       = $shut ? null : ( $plays[ $index ] ?? null );
 					?>
-					<li class="imgp-playlist__item<?php echo 0 === $index ? ' is-current' : ''; ?><?php echo $is_watched ? ' is-watched' : ''; ?><?php echo $is_shut ? ' is-locked' : ''; ?>"<?php echo $course ? ' data-key="' . esc_attr( $item_keys[ $index ] ) . '"' : ''; ?>>
+					<li class="imgp-playlist__item<?php echo $opens === $index ? ' is-current' : ''; ?><?php echo $is_watched ? ' is-watched' : ''; ?><?php echo $is_shut || ( ! $shut && null === $play ) ? ' is-locked' : ''; ?>"<?php echo $course ? ' data-key="' . esc_attr( $item_keys[ $index ] ) . '"' : ''; ?>>
 						<?php
 						/*
 						 * A link to the file, not a button. Without JavaScript it
@@ -292,10 +311,10 @@ final class PlaylistRenderer {
 							? '<span class="imgp-playlist__time">' . esc_html( self::clock( $item['duration'] ) ) . '</span>'
 							: '';
 						?>
-						<?php if ( $locked ) : ?>
+						<?php if ( null === $play ) : ?>
 							<span class="imgp-playlist__link is-locked">
 						<?php else : ?>
-							<a class="imgp-playlist__link" href="<?php echo esc_url( $item['src'] ); ?>" data-index="<?php echo esc_attr( (string) $index ); ?>">
+							<a class="imgp-playlist__link" href="<?php echo esc_url( $play['src'] ); ?>" data-index="<?php echo esc_attr( (string) $index ); ?>">
 						<?php endif; ?>
 							<?php
 							/*
@@ -329,7 +348,7 @@ final class PlaylistRenderer {
 								<span class="imgp-playlist__check" aria-hidden="true"></span>
 								<span class="imgp-playlist__status imgp__sr"><?php echo $is_watched ? esc_html__( 'Watched', 'imagina-player' ) : ''; ?></span>
 							<?php endif; ?>
-						<?php echo $locked ? '</span>' : '</a>'; ?>
+						<?php echo null === $play ? '</span>' : '</a>'; ?>
 					</li>
 				<?php endforeach; ?>
 			</ol>
@@ -367,9 +386,10 @@ final class PlaylistRenderer {
 	 *
 	 * @param array<string, mixed> $item  Sanitised item.
 	 * @param bool                 $waves Whether the player draws a waveform.
+	 * @param bool                 $piece Whether it is a piece of a closed one.
 	 * @return array<string, mixed>
 	 */
-	private function client_track( array $item, bool $waves ): array {
+	private function client_track( array $item, bool $waves, bool $piece = false ): array {
 		$key    = $waves && ! $item['video'] ? (string) $item['peaksKey'] : '';
 		$record = '' === $key ? null : $this->peaks->get( $key );
 		$peaks  = is_array( $record ) ? (string) $record['peaks'] : '';
@@ -384,7 +404,7 @@ final class PlaylistRenderer {
 
 		$layer_key = substr( md5( (string) $item['stableKey'] ), 0, 12 );
 		$duration  = $item['duration'] > 0 ? (float) $item['duration'] : (float) ( $record['duration'] ?? 0 );
-		$stats     = Stats::client( $layer_key, Stats::current_post(), (string) $item['title'], $duration );
+		$stats     = Stats::client( $layer_key, Stats::current_post(), $piece ? Sample::name( (string) $item['title'] ) : (string) $item['title'], $duration );
 
 		$track = array(
 			'layerKey'    => $layer_key,
@@ -424,6 +444,32 @@ final class PlaylistRenderer {
 		}
 
 		return $track;
+	}
+
+	/**
+	 * A piece of each, by its place in the list, of those that have one.
+	 *
+	 * @param array<int, array<string, mixed>> $items  Resolved items.
+	 * @param array<string, mixed>             $sample The rule, the seconds and where they begin.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function samples( array $items, array $sample ): array {
+		$out = array();
+
+		if ( ! Sample::wanted( $sample ) ) {
+			return $out;
+		}
+
+		foreach ( $items as $index => $item ) {
+			$piece = Sample::of( (int) $item['id'], (int) $sample['sampleSeconds'], (int) $sample['sampleStart'] );
+
+			if ( null !== $piece ) {
+				// Its name and its picture, and nothing else of it.
+				$out[ $index ] = $this->resolve( array( 'tracks' => array(), 'chapters' => array() ) + $piece + $item );
+			}
+		}
+
+		return $out;
 	}
 
 	/**

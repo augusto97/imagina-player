@@ -62,7 +62,11 @@ export class Playlist {
 		this.player = player;
 		this.tracks = tracks;
 		this.links = Array.from(
-			root.querySelectorAll< HTMLAnchorElement >( '.imgp-playlist__link' )
+			// In a closed list that plays a piece of each, one that could not
+			// be cut has its title and no link, and is not among the tracks.
+			root.querySelectorAll< HTMLAnchorElement >(
+				'a.imgp-playlist__link'
+			)
 		);
 		this.list = root.querySelector< HTMLElement >(
 			'.imgp-playlist__items'

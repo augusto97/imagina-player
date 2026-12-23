@@ -2777,6 +2777,12 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 				<AccessPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
+					files={
+						'' === src
+							? []
+							: [ Number( attributes.attachmentId ?? 0 ) ]
+					}
+					video={ isVideo }
 				/>
 
 				{ /* Not "Advanced": WordPress adds a panel of that name to

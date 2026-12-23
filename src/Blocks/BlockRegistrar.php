@@ -162,9 +162,10 @@ final class BlockRegistrar {
 	}
 
 	/**
-	 * Who may play a playlist: the same five as a single player.
+	 * Who may play a playlist: the same five as a single player, and how much
+	 * of each track the others may.
 	 *
-	 * @return array<string, array{type: string, default: string}>
+	 * @return array<string, array{type: string, default: string|int}>
 	 */
 	private static function access_attributes(): array {
 		$out = array();
@@ -173,6 +174,13 @@ final class BlockRegistrar {
 			$out[ $name ] = array(
 				'type'    => 'string',
 				'default' => '',
+			);
+		}
+
+		foreach ( array( 'sampleSeconds', 'sampleStart' ) as $name ) {
+			$out[ $name ] = array(
+				'type'    => 'number',
+				'default' => 0,
 			);
 		}
 

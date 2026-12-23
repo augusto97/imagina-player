@@ -169,6 +169,9 @@ function imagina_player_uninstall_site(): void {
 	// The covers of other sites' feeds.
 	ImaginaPlayer\Playlist\Covers::forget_all();
 
+	// The pieces of closed recordings.
+	ImaginaPlayer\Protection\Sample::forget_all();
+
 	// Waveforms cached against attachments.
 	delete_post_meta_by_key( '_imagina_player_peaks' );
 

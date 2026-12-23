@@ -327,7 +327,7 @@ export class Player {
 
 		for ( const node of [
 			this.root,
-			this.root.closest( '.imgp-playlist' ),
+			this.root.closest( '.imgp-playlist,.imgp-sample' ),
 		] ) {
 			node?.classList.toggle( 'imgp--on-dark', dark );
 		}

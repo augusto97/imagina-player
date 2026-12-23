@@ -315,6 +315,7 @@ class WP_Error {
 function is_wp_error( $thing ) { return $thing instanceof WP_Error; }
 function trailingslashit( $string ) { return rtrim( (string) $string, '/\\' ) . '/'; }
 function untrailingslashit( $string ) { return rtrim( (string) $string, '/\\' ); }
+function wp_parse_id_list( $list ) { return array_values( array_unique( array_filter( array_map( 'intval', preg_split( '/[\s,]+/', (string) $list ) ) ) ) ); }
 function wp_get_upload_dir() {
 	$base = $GLOBALS['stub_uploads_dir'] ?? sys_get_temp_dir() . '/imgp-uploads';
 	return array(

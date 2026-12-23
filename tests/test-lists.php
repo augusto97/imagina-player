@@ -72,7 +72,6 @@ function get_post_types( $args = array(), $output = '' ) {
 }
 function is_post_type_viewable( $type ) { return ! empty( $GLOBALS['types'][ $type ] ); }
 function sanitize_title( $text ) { return strtolower( (string) preg_replace( '/[^A-Za-z0-9]+/', '-', (string) $text ) ); }
-function wp_parse_id_list( $list ) { return array_values( array_unique( array_filter( array_map( 'intval', preg_split( '/[\s,]+/', (string) $list ) ) ) ) ); }
 function wp_basename( $path ) { return basename( (string) $path ); }
 function strip_shortcodes( $text ) { return (string) preg_replace( '/\[[^\]]+\]/', '', (string) $text ); }
 function get_the_post_thumbnail_url( $post, $size = '' ) { return isset( $GLOBALS['featured'][ $post->ID ] ) ? "https://example.test/{$size}.jpg" : ''; }

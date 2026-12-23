@@ -75,6 +75,8 @@ final class PlaylistShortcode {
 				'access_message'    => '',
 				'access_button'     => '',
 				'access_url'        => '',
+				'sample'            => '',
+				'sample_start'      => '',
 				'class'             => '',
 			),
 			array_change_key_case( $atts, CASE_LOWER ),
@@ -125,6 +127,8 @@ final class PlaylistShortcode {
 			'accessMessage'    => (string) $atts['access_message'],
 			'accessButton'     => (string) $atts['access_button'],
 			'accessUrl'        => (string) $atts['access_url'],
+			'sampleSeconds'    => (int) $atts['sample'],
+			'sampleStart'      => $atts['sample_start'],
 			'className'        => (string) $atts['class'],
 		);
 	}

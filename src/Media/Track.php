@@ -120,7 +120,7 @@ final class Track {
 
 		$port = (int) wp_parse_url( $this->src, PHP_URL_PORT );
 
-		return '' === $this->mime || ! in_array( $port, array( 0, 80, 443 ), true );
+		return '' === $this->mime || ! in_array( $port, array( 0, 80, 443, (int) wp_parse_url( home_url(), PHP_URL_PORT ) ), true );
 	}
 
 	/**

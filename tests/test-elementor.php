@@ -123,6 +123,11 @@ check( 'a radio station, with its song, its other address and its window', true 
 check( 'and only when it says so', false === $from_library['station'] && false === $from_library['popup'] );
 check( 'asked about once it is a station', array( 'station' => 'yes' ) === ( $audio_controls['backup']['condition'] ?? null ) && 'yes' === ( $audio_controls['show_song']['default'] ?? '' ) );
 
+$taste = Attributes::sanitize( $audio->attributes_from( array( 'access_rule' => 'logged_in', 'sample_seconds' => '30', 'sample_start' => '45', 'sample_url' => array( 'url' => 'https://example.test/trailer.mp3' ) ) ) );
+check( 'what everybody else may play of a closed one: seconds, from where, or another file', 30 === $taste['sampleSeconds'] && 45 === $taste['sampleStart'] && 'https://example.test/trailer.mp3' === $taste['sampleSrc'] );
+check( 'asked only once it is closed, and a list has no single file for it', array( 'access_rule!' => '' ) === ( $audio_controls['sample_seconds']['condition'] ?? null ) && isset( $list_controls['sample_seconds'], $list_controls['sample_start'] ) && ! isset( $list_controls['sample_url'] ) );
+check( 'and the list hands them on', 20 === ( ( new PlaylistWidget() )->attributes_from( array( 'access_rule' => 'logged_in', 'sample_seconds' => '20' ) )['sampleSeconds'] ?? 0 ) );
+
 $sane = Attributes::sanitize( $from_library );
 check( 'and the renderer’s own sanitiser accepts all of it', 77 === $sane['attachmentId'] && 'card' === $sane['skin'] && 'yes' === $sane['showSpeed'] && 2 === count( $sane['layers'] ) && '12px' === $sane['borderRadius'] );
 
