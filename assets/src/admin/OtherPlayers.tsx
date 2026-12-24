@@ -317,7 +317,7 @@ function Other( {
 				{ taken && (
 					<button
 						type="button"
-						className="imgpa-btn imgpa-btn--danger"
+						className="imgpa-btn"
 						disabled={ busy }
 						onClick={ () => set( false ) }
 					>

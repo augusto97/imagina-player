@@ -296,7 +296,7 @@ function shown(el) { return !!el && el.getClientRects().length > 0; }
 	var card = document.querySelector('#card .imgp');
 	var layer = card.querySelector('.imgp__layer');
 	if (layer) { layer.hidden = false; }
-	var cb = rect(card.querySelector('.imgp__body')), lb = layer ? rect(layer) : null;
+	var cb = rect(card.querySelector('.imgp__bar')), lb = layer ? rect(layer) : null;
 	out.cardBodyWidth = Math.round(cb.width);
 	out.cardLayerUnder = !!lb && lb.top >= cb.bottom - 1 && lb.width > rect(card).width * 0.8;
 
@@ -337,7 +337,7 @@ function shown(el) { return !!el && el.getClientRects().length > 0; }
 	var link = document.querySelector('#themed .imgp-playlist__item:not(.is-current) .imgp-playlist__link');
 	out.themedLink = [getComputedStyle(link).textDecorationLine, getComputedStyle(link).boxShadow];
 	var current = document.querySelector('#themed .imgp-playlist__item.is-current .imgp-playlist__link');
-	out.currentMarked = getComputedStyle(current).boxShadow !== 'none';
+	out.currentMarked = getComputedStyle(current).backgroundColor !== getComputedStyle(link).backgroundColor;
 	var stamp = document.querySelector('#themed .imgp-time');
 	out.timeButton = [getComputedStyle(stamp).minHeight, getComputedStyle(stamp).backgroundColor];
 
@@ -470,7 +470,7 @@ check( 'and centred', true === ( $r['captionCentred'] ?? false ) );
 
 echo '## Audio' . PHP_EOL;
 check( 'compact is one line', ( $r['compactRow'] ?? 999 ) <= ( $r['compactPlay'] ?? 0 ) + 4, $json( array( $r['compactRow'] ?? null, $r['compactPlay'] ?? null ) ) );
-check( 'a card keeps the width beside its cover', ( $r['cardBodyWidth'] ?? 0 ) > 200, $json( $r['cardBodyWidth'] ?? null ) );
+check( 'a card gives its title and controls the width they need', ( $r['cardBodyWidth'] ?? 0 ) > 200, $json( $r['cardBodyWidth'] ?? null ) );
 check( 'and its call to action goes underneath, full width', true === ( $r['cardLayerUnder'] ?? false ) );
 
 echo '## The card that follows the page' . PHP_EOL;

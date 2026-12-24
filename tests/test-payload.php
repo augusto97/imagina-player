@@ -205,7 +205,14 @@ $budgets = array(
 	 * bar: that it is live, three small bars that move, and the song. The
 	 * compressed budget did not move.
 	 */
-	'the stylesheet'  => array( $css, 70.0 ),
+	/*
+	 * And to 72.5 in 1.66.0, for a pass over everything added since 1.58 with
+	 * an eye to how it looks: the blank cover, the bars of the track that is
+	 * playing, the notice of what cannot be played, the volume filled up to
+	 * where it is, and a card laid out for a phone. The compressed budget
+	 * moves with it.
+	 */
+	'the stylesheet'  => array( $css, 72.5 ),
 );
 
 foreach ( $budgets as $label => $budget ) {
@@ -261,8 +268,8 @@ $compressed = array(
 	// And to 10.5 in 1.51.0, with the raw one, to 11.0 in 1.57.0 and to
 	// 11.5 in 1.58.1. To 12.0 in 1.59.0 and 12.5 in 1.60.0. To 13.0 in
 	// 1.63.0, for the offer under a sample, once it shared all it could
-	// with the locked player.
-	'the stylesheet'  => array( $css, 13.0 ),
+	// with the locked player. To 13.7 in 1.66.0, with the raw one.
+	'the stylesheet'  => array( $css, 13.7 ),
 );
 
 foreach ( $compressed as $label => $budget ) {

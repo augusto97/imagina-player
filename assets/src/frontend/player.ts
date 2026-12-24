@@ -1058,7 +1058,13 @@ export class Player {
 		);
 
 		if ( this.volumeSlider ) {
-			this.volumeSlider.value = String( muted ? 0 : this.media.volume );
+			const level = muted ? 0 : this.media.volume;
+
+			this.volumeSlider.value = String( level );
+			this.volumeSlider.style.setProperty(
+				'--imgp-volume',
+				level * 100 + '%'
+			);
 		}
 	}
 

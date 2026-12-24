@@ -171,7 +171,7 @@ out.kept = await page.evaluate( async () => {
 	const line = body.querySelector( '.is-current' );
 	const other = body.querySelector( '.imgp__cue:not(.is-current)' );
 
-	return { seen, tall: other.offsetHeight, told: getComputedStyle( line ).backgroundColor !== getComputedStyle( other ).backgroundColor && 'none' !== getComputedStyle( line ).boxShadow };
+	return { seen, tall: other.offsetHeight, told: getComputedStyle( line ).backgroundColor !== getComputedStyle( other ).backgroundColor && getComputedStyle( line ).backgroundImage.includes( 'gradient' ) };
 } );
 out.marks = await page.$$eval( '.imgp__mark', ( all ) => all.map( ( one ) => Math.round( parseFloat( one.style.left ) ) ) );
 await page.click( '.imgp__chapters > summary' );

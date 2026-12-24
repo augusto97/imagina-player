@@ -132,6 +132,10 @@ $page = ( new Popup() )->page( $inside );
 check( 'the window has the one player', 1 === substr_count( $page, 'data-imagina-player=' ) && str_contains( $page, 'autoplay' ) );
 check( 'with its name on it, and out of the search engines', str_contains( $page, '<title>Radio Imagina – My site</title>' ) && str_contains( $page, 'content="noindex"' ) );
 check( 'and a name cannot be anything else', ! str_contains( ( new Popup() )->page( array( 'title' => '</title><script>x()</script>' ) + $inside ), '<script>x()' ) );
+$papered = ( new Popup() )->page( array( 'thumbnail' => 'https://example.test/a.jpg"onerror="x()' ) + $inside );
+check( 'it is papered with the station’s cover', 1 === preg_match( '~<body><img src="https://example\.test/a\.jpg[^"]*" alt="">~', $papered ), $papered );
+check( 'which cannot be anything else either', ! str_contains( $papered, '"onerror' ) );
+check( 'and is plain without one', str_contains( ( new Popup() )->page( array( 'thumbnail' => '', 'thumbnailId' => 0 ) + $inside ), '<body><main' ) );
 
 echo PHP_EOL . '# Reading a station’s line' . PHP_EOL;
 

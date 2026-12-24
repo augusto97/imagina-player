@@ -54,6 +54,16 @@
 	}
 }
 
+/* What a panel under a player is drawn with — the transcript, an offer, a
+   notice: a breath of the page's own ink and a hairline round it. */
+.imgp,
+.imgp-sample,
+.imgp-lesson,
+.imgp-playlist {
+	--imgp-panel: color-mix(in srgb, currentcolor 4%, transparent);
+	--imgp-line: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
 /* The factory colours on a dark page, which the script recognises by the light
    text the page gives the player. Colours an author chose are on the element
    itself and win over these. */
@@ -128,8 +138,11 @@
 
 	/* Time runs left to right on a page in any script: the pointer maths and
 	   the waveform are drawn that way, and a mirrored bar under them would
-	   seek to the opposite end. */
-	direction: ltr;
+	   seek to the opposite end. By a name, because the tool that writes the
+	   stylesheet for right to left turned the word itself round. */
+	--dir: ltr;
+
+	direction: var(--dir);
 }
 
 .imgp__wave {
@@ -155,7 +168,11 @@
 	height: 100%;
 	width: 100%;
 	transform: scaleX(0);
-	transform-origin: left center;
+	transform-origin: var(--from) center;
+
+	/* From the left, in a name of its own: written out, the stylesheet for
+	   pages that read right to left has it the other way round. */
+	--from: 0%;
 
 	/*
 	 * A video sets `--imgp-progress` and an audio player does not, so audio
@@ -191,14 +208,18 @@
 	font-size: 0.75rem;
 	line-height: 1.4;
 	font-variant-numeric: tabular-nums;
+	border-radius: 0.4em;
 	color: #fff;
-	background: rgba(0, 0, 0, 0.72);
+	background: rgb(15 18 25 / 78%);
 	white-space: nowrap;
 	pointer-events: none;
 }
 
+/* Start and end of the line they are on, which runs the same way in any
+   script. As left and right they changed places on a page that reads right to
+   left, and the time played was stretched from one end to the other. */
 .imgp__time--current {
-	left: 0;
+	inset-inline-start: 0;
 
 	/* `left` is set from the playhead position; the translate keeps the badge
 	   inside the waveform at both ends. */
@@ -207,7 +228,7 @@
 }
 
 .imgp__time--total {
-	right: 0;
+	inset-inline-end: 0;
 	transition: opacity 0.15s ease;
 }
 
@@ -241,14 +262,18 @@
 }
 
 .imgp__thumb {
+	--imgp-thumb: 0.5rem;
+
 	flex: 0 0 auto;
 	line-height: 0;
+	border-radius: var(--imgp-thumb);
+	box-shadow: 0 0.5rem 1.25rem -0.6rem rgb(0 0 0 / 45%);
 
 	img {
 		width: 4.5rem;
 		height: 4.5rem;
 		object-fit: cover;
-		border-radius: 0.35rem;
+		border-radius: inherit;
 	}
 }
 
@@ -273,7 +298,7 @@
 	transition: transform 0.15s ease, filter 0.15s ease;
 
 	&:hover {
-		filter: brightness(1.08);
+		filter: brightness(1.12);
 	}
 
 	&:active {
@@ -427,6 +452,13 @@
 	cursor: pointer;
 	vertical-align: middle;
 
+	/* Full up to the thumb, as far as the script says it is. */
+	--fill: linear-gradient(to right, var(--imgp-progress, var(--imgp-accent)) var(--imgp-volume, 100%), color-mix(in srgb, var(--imgp-control) 30%, transparent) 0);
+
+	&:dir(rtl) {
+		--fill: linear-gradient(to left, var(--imgp-progress, var(--imgp-accent)) var(--imgp-volume, 100%), color-mix(in srgb, var(--imgp-control) 30%, transparent) 0);
+	}
+
 	&:focus-visible {
 		outline: 2px solid var(--imgp-accent);
 		outline-offset: 2px;
@@ -435,7 +467,7 @@
 	&::-webkit-slider-runnable-track {
 		height: 3px;
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--imgp-control) 30%, transparent);
+		background: var(--fill);
 	}
 
 	&::-webkit-slider-thumb {
@@ -451,7 +483,7 @@
 	&::-moz-range-track {
 		height: 3px;
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--imgp-control) 30%, transparent);
+		background: var(--fill);
 	}
 
 	&::-moz-range-thumb {
@@ -536,18 +568,31 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.35rem 0.75rem;
-	margin: 0.6rem 0 0;
-	padding: 0.5rem 0.75rem;
-	border: 1px solid color-mix(in srgb, #dc2626 45%, transparent);
-	border-radius: 0.5rem;
-	background: color-mix(in srgb, #dc2626 9%, transparent);
+	gap: 0.35rem 0.7rem;
+	margin: var(--imgp-gap) 0 0;
+	padding: 0.65rem 0.75rem;
+	border: 1px solid color-mix(in srgb, #dc2626 28%, transparent);
+	border-radius: var(--imgp-radius, 0.75rem);
+	background: color-mix(in srgb, #dc2626 7%, transparent);
 	color: inherit;
-	font-size: 0.85rem;
+	font-size: 0.875rem;
 	line-height: 1.4;
 
+	&::before {
+		content: "!" / "";
+		flex: 0 0 auto;
+		width: 1.35rem;
+		border-radius: 50%;
+		background: #dc2626;
+		color: #fff;
+		font-size: 0.8rem;
+		font-weight: 700;
+		line-height: 1.6875;
+		text-align: center;
+	}
+
 	> span {
-		flex: 1 1 12rem;
+		flex: 1 1 6rem;
 		min-width: 0;
 	}
 }
@@ -555,8 +600,8 @@
 .imgp .imgp__trouble :is(button, a) {
 	flex: 0 0 auto;
 	margin: 0 !important;
-	padding: 0.3rem 0.75rem !important;
-	border: 1px solid currentcolor !important;
+	padding: 0.35rem 0.9rem !important;
+	border: 1px solid color-mix(in srgb, currentcolor 45%, transparent) !important;
 	border-radius: 999px !important;
 	background: transparent !important;
 	box-shadow: none !important;
@@ -581,14 +626,21 @@
 	padding: 1rem;
 	border: 0;
 	border-radius: 0;
-	background: rgb(10 10 12 / 86%);
+	background: rgb(10 10 12 / 82%);
 	color: #fff;
+	font-size: 0.95rem;
 	text-align: center;
+	backdrop-filter: blur(6px);
 
 	> span {
 		flex: 0 0 auto;
 		max-width: 30rem;
 	}
+}
+
+/* Nothing to press behind the notice, and it showed through it. */
+.imgp__stage:has(> .imgp__trouble) .imgp__bigplay {
+	opacity: 0;
 }
 
 /* Beside a button that is the whole player there is no line to put it on: a
@@ -756,30 +808,28 @@
 	flex-wrap: wrap;
 	gap: var(--imgp-gap);
 	align-items: center;
-	padding: var(--imgp-gap);
-	border-radius: 0.6rem;
+	padding: 1rem;
+	border-radius: var(--imgp-radius, 1rem);
 	background: var(--imgp-bg, color-mix(in srgb, var(--imgp-text) 4%, transparent));
 
 	/* What comes after the cover and the controls — a call to action, the
-	   transcript, the line about resuming — goes underneath, full width. As
-	   flex items beside the cover they squeezed the controls into a column
-	   two hundred pixels wide and the title down to "Tod…". */
-	> :is(.imgp__layers, .imgp__transcript, .imgp__resume) {
+	   transcript, the line about resuming, what went wrong — goes underneath,
+	   full width. As flex items beside the cover they squeezed the controls
+	   into a column two hundred pixels wide and the title down to "Tod…". */
+	> :is(.imgp__layers, .imgp__transcript, .imgp__resume, .imgp__trouble) {
 		flex: 1 0 100%;
 		min-width: 0;
-	}
-
-	> .imgp__transcript {
 		margin-top: 0;
 	}
 
 	> .imgp__thumb {
+		--imgp-thumb: 0.7rem;
+
 		flex: 0 0 auto;
 
 		img {
 			width: 7.5rem;
 			height: 7.5rem;
-			border-radius: 0.45rem;
 		}
 	}
 
@@ -884,7 +934,10 @@
 .imgp--skin-pill {
 	padding-block: 0.4rem;
 	padding-inline: 0.4rem 1.35rem;
-	border-radius: 999px;
+
+	/* Round at one line, and at two — on a phone, or with something to say
+	   under it — a card whose corners do not cut into it. */
+	border-radius: 1.7rem;
 	background: var(--imgp-bg, color-mix(in srgb, var(--imgp-text) 6%, transparent));
 
 	.imgp__scrubber {
@@ -913,22 +966,20 @@
 		font-size: 0.75rem;
 	}
 
-	.imgp__thumb img {
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: 50%;
+	.imgp__thumb {
+		--imgp-thumb: 50%;
+
+		img {
+			width: 2.25rem;
+			height: 2.25rem;
+		}
 	}
 }
 
-/* With something to read under it, a rounded card: at half its own height the
-   curve cut through the panels, whose corners stuck out of it. */
-.imgp--skin-pill:not(.is-stuck):has(> .imgp__transcript:not([hidden])) {
-	border-radius: 1.6rem;
-
-	> .imgp__transcript {
-		margin-inline-end: -0.95rem;
-		border-radius: 1.2rem;
-	}
+/* What is under its line goes from side to side of it. */
+.imgp--skin-pill:not(.is-stuck) > :is(.imgp__transcript, .imgp__trouble, .imgp__resume) {
+	margin-inline-end: -0.95rem;
+	border-radius: 1.3rem;
 }
 
 /* The one-line skins: the times either side and the line between them. They
@@ -952,13 +1003,11 @@
 
 	/* Stays put: the playhead already shows where it is. */
 	.imgp__time--current {
-		left: auto !important;
-		right: calc(100% + 0.5rem);
+		inset-inline: auto calc(100% + 0.5rem) !important;
 	}
 
 	.imgp__time--total {
-		right: auto;
-		left: calc(100% + 0.5rem);
+		inset-inline: calc(100% + 0.5rem) auto;
 	}
 }
 
@@ -977,9 +1026,10 @@
 	flex: 0 0 auto;
 	align-items: center;
 	gap: 0.4rem;
-	padding: 0.2rem 0.65rem 0.2rem 0.55rem;
+	padding: 0.2rem 0.7rem 0.2rem 0.6rem;
 	border-radius: 999px;
-	background: color-mix(in srgb, var(--imgp-text) 8%, transparent);
+	background: color-mix(in srgb, #ef4444 13%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, #ef4444 28%, transparent);
 	color: var(--imgp-text);
 	font-size: 0.75rem;
 	font-weight: 600;
@@ -997,7 +1047,7 @@
 		width: 2px;
 		height: 100%;
 		border-radius: 1px;
-		background: #dc2626;
+		background: #ef4444;
 		transform: scaleY(0.35);
 		transform-origin: bottom;
 	}
@@ -1079,6 +1129,26 @@
 	.imgp__row .imgp__live {
 		flex-basis: 100%;
 		order: 5;
+	}
+
+	.imgp--skin-pill .imgp__live {
+		padding-inline-start: 0.2rem;
+	}
+
+	/* A card beside its cover left the controls half a phone, and the title
+	   in two lines and an ellipsis. The line that says how far it has got
+	   stays by the cover; the button, the title and the rest go under both. */
+	.imgp--skin-card .imgp__body {
+		display: contents;
+	}
+
+	.imgp--skin-card .imgp__body > :is(.imgp__scrubber, .imgp__live) {
+		flex: 1 1 0;
+	}
+
+	.imgp--skin-card .imgp__body > .imgp__bar {
+		flex: 1 0 100%;
+		margin-top: 0;
 	}
 }
 
@@ -1224,6 +1294,11 @@
 	position: relative;
 }
 
+/* The disc stands a little off the page, in a shade of its own colour. */
+.imgp--audio:not(.imgp--skin-button) .imgp__play {
+	box-shadow: 0 0.4rem 1rem -0.4rem color-mix(in srgb, var(--imgp-accent) 65%, transparent) !important;
+}
+
 /* The ring says it; the faded button that says "waiting" elsewhere would
    fade the ring with it. */
 .imgp--audio.is-playing.is-buffering .imgp__play {
@@ -1292,8 +1367,8 @@
 /* --- Rounded shell ------------------------------------------------------ */
 
 .imgp--rounded-box {
-	padding: var(--imgp-gap);
-	border-radius: var(--imgp-radius, 0);
+	padding: 1rem;
+	border-radius: var(--imgp-radius, 1rem);
 	background: var(--imgp-bg, color-mix(in srgb, var(--imgp-text) 4%, transparent));
 }
 
@@ -2171,10 +2246,10 @@
 	max-width: min(18rem, calc(100% - 1rem));
 	max-height: max(6rem, calc(var(--imgp-stage-h, 20rem) - var(--imgp-chrome-h, 4rem) - 1rem));
 	overflow-y: auto;
-	padding: 0.25rem;
-	border-radius: 0.5rem;
+	padding: 0.35rem;
+	border-radius: 0.75rem;
 	background: rgb(20 20 20 / 96%);
-	box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
+	box-shadow: 0 1rem 2.5rem -0.75rem rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 8%);
 }
 
 .imgp__menu[hidden] {
@@ -2187,7 +2262,7 @@
 	width: 100%;
 	padding: 0.45rem 0.6rem;
 	border: 0;
-	border-radius: 0.35rem;
+	border-radius: 0.5rem;
 	background: transparent;
 	color: var(--imgp-on-chrome, #fff);
 	font: inherit;
@@ -2353,21 +2428,13 @@
 	z-index: 0;
 	display: block;
 	margin-top: var(--imgp-gap);
-	padding: 0.85rem 1rem;
+	padding: 1rem 1.15rem;
 	overflow: hidden;
-	border-radius: var(--imgp-radius, 0.5rem);
-	background: var(--imgp-layer-bg);
-	box-shadow:
-		inset 3px 0 0 var(--imgp-accent),
-		inset 0 0 0 1px rgb(255 255 255 / 8%);
+	border-radius: var(--imgp-radius, 0.9rem);
+	background: var(--imgp-layer-bg) linear-gradient(115deg, color-mix(in srgb, var(--imgp-accent) 26%, var(--imgp-layer-bg)), var(--imgp-layer-bg) 65%);
+	box-shadow: 0 0.9rem 2rem -1.1rem rgb(0 0 0 / 60%), inset 0 0 0 1px rgb(255 255 255 / 9%);
 	text-align: start;
 	backdrop-filter: none;
-}
-
-.imgp--audio .imgp__layer:dir(rtl) {
-	box-shadow:
-		inset -3px 0 0 var(--imgp-accent),
-		inset 0 0 0 1px rgb(255 255 255 / 8%);
 }
 
 /* The bar is the one that does not interrupt: a strip along the bottom edge of
@@ -2388,8 +2455,8 @@
 	display: block;
 	margin-top: var(--imgp-gap);
 	padding-block: 0.6rem;
-	padding-inline: 0.9rem 2.6rem;
-	border-radius: var(--imgp-radius, 0);
+	padding-inline: 1rem 2.6rem;
+	border-radius: var(--imgp-radius, 0.75rem);
 	background: var(--imgp-accent);
 	color: var(--imgp-on-accent, #fff);
 	text-align: start;
@@ -2397,7 +2464,8 @@
 }
 
 .imgp--audio .imgp__layer--bar {
-	padding: 0.6rem 2.6rem 0.6rem 0.9rem;
+	padding-block: 0.6rem;
+	padding-inline: 1rem 2.6rem;
 	background: var(--imgp-accent);
 	color: var(--imgp-on-accent, #fff);
 	box-shadow: none;
@@ -2549,7 +2617,7 @@
 	min-width: 0;
 	padding: 0.55rem 0.75rem;
 	border: 1px solid rgb(255 255 255 / 28%);
-	border-radius: 0.4rem;
+	border-radius: 0.55rem;
 	background: rgb(255 255 255 / 10%);
 	color: inherit;
 	font: inherit;
@@ -2579,7 +2647,7 @@
 	 * button looks like, and this is the only button there is.
 	 */
 	border: 0;
-	border-radius: 0.4rem;
+	border-radius: 0.55rem;
 	background: var(--imgp-cta);
 	color: var(--imgp-on-cta);
 	font: inherit;
@@ -2768,8 +2836,10 @@
 
 .imgp-playlist__heading {
 	margin: 0;
-	font-size: 1.05rem;
-	font-weight: 600;
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
 	color: var(--imgp-text);
 }
 
@@ -2785,8 +2855,8 @@
 /* Two columns on a phone rather than one column of covers each the width of
    the screen — eight tracks were nearly three thousand pixels tall. */
 .imgp-playlist--grid .imgp-playlist__items {
-	grid-template-columns: repeat(auto-fill, minmax(min(11rem, calc(50% - 0.375rem)), 1fr));
-	gap: 0.75rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(11rem, calc(50% - 0.5rem)), 1fr));
+	gap: 1.25rem 1rem;
 }
 
 .imgp-playlist__item {
@@ -2799,56 +2869,85 @@
 	align-items: center;
 	gap: 0.7rem;
 	width: 100%;
-	padding: 0.5rem 0.6rem;
-	border-radius: 0.4rem;
+	padding: 0.5rem 0.75rem 0.5rem 0.6rem;
+	border-radius: 0.8rem;
 	color: var(--imgp-text);
 	text-decoration: none;
 	box-shadow: none;
+	transition: background-color 0.15s ease;
 }
 
-/* Track numbers, as an album's list has them; the one playing shows a play
-   mark in the accent instead. */
+/* Track numbers, as an album's list has them. In the same place, a play mark
+   under the pointer and, for the track in the player, three bars that move
+   while it sounds. */
 .imgp-playlist--list .imgp-playlist__link::before {
 	counter-increment: imgp-track;
 	content: counter(imgp-track);
-	flex: 0 0 1.5em;
+	flex: 0 0 1.5rem;
 	font-size: 0.8rem;
 	font-variant-numeric: tabular-nums;
-	text-align: end;
+	text-align: center;
 	opacity: 0.8;
 }
 
-.imgp-playlist--list .imgp-playlist__item.is-current .imgp-playlist__link::before {
-	content: "\25B8";
-	color: var(--imgp-accent);
-	font-size: 1rem;
+.imgp-playlist--list .imgp-playlist__item:not(.is-current) a.imgp-playlist__link:is(:hover, :focus-visible)::before {
+	content: "";
+	height: 0.8rem;
+	background: currentcolor;
+	clip-path: polygon(30% 0, 76% 50%, 30% 100%);
 	opacity: 1;
+}
+
+.imgp-playlist--list .imgp-playlist__item.is-current .imgp-playlist__link::before {
+	--bar: linear-gradient(var(--imgp-accent) 0 0) no-repeat;
+
+	content: "";
+	height: 0.8rem;
+	background: var(--bar) 6px 100%, var(--bar) 50% 100%, var(--bar) calc(100% - 6px) 100%;
+	background-size: 3px 55%, 3px 100%, 3px 75%;
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.imgp-playlist:has(.imgp.is-playing:not(.is-buffering)) .is-current .imgp-playlist__link::before {
+		animation: imgp-bars 0.9s ease-in-out infinite;
+	}
+}
+
+@keyframes imgp-bars {
+
+	33% {
+		background-size: 3px 100%, 3px 45%, 3px 85%;
+	}
+
+	66% {
+		background-size: 3px 35%, 3px 80%, 3px 100%;
+	}
 }
 
 .imgp-playlist--grid .imgp-playlist__link {
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 0.5rem;
+	gap: 0.6rem;
+	padding: 0;
 }
 
-.imgp-playlist__link:hover,
-.imgp-playlist__link:focus-visible {
-	background: color-mix(in srgb, var(--imgp-accent) 10%, transparent);
+a.imgp-playlist__link:is(:hover, :focus-visible) {
+	background-color: color-mix(in srgb, var(--imgp-accent) 7%, transparent);
 }
 
-/* The current track is marked by weight, a bar and a tint, not by colour
+/* The current track is marked by weight, its bars and a tint, not by colour
    alone. */
 .imgp-playlist__item.is-current .imgp-playlist__link {
-	background: color-mix(in srgb, var(--imgp-accent) 18%, transparent);
-	box-shadow: inset 4px 0 0 var(--imgp-accent);
-	font-weight: 600;
+	background-color: color-mix(in srgb, var(--imgp-accent) 10%, transparent);
 
 	/* On the tint, the lighter colour of the smaller words is not enough. */
 	--imgp-meta: currentcolor;
 }
 
-.imgp-playlist__item.is-current .imgp-playlist__link:dir(rtl) {
-	box-shadow: inset -4px 0 0 var(--imgp-accent);
+.is-current .imgp-playlist__title {
+	font-weight: 600;
 }
 
 /* A card is marked on its picture, with a ring, and by the weight of its
@@ -2856,15 +2955,14 @@
    under it and made the playing one look like a selected form field. */
 :is(.imgp-playlist--grid, .imgp-playlist--rail, .imgp-playlist--slider) .imgp-playlist__item.is-current {
 
-	.imgp-playlist__link {
-		background: none;
-	}
-
 	.imgp-playlist__cover {
-		border-radius: 0.35rem;
 		outline: 2px solid var(--imgp-accent);
 		outline-offset: 2px;
 	}
+}
+
+:is(.imgp-playlist--grid, .imgp-playlist--rail, .imgp-playlist--slider) .imgp-playlist__item .imgp-playlist__link {
+	background: none;
 }
 
 /* A block: on the text line it stood on the baseline, with a gap under it the
@@ -2875,7 +2973,7 @@
 	flex: 0 0 auto;
 	width: 3rem;
 	height: 3rem;
-	border-radius: 0.35rem;
+	border-radius: inherit;
 	object-fit: cover;
 }
 
@@ -2917,10 +3015,6 @@
 	font-size: 0.8rem;
 	font-variant-numeric: tabular-nums;
 	color: var(--imgp-meta);
-}
-
-.imgp-playlist--grid .imgp-playlist__time {
-	align-self: flex-start;
 }
 
 /* --- Standing up to the theme -------------------------------------------
@@ -3071,7 +3165,7 @@
  */
 .imgp .imgp__vbtn,
 .imgp .imgp__menuitem {
-	border-radius: 0.35rem !important;
+	border-radius: 0.5rem !important;
 }
 
 .imgp .imgp__menuitem {
@@ -3082,8 +3176,8 @@
    be pressed with a finger nor the mark of the one being said. */
 .imgp .imgp__cue {
 	min-height: 1.75rem !important;
-	padding: 0.25rem 0.5rem !important;
-	border-radius: 0.35rem !important;
+	padding: 0.35rem 0.75rem !important;
+	border-radius: 0.55rem !important;
 }
 
 .imgp button.imgp__cue:is(:hover, :focus-visible) {
@@ -3091,12 +3185,23 @@
 }
 
 .imgp button.imgp__cue.is-current {
-	background-color: color-mix(in srgb, var(--imgp-accent) 16%, transparent) !important;
-	box-shadow: inset 3px 0 0 var(--imgp-accent) !important;
+	--from: 0%;
+	--mark: linear-gradient(var(--imgp-accent) 0 0) var(--from) / 3px 55% no-repeat color-mix(in srgb, var(--imgp-accent) 11%, transparent);
+
+	background: var(--mark) !important;
 }
 
 .imgp button.imgp__cue.is-current:dir(rtl) {
-	box-shadow: inset -3px 0 0 var(--imgp-accent) !important;
+	--from: 100%;
+}
+
+.is-current > .imgp__cue-at {
+	font-weight: 600;
+	opacity: 1;
+}
+
+.imgp .imgp__resume-close {
+	margin-inline-start: auto !important;
 }
 
 /* The field that has to be put right. */
@@ -3197,7 +3302,7 @@
 .imgp .imgp__layer-button {
 	padding: 0.6rem 1.15rem !important;
 	border: 0 !important;
-	border-radius: 0.4rem !important;
+	border-radius: 0.55rem !important;
 	background-color: var(--imgp-cta) !important;
 	color: var(--imgp-on-cta) !important;
 	text-decoration: none !important;
@@ -3222,7 +3327,7 @@
 .imgp .imgp__layer-input {
 	padding: 0.55rem 0.75rem !important;
 	border: 1px solid rgb(255 255 255 / 28%) !important;
-	border-radius: 0.4rem !important;
+	border-radius: 0.55rem !important;
 	background-color: rgb(255 255 255 / 10%) !important;
 	color: inherit !important;
 }
@@ -3286,10 +3391,16 @@
    set and changes with the skin and the width, so it cannot be pinned here.
    Holding it square is enough — a theme's `height: auto` then has nothing left
    to stretch, and the crop survives. */
+.imgp .imgp__thumb img,
+.imgp-playlist .imgp-playlist__cover img {
+	margin: 0 !important;
+	border: 0 !important;
+}
+
 .imgp .imgp__thumb img {
 	aspect-ratio: 1 !important;
 	object-fit: cover !important;
-	border-radius: 0.35rem !important;
+	border-radius: inherit !important;
 }
 
 .imgp .imgp__wave {
@@ -3299,9 +3410,9 @@
 /* The transcript's search box is an input too, and the reset above took its
    padding and its border: a box nobody could see the edges of. */
 .imgp .imgp__transcript-search {
-	padding: 0.45rem 0.6rem !important;
+	padding: 0.5rem 0.75rem !important;
 	border: 1px solid color-mix(in srgb, currentcolor 25%, transparent) !important;
-	border-radius: 0.4rem !important;
+	border-radius: 0.55rem !important;
 }
 
 /*
@@ -3328,20 +3439,6 @@
 	text-decoration: none !important;
 	box-shadow: none !important;
 	border: 0 !important;
-}
-
-.imgp-playlist .imgp-playlist__item.is-current .imgp-playlist__link {
-	box-shadow: inset 4px 0 0 var(--imgp-accent) !important;
-}
-
-.imgp-playlist .imgp-playlist__item.is-current .imgp-playlist__link:dir(rtl) {
-	box-shadow: inset -4px 0 0 var(--imgp-accent) !important;
-}
-
-.imgp-playlist.imgp-playlist--grid .imgp-playlist__item.is-current .imgp-playlist__link,
-.imgp-playlist.imgp-playlist--rail .imgp-playlist__item.is-current .imgp-playlist__link,
-.imgp-playlist.imgp-playlist--slider .imgp-playlist__item.is-current .imgp-playlist__link {
-	box-shadow: none !important;
 }
 
 .imgp-playlist button.imgp-playlist__nav {
@@ -3686,9 +3783,9 @@ button.imgp-time:focus-visible {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.2rem 0.6rem;
-	margin: 0.4rem 0 0;
-	padding: 0.35rem 0.65rem;
-	border-radius: 0.5rem;
+	margin: var(--imgp-gap) 0 0;
+	padding: 0.5rem 0.75rem;
+	border-radius: var(--imgp-radius, 0.75rem);
 	background: color-mix(in srgb, var(--imgp-accent, #1f2937) 10%, transparent);
 	font-size: 0.8rem;
 	line-height: 1.3;
@@ -4144,16 +4241,28 @@ button.imgp-time:focus-visible {
 
 .imgp__transcript {
 	margin-top: var(--imgp-gap, 0.5rem);
-	border-radius: var(--imgp-radius, 0.5rem);
-	background: color-mix(in srgb, currentcolor 6%, transparent);
+	border: 1px solid var(--imgp-line);
+	border-radius: var(--imgp-radius, 0.75rem);
+	background: var(--imgp-panel);
 	font-size: 0.9rem;
 }
 
+/* One under another they are one card, not two boxes with a gap. */
+.imgp__transcript + .imgp__transcript {
+	margin-top: 0.4rem;
+}
+
 .imgp__transcript-summary {
-	padding: 0.6rem 0.9rem;
+	padding: 0.7rem 1rem;
+	border-radius: inherit;
 	cursor: pointer;
 	font-weight: 600;
 	list-style: none;
+	transition: background-color 0.15s ease;
+}
+
+.imgp__transcript-summary:hover {
+	background: var(--imgp-panel);
 }
 
 .imgp__transcript-summary::-webkit-details-marker {
@@ -4165,7 +4274,7 @@ button.imgp-time:focus-visible {
 	display: inline-block;
 	width: 0.45em;
 	height: 0.45em;
-	margin-inline-end: 0.6em;
+	margin-inline-end: 0.75em;
 	border-right: 2px solid currentcolor;
 	border-bottom: 2px solid currentcolor;
 	transform: translateY(-0.15em) rotate(-45deg);
@@ -4197,6 +4306,7 @@ button.imgp-time:focus-visible {
 	opacity: 0.8;
 	cursor: pointer;
 	white-space: nowrap;
+	accent-color: var(--imgp-accent);
 }
 
 .imgp__transcript-count:not(:empty) {
@@ -4214,9 +4324,9 @@ button.imgp-time:focus-visible {
 	flex: 1 1 12rem;
 	width: 100%;
 	margin: 0;
-	padding: 0.45rem 0.6rem;
+	padding: 0.5rem 0.75rem;
 	border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
-	border-radius: 0.4rem;
+	border-radius: 0.55rem;
 	background: transparent;
 	color: inherit;
 	font: inherit;
@@ -4343,26 +4453,39 @@ li.imgp__cue {
 	position: relative;
 	display: block;
 	flex: 0 0 auto;
+	border-radius: 0.55rem;
 }
 
 .imgp-playlist__cover--blank {
 	width: 3rem;
 	height: 3rem;
-	border-radius: 0.35rem;
-	background: color-mix(in srgb, var(--imgp-accent) 18%, transparent);
+	background: linear-gradient(135deg, color-mix(in srgb, var(--imgp-accent) 26%, transparent), color-mix(in srgb, var(--imgp-accent) 9%, transparent));
 }
 
-/* A track with no cover gets a note in its place. */
+/* A track with no cover gets a note in its place: a drawn one, since the
+   character is a different note, or a little picture, in every typeface. */
 .imgp-playlist__cover--blank:not(.imgp-playlist__cover--video)::before {
-	content: "\266A";
+	content: "";
 	position: absolute;
 	inset: 0;
-	display: grid;
-	place-items: center;
-	color: var(--imgp-accent);
-	font-size: 1.15rem;
-	line-height: 1;
-	opacity: 0.75;
+	background: var(--imgp-accent);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v10.6A4 4 0 1 0 14 17V7h4V3z'/%3E%3C/svg%3E") center / min(48%, 4.5rem) no-repeat;
+	opacity: 0.6;
+}
+
+/* A card's cover stands off the page, and rises to the pointer. */
+:is(.imgp-playlist--grid, .imgp-playlist--rail, .imgp-playlist--slider) .imgp-playlist__cover {
+	border-radius: 0.8rem;
+	box-shadow: 0 0.7rem 1.5rem -0.9rem rgb(0 0 0 / 50%);
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+	:is(.imgp-playlist--grid, .imgp-playlist--rail, .imgp-playlist--slider) a.imgp-playlist__link:hover .imgp-playlist__cover {
+		box-shadow: 0 1rem 1.75rem -0.9rem rgb(0 0 0 / 60%);
+		transform: translateY(-3px);
+	}
 }
 
 /* A video with no still is a dark frame, so the white play mark on it shows:
@@ -4444,7 +4567,6 @@ li.imgp__cue {
 .imgp-playlist--side .imgp-playlist__cover--blank {
 	width: 5.2rem;
 	height: 2.95rem;
-	border-radius: 0.3rem;
 }
 
 /* Under, sideways: a row that scrolls and snaps, one card per item. */
@@ -4492,8 +4614,7 @@ li.imgp__cue {
 	width: 100%;
 	height: auto;
 	overflow: hidden;
-	border-radius: 0.35rem;
-	background: color-mix(in srgb, var(--imgp-accent) 18%, transparent);
+	background-color: color-mix(in srgb, var(--imgp-accent) 18%, transparent);
 }
 
 .imgp-playlist--rail .imgp-playlist__art,
@@ -4504,20 +4625,19 @@ li.imgp__cue {
 	width: 100%;
 	height: auto;
 	aspect-ratio: 16 / 9;
-	border-radius: 0;
 }
 
 /* The length sits on the picture, as it does on every video site. */
-.imgp-playlist--rail .imgp-playlist__cover .imgp-playlist__time,
-.imgp-playlist--slider .imgp-playlist__cover .imgp-playlist__time {
+.imgp-playlist__cover .imgp-playlist__time {
 	position: absolute;
-	inset-inline-end: 0.3rem;
-	bottom: 0.3rem;
-	padding: 0.05rem 0.35rem;
-	border-radius: 0.25rem;
-	background: rgb(0 0 0 / 78%);
+	inset-inline-end: 0.4rem;
+	bottom: 0.4rem;
+	padding: 0.1rem 0.4rem;
+	border-radius: 0.35rem;
+	background: rgb(15 18 25 / 78%);
 	color: #fff;
 	font-size: 0.72rem;
+	line-height: 1.4;
 }
 
 .imgp-playlist--rail .imgp-playlist__title,
@@ -4708,31 +4828,59 @@ li.imgp__cue {
 	flex-flow: row wrap;
 	align-items: center;
 	justify-content: flex-start;
-	gap: 0.6rem;
+	gap: 0.65rem 0.8rem;
 	margin-top: var(--imgp-gap, 0.75rem);
-	padding: 0.8rem 1.1rem;
-	border-radius: var(--imgp-radius, 0.5rem);
-	background: color-mix(in srgb, currentcolor 6%, transparent);
+	padding: 0.8rem 1rem;
+	border: 1px solid var(--imgp-line);
+	border-radius: var(--imgp-radius, 0.9rem);
+	background: var(--imgp-panel);
+	font-size: 0.95rem;
 	text-align: start;
 }
 
 .imgp__locked-icon svg {
 	display: block;
-	width: 1.6rem;
-	height: 1.6rem;
+	width: 1.25rem;
+	height: 1.25rem;
 	fill: currentcolor;
 }
 
-.imgp--video .imgp__locked-icon svg {
-	width: 2.4rem;
-	height: 2.4rem;
+/* The lock on a disc of its own: a black shape on its own beside the words
+   looked like a letter of them. */
+.imgp__locked-icon {
+	padding: 0.45rem;
+	border-radius: 50%;
+	background: color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+.imgp--video .imgp__locked-icon {
+	padding: 0.8rem;
+	background: rgb(255 255 255 / 16%);
+	backdrop-filter: blur(6px);
+}
+
+/* On a phone the offer needs the picture's whole height: it keeps clear of
+   the title, and the lock, which says what the words do, makes room. */
+@container (max-width: 30rem) {
+
+	.imgp--video .imgp__locked {
+		padding-top: 3rem;
+	}
+
+	.imgp--video .imgp__locked-icon {
+		display: none;
+	}
 }
 
 .imgp .imgp__locked-text {
 	max-width: 32rem;
-	font-size: 1rem !important;
+	font-size: 0.95rem !important;
 	font-weight: 600;
 	line-height: 1.4 !important;
+}
+
+.imgp--video .imgp__locked-text {
+	font-size: 1.05rem !important;
 }
 
 .imgp--audio .imgp__locked-text {
@@ -4765,13 +4913,18 @@ li.imgp__cue {
 .imgp-sample__actions .imgp-sample__offer-login:only-child {
 	display: inline-block;
 	padding: 0.5rem 1.1rem !important;
-	border-radius: 0.4rem;
+	border-radius: 0.55rem;
 	background: var(--imgp-accent) !important;
 	color: var(--imgp-on-accent, #fff) !important;
-	font-size: 0.95rem;
+	font-size: 0.925rem;
 	font-weight: 600;
 	line-height: 1.4;
 	text-decoration: none !important;
+	transition: filter 0.15s ease;
+}
+
+:is(.imgp__locked-button, .imgp-lesson__next, .imgp-sample__offer-button):hover {
+	filter: brightness(1.12);
 }
 
 /* Over the picture the offer sits on a dark veil, like a call to action
@@ -4787,9 +4940,9 @@ li.imgp__cue {
    A strip under the player, which stays while it plays. */
 
 .imgp-sample__tag {
-	padding: 0.2rem 0.6rem;
-	border: 1px solid;
+	padding: 0.2rem 0.7rem;
 	border-radius: 99px;
+	background: color-mix(in srgb, currentcolor 11%, transparent);
 	font-size: 0.75rem;
 	font-weight: 600;
 	line-height: 1.4;
@@ -4801,11 +4954,20 @@ li.imgp__cue {
 	margin: 0 !important;
 	font-weight: 500;
 	line-height: 1.4;
+	text-wrap: balance;
 }
 
 .imgp-lesson__text::before {
 	content: "✓";
-	margin-inline-end: 0.5rem;
+	display: inline-block;
+	width: 1.5rem;
+	margin-inline-end: 0.6rem;
+	border-radius: 50%;
+	background: var(--imgp-accent);
+	color: var(--imgp-on-accent);
+	font-size: 0.8rem;
+	line-height: 1.875;
+	text-align: center;
 }
 
 /* A locked list keeps its titles and loses its links, so it does not invite
@@ -4842,7 +5004,7 @@ li.imgp__cue {
 }
 
 .imgp-playlist__progress-bar {
-	flex: 1 1 8rem;
+	flex: 1 1 5rem;
 	height: 6px;
 	overflow: hidden;
 	border-radius: 9px;
@@ -5073,6 +5235,10 @@ li.imgp__cue {
 	.imgp .imgp__live-bars b,
 	.imgp .imgp__mark {
 		background: Highlight;
+	}
+
+	.imgp-playlist__item.is-current .imgp-playlist__link::before {
+		forced-color-adjust: none;
 	}
 
 	.imgp--video .imgp__chrome,

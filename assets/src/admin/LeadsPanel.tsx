@@ -405,7 +405,9 @@ export function LeadsPanel( { settings, onChange }: LeadsPanelProps ) {
 							<tbody>
 								{ rows.map( ( row ) => (
 									<tr key={ row.id }>
-										<td>{ row.email }</td>
+										<td className="imgpa-table__email">
+											{ row.email }
+										</td>
 										<td>{ row.list || '—' }</td>
 										<td className="imgpa-table__url">
 											{ row.source_url ? (
@@ -423,7 +425,7 @@ export function LeadsPanel( { settings, onChange }: LeadsPanelProps ) {
 												'—'
 											) }
 										</td>
-										<td>
+										<td className="imgpa-table__when">
 											{ /* Stored in UTC; shown in the
 										     site's own time zone, as the
 										     rest of the admin is. */ }

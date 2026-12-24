@@ -221,6 +221,8 @@ final class PlaylistRenderer {
 		$waves      = ! $first['video'] && Skins::uses_waveform( Skins::resolve( (string) $config['skin'], false ) );
 		$tracks     = $shut ? array() : array_map( fn( array $item ): array => $this->client_track( $item, $waves, $locked ), array_values( $plays ) );
 		$horizontal = in_array( $layout, self::HORIZONTAL, true );
+		// Where each track is a card, its length goes on the picture.
+		$cards      = $horizontal || 'grid' === $layout;
 
 		/*
 		 * The list is outside the player, so the player's colours never
@@ -331,7 +333,7 @@ final class PlaylistRenderer {
 								<?php if ( '' !== $item['thumbnail'] ) : ?>
 									<img class="imgp-playlist__art" src="<?php echo esc_url( $item['thumbnail'] ); ?>" alt="" loading="lazy" decoding="async" width="64" height="64" />
 								<?php endif; ?>
-								<?php if ( $horizontal ) : ?>
+								<?php if ( $cards ) : ?>
 									<?php echo $time; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>
 								<?php endif; ?>
 							</span>
@@ -343,7 +345,7 @@ final class PlaylistRenderer {
 								<?php endif; ?>
 							</span>
 
-							<?php if ( ! $horizontal ) : ?>
+							<?php if ( ! $cards ) : ?>
 								<?php echo $time; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>
 							<?php endif; ?>
 

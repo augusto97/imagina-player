@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.65.1
+Stable tag: 1.66.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -471,6 +471,29 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.66.0 =
+* Changed: how everything added since 1.58 looks, gone over one by one on a desktop
+  and a phone, light and dark. Cards, notices, offers, transcripts and locked
+  players share their corners, lines and shadows.
+* Changed: a list numbers its tracks, shows a play mark under the pointer, and moves
+  three small bars beside the one that is playing. In a grid, the covers line up with
+  the player and carry their time. A track with no cover has a drawn one.
+* Changed: on a phone, the card's title and controls have its full width.
+* Changed: the volume is drawn filled up to where it is.
+* Changed: the window of a station is papered with its cover, out of focus.
+* Changed: a card follows the corners chosen for it. It had its own whatever was
+  chosen; those are for when none are, and 0 in the block's “Rounded corners” is
+  square.
+* Changed: in the settings, the preview has room around the player and its label no
+  longer covers it. In the block's panel, the controls of a video are one column.
+* Fixed: in the card skin, the notice of what could not be played squeezed the player
+  into a column.
+* Fixed: on a page that reads right to left, the time played was stretched over the
+  whole waveform and the bar filled from the wrong end.
+* Fixed: a theme that frames every image framed the covers too, and pushed them out of
+  the grid.
+* Fixed: the editor said that a radio station had no waveform. It has none to draw.
 
 = 1.65.1 =
 * New: when a player is closed to some and its file is not protected, the block's

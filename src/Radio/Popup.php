@@ -115,6 +115,10 @@ final class Popup {
 		// Colours chosen for a dark part of the site need one here too.
 		$paper  = Config::readable_on( (string) Config::resolve( Attributes::sanitize( $attributes ) )['text_color'] );
 
+		// The station's cover, out of focus, is what the window is papered with.
+		$cover = esc_url( (string) ( $attributes['thumbnail'] ?? '' ) );
+		$cover = '' === $cover && ! empty( $attributes['thumbnailId'] ) ? esc_url( (string) wp_get_attachment_image_url( (int) $attributes['thumbnailId'], 'medium' ) ) : $cover;
+
 		if ( ! headers_sent() ) {
 			header( 'X-Robots-Tag: noindex' );
 		}
@@ -131,7 +135,10 @@ final class Popup {
 		return '<!DOCTYPE html><html ' . get_language_attributes() . '><head><meta charset="' . esc_attr( (string) get_bloginfo( 'charset' ) ) . '">'
 			. '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
 			. '<title>' . esc_html( '' === $name ? $site : $name . ' – ' . $site ) . '</title>' . $head
-			. '<style>html,body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:' . $paper . ';color:' . Config::readable_on( $paper ) . '}main{box-sizing:border-box;padding:20px}</style></head><body>'
+			. '<style>html{background:' . $paper . ';color:' . Config::readable_on( $paper ) . '}body{display:grid;align-content:center;min-height:100vh;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{box-sizing:border-box;padding:20px}'
+			// Behind a veil of the paper, thick enough for the words to read on any cover.
+			. 'body>img{position:fixed;inset:-20%;z-index:-1;width:140%;height:140%;object-fit:cover;filter:blur(36px) saturate(1.4);opacity:.3}</style></head><body>'
+			. ( '' === $cover ? '' : '<img src="' . $cover . '" alt="">' )
 			. '<main class="imgp-block imgp-block--popup">' . $player . '</main>' . $scripts
 			// As tall as what is in it: how much that is depends on the skin.
 			. '<script>addEventListener("load",function(){if(window.opener){resizeTo(outerWidth,outerHeight-innerHeight+document.querySelector("main").offsetHeight)}})</script>'

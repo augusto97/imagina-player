@@ -731,7 +731,9 @@ export function Edit( { attributes, setAttributes, name }: EditProps ) {
 						// nothing to report on a button or a plain bar, and a
 						// station has no end to measure.
 						disabled={
-							isVideo || ! WAVEFORM_SKINS.includes( skin )
+							isVideo ||
+							Boolean( attributes.station ) ||
+							! WAVEFORM_SKINS.includes( skin )
 						}
 						onMeasured={ () => setRefresh( ( n ) => n + 1 ) }
 					/>

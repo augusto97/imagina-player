@@ -64,6 +64,10 @@ final class Config {
 
 		$resolved = Settings::sanitize_preset( $preset );
 
+		// Zero, written on this player: see `css_variables()`.
+		$resolved['square'] = 0 === (int) $resolved['border_radius']
+			&& ! in_array( $atts['borderRadius'] ?? null, array( null, Attributes::INHERIT ), true );
+
 		/**
 		 * Filter the effective player settings for one instance.
 		 *
@@ -103,6 +107,15 @@ final class Config {
 			'--imgp-bar-radius'     => $config['rounded_bars'] ? '999px' : '0',
 			'--imgp-radius'         => (int) $config['border_radius'] . 'px',
 		);
+
+		/*
+		 * No corners chosen is not the same as square ones: what has a shape of
+		 * its own — a card, a notice, the transcript — keeps it. Zero is said
+		 * only where a player asked for it, over whatever its preset has.
+		 */
+		if ( 0 === (int) $config['border_radius'] && empty( $config['square'] ) ) {
+			unset( $vars['--imgp-radius'] );
+		}
 
 		if ( 'transparent' !== $config['background'] ) {
 			$vars['--imgp-bg'] = (string) $config['background'];

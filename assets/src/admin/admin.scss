@@ -343,7 +343,8 @@
 	flex-wrap: wrap;
 }
 
-.imgpa-segment {
+.imgpa-segment,
+.imgpa-preview__medium {
 	display: inline-flex;
 	padding: 3px;
 	border: 1px solid var(--ip-line);
@@ -834,19 +835,34 @@
 	overflow: hidden;
 }
 
+/* Beside the tabs under it, a quieter pair, and no wider than its words. */
+.imgpa-preview__medium {
+	width: fit-content;
+}
+
+/* A strip of its own over the player: laid on top of it, it covered the end
+   of the waveform and the corner of the picture. */
 .imgpa-preview__label {
-	position: absolute;
-	top: 8px;
-	right: 10px;
-	z-index: 2;
-	padding: 2px 7px;
-	border-radius: 999px;
-	background: var(--ip-accent-soft);
-	color: var(--ip-accent-strong);
-	font-size: 10px;
-	font-weight: 650;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 16px;
+	border-bottom: 1px solid var(--ip-line);
+	background: var(--ip-ground);
+	color: var(--ip-muted);
+	font-size: 11px;
+	font-weight: 600;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
+
+	&::before {
+		content: "";
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--ip-accent);
+		box-shadow: 0 0 0 3px var(--ip-accent-soft);
+	}
 }
 
 .imgpa-preview__frame {
@@ -979,6 +995,10 @@
 	vertical-align: middle;
 }
 
+.imgpa-table tbody tr:hover > td {
+	background: color-mix(in srgb, var(--ip-ground) 60%, transparent);
+}
+
 .imgpa-table thead th {
 	font-size: 11px;
 	font-weight: 600;
@@ -1002,6 +1022,16 @@
 
 .imgpa-table__url a {
 	color: var(--ip-accent-strong);
+}
+
+.imgpa-table__email {
+	max-width: 13rem;
+	overflow-wrap: anywhere;
+}
+
+.imgpa-table__when {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
 }
 
 .imgpa-table .imgpa-table__actions {
@@ -1095,17 +1125,6 @@
 .imgpa-sent--waiting::before {
 	background: none;
 	box-shadow: inset 0 0 0 2px var(--ip-warn);
-}
-
-/* The preview's medium switch. A preset paints a video as much as it paints a
-   waveform, and until now only one of the two could be looked at. */
-.imgpa-preview__medium {
-	display: inline-flex;
-	margin-bottom: 8px;
-	border: 1px solid #dcdcde;
-	border-radius: 4px;
-	overflow: hidden;
-	background: #fff;
 }
 
 /* The file check's report. A plain box of text, selectable in one go, because

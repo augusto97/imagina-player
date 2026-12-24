@@ -455,7 +455,7 @@ export function PlaylistEdit( { attributes, setAttributes }: EditProps ) {
 					list
 				/>
 
-				{ ! automatic && (
+				{ ! automatic && ! attributes.stations && (
 					<PanelBody title={ __( 'Waveforms', 'imagina-player' ) }>
 						{ /*
 					     In the sidebar, like every other editing tool. On the

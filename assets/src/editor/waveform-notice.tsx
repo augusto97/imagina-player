@@ -254,7 +254,11 @@ export function WaveformNotice( {
 	return (
 		<>
 			{ missing.length > 0 && (
-				<Notice status="warning" isDismissible={ false }>
+				<Notice
+					className="imgp-editor__waveform"
+					status="warning"
+					isDismissible={ false }
+				>
 					<p>
 						{ sprintf(
 							/* translators: %d: number of files with no waveform. */
@@ -268,32 +272,35 @@ export function WaveformNotice( {
 						) }
 					</p>
 
-					<p>
-						<Button
-							variant="primary"
-							onClick={ () => run( missing ) }
-							disabled={ busy }
-						>
-							{ working ||
-								_n(
-									'Generate it now',
-									'Generate them now',
-									missing.length,
-									'imagina-player'
-								) }
-						</Button>{ ' ' }
-						<span className="imgp-editor__hint">
-							{ __(
-								'Measured here, in this browser, and stored for every visitor. Nobody browsing your site downloads anything extra.',
+					<Button
+						variant="primary"
+						onClick={ () => run( missing ) }
+						disabled={ busy }
+					>
+						{ working ||
+							_n(
+								'Generate it now',
+								'Generate them now',
+								missing.length,
 								'imagina-player'
 							) }
-						</span>
+					</Button>
+
+					<p className="imgp-editor__waveform-note">
+						{ __(
+							'Measured here, in this browser, and stored for every visitor. Nobody browsing your site downloads anything extra.',
+							'imagina-player'
+						) }
 					</p>
 				</Notice>
 			) }
 
 			{ old.length > 0 && (
-				<Notice status="info" isDismissible={ false }>
+				<Notice
+					className="imgp-editor__waveform"
+					status="info"
+					isDismissible={ false }
+				>
 					<p>
 						{ sprintf(
 							/* translators: %d: number of files measured an older way. */

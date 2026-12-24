@@ -82,7 +82,7 @@ export function PreviewFrame( {
 					setDoc(
 						`<!doctype html><html><head><meta charset="utf-8">
 						${ inlined.head }
-						<style>body { padding: 24px ${ other ? '16px' : '0' }; }</style>
+						<style>body { padding: ${ ! other && 'video' === medium ? 0 : 24 }px; }</style>
 						</head><body>${ html }
 						<script>window.imaginaPlayer = { restUrl: "${ restUrl }", assetUrl: "${
 							assetUrl ?? ''
