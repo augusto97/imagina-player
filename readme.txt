@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.65.0
+Stable tag: 1.65.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -229,6 +229,8 @@ Memberships plan or a MemberPress membership, or students of a LearnDash course.
 Everybody else sees the poster and the title with your message and a button —
 to the product or the course by default — and nothing of the file: no address,
 no subtitles, no download. Whoever can edit the post always sees the player.
+WordPress still lists the files of your library for anybody: when this one is not
+protected, the panel says so and protects it for you.
 Anything else can decide through the `imagina_player_can_view` filter. In a
 shortcode, `access_rule` takes `logged_in`, `roles`, `woocommerce`,
 `wc_memberships`, `memberpress` or `learndash`; anything else locks the player,
@@ -469,6 +471,13 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.65.1 =
+* New: when a player is closed to some and its file is not protected, the block's
+  panel says so and has the button that protects it. The address was not in the page,
+  but WordPress lists the files of the library for anybody.
+* New: on a site with protected files, the Plugins screen says beside “Deactivate”
+  what happens to them.
 
 = 1.65.0 =
 The players you already had, made with something else.

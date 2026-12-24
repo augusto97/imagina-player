@@ -740,6 +740,7 @@ class WP_REST_Server {
 	const DELETABLE = 'DELETE';
 }
 
+function register_rest_field( $type, $name, $args = array() ) { $GLOBALS['stub_rest_fields'][ $type ][ $name ] = $args; }
 function register_rest_route( ...$args ) { $GLOBALS['stub_routes'][] = $args; return true; }
 
 function wp_strip_all_tags( $text, $remove_breaks = false ) {

@@ -13,6 +13,7 @@ import {
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
+import { Exposed } from './exposed';
 import { Sample } from './sample';
 
 interface Rule {
@@ -94,6 +95,7 @@ export function AccessPanel( {
 
 			{ '' !== rule && (
 				<>
+					<Exposed files={ files } />
 					{ current?.ids && (
 						<TextControl
 							__nextHasNoMarginBottom

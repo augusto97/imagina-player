@@ -186,7 +186,7 @@ msgid "%s still watching"
 msgstr "%s seguía viendo"
 
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:75
+#: assets/src/editor/access-panel.tsx:76
 #: src/Integrations/Elementor/PlayerWidget.php:555
 msgid "%s — not active"
 msgstr "%s — no activo"
@@ -813,14 +813,14 @@ msgstr "Genera las ondas de todos los archivos de audio y vídeo que aún no la 
 msgid "Button background"
 msgstr "Fondo del botón"
 
-#: assets/src/editor/access-panel.tsx:126
+#: assets/src/editor/access-panel.tsx:128
 #: assets/src/editor/edit.tsx:2614
 #: src/Integrations/Elementor/PlayerWidget.php:430
 #: src/Integrations/Elementor/PlayerWidget.php:570
 msgid "Button label"
 msgstr "Texto del botón"
 
-#: assets/src/editor/access-panel.tsx:134
+#: assets/src/editor/access-panel.tsx:136
 #: assets/src/editor/edit.tsx:2696
 #: src/Integrations/Elementor/PlayerWidget.php:571
 msgid "Button links to"
@@ -1447,7 +1447,7 @@ msgstr "Todas las listas"
 msgid "Every one in the list. Each shows that it is live and what it is playing, and is dialled again when it drops."
 msgstr "Todas las de la lista. Cada una muestra que está en directo y qué suena, y se vuelve a conectar si se corta."
 
-#: assets/src/editor/access-panel.tsx:65
+#: assets/src/editor/access-panel.tsx:66
 #: src/Integrations/Elementor/PlayerWidget.php:549
 msgid "Everyone"
 msgstr "Todo el mundo"
@@ -1768,7 +1768,7 @@ msgstr "Cómo se pintan la barra sobre la imagen y los subtítulos. Cada bloque 
 msgid "How the shape of each track is measured and stored."
 msgstr "Cómo se mide y se guarda la forma de cada pista."
 
-#: assets/src/editor/access-panel.tsx:103
+#: assets/src/editor/access-panel.tsx:105
 msgid "IDs"
 msgstr "ID"
 
@@ -1807,8 +1807,8 @@ msgid "Imagina Audio Player"
 msgstr "Imagina Reproductor de Audio"
 
 #: assets/src/admin/App.tsx:203
-#: src/Admin/Dashboard.php:37
-#: src/Admin/Dashboard.php:38
+#: src/Admin/Dashboard.php:39
+#: src/Admin/Dashboard.php:40
 #: src/Blocks/Patterns.php:37
 #: src/Integrations/Elementor/Integration.php:61
 msgid "Imagina Player"
@@ -1905,6 +1905,7 @@ msgid "It could not be cut: it is too short, or the file is not what its name sa
 msgstr "No se pudo cortar: es demasiado corto, o el archivo no es lo que dice su nombre."
 
 #: assets/src/admin/OtherPlayers.tsx:329
+#: assets/src/editor/exposed.tsx:87
 msgid "It could not be saved."
 msgstr "No se pudo guardar."
 
@@ -2250,7 +2251,7 @@ msgstr "ID de membresías, separados por comas."
 msgid "Membership plan IDs, separated by commas."
 msgstr "ID de planes de membresía, separados por comas."
 
-#: assets/src/editor/access-panel.tsx:114
+#: assets/src/editor/access-panel.tsx:116
 #: src/Integrations/Elementor/PlayerWidget.php:569
 msgid "Message"
 msgstr "Mensaje"
@@ -2308,7 +2309,7 @@ msgstr "Bajar"
 msgid "Move up"
 msgstr "Subir"
 
-#: src/Protection/Integration.php:108
+#: src/Protection/Integration.php:149
 msgid "Moves the file out of the public uploads folder and serves it through a signed, expiring link."
 msgstr "Saca el archivo de la carpeta pública de subidas y lo sirve con un enlace firmado que caduca."
 
@@ -2897,7 +2898,7 @@ msgid "Plays by itself, without sound, round and round, with no button over the 
 msgstr "Se reproduce solo, sin sonido, en bucle, sin botón sobre la imagen. Para una cabecera o un plano de producto."
 
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:62
+#: assets/src/editor/access-panel.tsx:63
 #: src/Integrations/Elementor/PlayerWidget.php:561
 msgid "Plays for"
 msgstr "Se reproduce para"
@@ -3006,7 +3007,15 @@ msgstr "Barra de progreso"
 msgid "Progress through courses"
 msgstr "Avance en los cursos"
 
-#: src/Protection/Integration.php:115
+#: assets/src/editor/exposed.tsx:127
+msgid "Protect the file"
+msgstr "Proteger el archivo"
+
+#: assets/src/editor/exposed.tsx:128
+msgid "Protect the files"
+msgstr "Proteger los archivos"
+
+#: src/Protection/Integration.php:156
 msgid "Protect this file"
 msgstr "Proteger este archivo"
 
@@ -3022,7 +3031,7 @@ msgstr "Archivos protegidos"
 msgid "Protection"
 msgstr "Protección"
 
-#: src/Protection/Integration.php:111
+#: src/Protection/Integration.php:152
 msgid "Protection is currently switched off in Settings → Imagina Player."
 msgstr "La protección está desactivada ahora mismo en Ajustes → Imagina Player."
 
@@ -3166,7 +3175,7 @@ msgstr "Derecha"
 msgid "Role names, separated by commas: subscriber, customer."
 msgstr "Nombres de roles, separados por comas: subscriber, customer."
 
-#: assets/src/editor/access-panel.tsx:102
+#: assets/src/editor/access-panel.tsx:104
 msgid "Roles"
 msgstr "Roles"
 
@@ -3322,7 +3331,7 @@ msgstr "Separados por comas: nombres de roles, o ID de productos, planes, membre
 msgid "Serve protected files through signed links"
 msgstr "Servir los archivos protegidos con enlaces firmados"
 
-#: src/Protection/Integration.php:121
+#: src/Protection/Integration.php:162
 msgid "Serve through a signed link"
 msgstr "Servir con un enlace firmado"
 
@@ -3335,7 +3344,7 @@ msgstr "Servido con %d."
 msgid "Server-side waveform generation is unavailable on this host."
 msgstr "La generación de ondas en el servidor no está disponible en este alojamiento."
 
-#: src/Admin/Dashboard.php:57
+#: src/Admin/Dashboard.php:59
 #: src/Render/PlayerRenderer.php:1214
 msgid "Settings"
 msgstr "Ajustes"
@@ -3917,6 +3926,13 @@ msgstr "Los iconos y el reloj de la barra, el carril de la barra de avance y la 
 msgid "The largest file a browser measures was kept between 1 and 200 MB."
 msgstr "El archivo más grande que mide un navegador se mantuvo entre 1 y 200 MB."
 
+#. translators: %d: how many files.
+#: assets/src/editor/exposed.tsx:110
+msgid "The list is closed, but %d of its files is not: WordPress lists it for anybody, with its address. Protected, it plays only in this plugin’s players and only for whom they open."
+msgid_plural "The list is closed, but %d of its files are not: WordPress lists them for anybody, with their address. Protected, they play only in this plugin’s players and only for whom they open."
+msgstr[0] "La lista está cerrada, pero %d de sus archivos no: WordPress lo lista para cualquiera, con su dirección. Protegido, solo suena en los reproductores de este plugin y solo para quien pueda abrirlos."
+msgstr[1] "La lista está cerrada, pero %d de sus archivos no: WordPress los lista para cualquiera, con su dirección. Protegidos, solo suenan en los reproductores de este plugin y solo para quien pueda abrirlos."
+
 #. translators: 1: number generated, 2: total
 #: assets/src/admin/panels.tsx:365
 msgid "The list of pending files could not be loaded."
@@ -3946,8 +3962,12 @@ msgstr "El reproductor sigue al lector cuando sale de la vista mientras suena: u
 msgid "The player holds this shape before the video loads, so the page does not jump when it arrives."
 msgstr "El reproductor mantiene esta forma antes de que cargue el vídeo, para que la página no dé un salto cuando llegue."
 
+#: assets/src/editor/exposed.tsx:104
+msgid "The player is closed, but its file is not: WordPress lists it for anybody, with its address. Protected, it plays only in this plugin’s players and only for whom they open."
+msgstr "El reproductor está cerrado, pero su archivo no: WordPress lo lista para cualquiera, con su dirección. Protegido, solo suena en los reproductores de este plugin y solo para quien pueda abrirlos."
+
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:89
+#: assets/src/editor/access-panel.tsx:90
 msgid "The plugin this rule needs is not active, so nobody but editors can play this."
 msgstr "El plugin que necesita esta regla no está activo, así que solo los editores pueden reproducirlo."
 
@@ -3996,7 +4016,7 @@ msgstr "No se puede escribir en el directorio protegido, así que ahí no se pue
 msgid "The protected media directory could not be created."
 msgstr "No se pudo crear el directorio de archivos protegidos."
 
-#: assets/src/editor/access-panel.tsx:136
+#: assets/src/editor/access-panel.tsx:138
 msgid "The sales page, say. Empty goes to the product or the course the rule names, when it names one."
 msgstr "La página de venta, por ejemplo. Vacío lleva al producto o al curso que nombra la regla, si nombra uno."
 
@@ -4243,7 +4263,7 @@ msgstr "No se pudo reproducir."
 msgid "This file is already being measured. Try again in a minute."
 msgstr "Este archivo ya se está midiendo. Inténtalo de nuevo en un minuto."
 
-#: src/Protection/Integration.php:107
+#: src/Protection/Integration.php:148
 msgid "This file is stored outside the public uploads folder and is served through a signed, expiring link."
 msgstr "Este archivo se guarda fuera de la carpeta pública de subidas y se sirve con un enlace firmado que caduca."
 
@@ -4315,6 +4335,10 @@ msgstr "Este servidor lee .htaccess, y el plugin escribe las reglas de denegaci�
 #: src/Protection/SelfCheck.php:170
 msgid "This site could not make a request to itself, so the check could not run. That is a host restriction on loopback requests, not a sign that protection has failed — but it does mean this cannot be confirmed from here."
 msgstr "Este sitio no pudo hacerse una petición a sí mismo, así que la comprobación no se pudo hacer. Es una restricción del alojamiento sobre las peticiones a uno mismo, no una señal de que la protección haya fallado, pero sí significa que esto no se puede confirmar desde aquí."
+
+#: src/Admin/Dashboard.php:77
+msgid "This site has protected files: switched off, they do not play, and on some servers whoever knows their address can open them."
+msgstr "Este sitio tiene archivos protegidos: si lo desactivas no suenan, y en algunos servidores quien conozca su dirección puede abrirlos."
 
 #: assets/src/admin/panels.tsx:684
 msgid "This stops the file URL being copied, shared or hotlinked, and can require a login or a membership check. It cannot stop someone who is allowed to listen from recording what they hear — nothing short of DRM can."
@@ -4767,7 +4791,7 @@ msgstr "Lo que muestra un reproductor cuando dejas el título o el artista vací
 msgid "What appears on the bar over the video, and how long it stays. On a phone the bar keeps play, the time, sound, subtitles, the gear and full screen, and offers the rest in the gear."
 msgstr "Qué aparece en la barra sobre el vídeo y cuánto tiempo se queda. En un móvil la barra conserva reproducir, el tiempo, el sonido, los subtítulos, el engranaje y la pantalla completa, y ofrece el resto en el engranaje."
 
-#: assets/src/editor/access-panel.tsx:116
+#: assets/src/editor/access-panel.tsx:118
 msgid "What everybody else sees where the player would be. Empty says it in a sentence that suits the rule."
 msgstr "Lo que ven los demás donde estaría el reproductor. Vacío lo dice con una frase adecuada a la regla."
 
@@ -4850,6 +4874,10 @@ msgstr "Dónde se archiva la dirección en Contactos."
 msgid "Where the field is empty, visitors see nothing — unless the block is also given a file of its own."
 msgstr "Donde el campo esté vacío, los visitantes no ven nada, salvo que el bloque tenga además un archivo propio."
 
+#: src/Protection/Integration.php:68
+msgid "Whether the file is protected by Imagina Player."
+msgstr "Si el archivo está protegido por Imagina Player."
+
 #: assets/src/editor/edit.tsx:1776
 msgid "Which controls this player shows. Left on Site, each one follows the video settings for the whole site, and says what those are."
 msgstr "Qué controles muestra este reproductor. En «Sitio», cada uno sigue los ajustes de vídeo de todo el sitio y dice cuáles son."
@@ -4867,7 +4895,7 @@ msgstr "El que se lea mejor sobre la barra de controles, negro o blanco."
 msgid "While the video plays and nobody moves. Empty uses the site setting (%s s); zero keeps them up."
 msgstr "Mientras el vídeo se reproduce y nadie se mueve. Vacío usa el ajuste del sitio (%s s); cero los mantiene visibles."
 
-#: assets/src/editor/access-panel.tsx:57
+#: assets/src/editor/access-panel.tsx:58
 #: src/Integrations/Elementor/PlayerWidget.php:546
 msgid "Who can play it"
 msgstr "Quién puede reproducirlo"
@@ -4887,10 +4915,10 @@ msgstr "Quién seguía viendo"
 
 #. translators: %s: the rule's name.
 #: src/Integrations/Elementor/PlayerWidget.php:565
-msgid "Whoever can edit the page always sees the player. Everybody else who may not play it gets no part of the file: no address, no subtitles, no download."
-msgstr "Quien puede editar la página siempre ve el reproductor. Los demás que no pueden reproducirlo no reciben nada del archivo: ni dirección, ni subtítulos, ni descarga."
+msgid "Whoever can edit the page always sees the player. Everybody else who may not play it gets no part of the file: no address, no subtitles, no download. WordPress still lists the file itself: to close it as well, protect it in the media library."
+msgstr "Quien puede editar la página ve siempre el reproductor. Los demás que no puedan reproducirlo no reciben nada del archivo: ni dirección, ni subtítulos, ni descarga. WordPress sigue listando el archivo: para cerrarlo también, protégelo en la biblioteca de medios."
 
-#: assets/src/editor/access-panel.tsx:154
+#: assets/src/editor/access-panel.tsx:156
 msgid "Whoever can edit this post always sees the player, so this preview shows it playing. Visitors who may not play it get no part of the file in the page: no address, no subtitles, no download."
 msgstr "Quien puede editar esta entrada siempre ve el reproductor, por eso esta vista previa lo muestra. Los visitantes que no pueden reproducirlo no reciben nada del archivo en la página: ni dirección, ni subtítulos, ni descarga."
 
@@ -4960,6 +4988,10 @@ msgstr "X-Accel-Redirect (nginx)"
 #: assets/src/admin/panels.tsx:798
 msgid "X-Sendfile (Apache/LiteSpeed)"
 msgstr "X-Sendfile (Apache/LiteSpeed)"
+
+#: src/Protection/Integration.php:56
+msgid "You are not allowed to do that."
+msgstr "No tienes permiso para hacer eso."
 
 #: assets/src/admin/panels.tsx:1614
 msgid "YouTube and Vimeo"

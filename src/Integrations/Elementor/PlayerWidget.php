@@ -562,7 +562,7 @@ abstract class PlayerWidget extends Widget_Base {
 				'type'        => Controls_Manager::SELECT,
 				'default'     => '',
 				'options'     => $rules,
-				'description' => __( 'Whoever can edit the page always sees the player. Everybody else who may not play it gets no part of the file: no address, no subtitles, no download.', 'imagina-player' ),
+				'description' => __( 'Whoever can edit the page always sees the player. Everybody else who may not play it gets no part of the file: no address, no subtitles, no download. WordPress still lists the file itself: to close it as well, protect it in the media library.', 'imagina-player' ),
 			)
 		);
 		$this->add_control( 'access_ids', array( 'label' => __( 'Roles or IDs', 'imagina-player' ), 'type' => Controls_Manager::TEXT, 'description' => __( 'Separated by commas: role names, or product, plan, membership or course IDs.', 'imagina-player' ), 'condition' => array( 'access_rule!' => array( '', 'logged_in' ) ) ) );

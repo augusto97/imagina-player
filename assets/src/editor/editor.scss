@@ -509,3 +509,12 @@
 		margin: 0;
 	}
 }
+
+/* The fields of the same panel follow it. */
+.imgp-editor__exposed.components-notice {
+	margin: 0 0 16px;
+
+	p {
+		margin: 0 0 12px;
+	}
+}

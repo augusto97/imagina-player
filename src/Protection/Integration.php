@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace ImaginaPlayer\Protection;
 
+use WP_Error;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,11 +26,51 @@ final class Integration {
 		add_filter( 'attachment_fields_to_edit', array( $this, 'add_field' ), 10, 2 );
 		add_filter( 'attachment_fields_to_save', array( $this, 'save_field' ), 10, 2 );
 
+		add_action( 'rest_api_init', array( $this, 'register_field' ) );
+
 		// A file's subtitles go in and out with it.
 		add_action( 'add_attachment', array( $this, 'keep_subtitles' ) );
 		add_action( 'rest_after_insert_attachment', array( $this, 'attach_subtitles' ), 10, 2 );
 		add_action( 'imagina_player_media_protected', static fn( $id ) => array_map( array( Vault::class, 'protect' ), Vault::subtitles( (int) $id ) ) );
 		add_action( 'imagina_player_media_unprotected', static fn( $id ) => array_map( array( Vault::class, 'unprotect' ), Vault::subtitles( (int) $id ) ) );
+	}
+
+	/**
+	 * Whether a file is protected, for the editor to say it and to change it.
+	 *
+	 * Only in the `edit` context: which files a site protects is nobody
+	 * else's business.
+	 */
+	public function register_field(): void {
+		register_rest_field(
+			'attachment',
+			'imagina_protected',
+			array(
+				'get_callback'    => static function ( $media ): ?bool {
+					$id = (int) ( $media['id'] ?? 0 );
+
+					return Vault::is_eligible( $id ) && current_user_can( 'edit_post', $id ) ? Vault::is_protected( $id ) : null;
+				},
+				'update_callback' => static function ( $wanted, $post ) {
+					if ( ! current_user_can( 'edit_post', (int) $post->ID ) ) {
+						return new WP_Error( 'rest_forbidden', __( 'You are not allowed to do that.', 'imagina-player' ), array( 'status' => 403 ) );
+					}
+
+					$done = $wanted ? Vault::protect( (int) $post->ID ) : Vault::unprotect( (int) $post->ID );
+
+					if ( is_wp_error( $done ) ) {
+						$done->add_data( array( 'status' => 409 ) );
+					}
+
+					return $done;
+				},
+				'schema'          => array(
+					'description' => __( 'Whether the file is protected by Imagina Player.', 'imagina-player' ),
+					'type'        => array( 'boolean', 'null' ),
+					'context'     => array( 'edit' ),
+				),
+			)
+		);
 	}
 
 	/** Subtitles just written for a protected file are protected with it. */

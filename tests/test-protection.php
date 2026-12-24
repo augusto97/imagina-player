@@ -243,6 +243,32 @@ check( 'and its subtitles come out with it', file_exists( $uploads . '/2026/08/p
 update_option( Vault::OPTION, $name );
 $forget();
 
+// --- Said and changed from the editor -----------------------------------------
+
+( new ImaginaPlayer\Protection\Integration() )->register_field();
+$field = $GLOBALS['stub_rest_fields']['attachment']['imagina_protected'];
+$reads = static fn( int $id ) => $field['get_callback']( array( 'id' => $id ) );
+$post  = (object) array( 'ID' => 11 );
+
+check( 'only who edits is told which files are protected', array( 'edit' ) === $field['schema']['context'] );
+check( 'one that is not says so', false === $reads( 11 ) );
+check( 'subtitles and pictures are not asked about', null === $reads( 13 ) );
+
+$GLOBALS['stub_caps'] = array( 'read' );
+check( 'nor is it told to who cannot edit the file, or changed by them', null === $reads( 11 ) && is_wp_error( $field['update_callback']( true, $post ) ) && ! Vault::is_protected( 11 ) );
+unset( $GLOBALS['stub_caps'] );
+
+$field['update_callback']( true, $post );
+$resolve( 11 );
+check( 'the button protects it', true === $reads( 11 ) && ! file_exists( $uploads . '/2026/08/pista.mp3' ) );
+
+$row = ( new ImaginaPlayer\Admin\Dashboard() )->row_meta( array( 'v' ), 'otro/otro.php' );
+check( 'the plugins screen says nothing beside another plugin', array( 'v' ) === $row );
+
+$field['update_callback']( false, $post );
+$resolve( 11 );
+check( 'and it can come out again', false === $reads( 11 ) && file_exists( $uploads . '/2026/08/pista.mp3' ) );
+
 // Images keep their generated sizes next to them; moving one would strand them.
 $GLOBALS['stub_posts'][12] = array( 'type' => 'attachment', 'mime' => 'image/jpeg', 'file' => '' );
 $image_result              = Vault::protect( 12 );

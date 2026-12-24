@@ -2,7 +2,7 @@
 # This file is distributed under the same licence as the Imagina Player plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Imagina Player 1.65.0\n"
+"Project-Id-Version: Imagina Player 1.65.1\n"
 "Report-Msgid-Bugs-To: https://github.com/augusto97/imagina-player\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -181,7 +181,7 @@ msgid "%s still watching"
 msgstr ""
 
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:75
+#: assets/src/editor/access-panel.tsx:76
 #: src/Integrations/Elementor/PlayerWidget.php:555
 msgid "%s — not active"
 msgstr ""
@@ -808,14 +808,14 @@ msgstr ""
 msgid "Button background"
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:126
+#: assets/src/editor/access-panel.tsx:128
 #: assets/src/editor/edit.tsx:2614
 #: src/Integrations/Elementor/PlayerWidget.php:430
 #: src/Integrations/Elementor/PlayerWidget.php:570
 msgid "Button label"
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:134
+#: assets/src/editor/access-panel.tsx:136
 #: assets/src/editor/edit.tsx:2696
 #: src/Integrations/Elementor/PlayerWidget.php:571
 msgid "Button links to"
@@ -1442,7 +1442,7 @@ msgstr ""
 msgid "Every one in the list. Each shows that it is live and what it is playing, and is dialled again when it drops."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:65
+#: assets/src/editor/access-panel.tsx:66
 #: src/Integrations/Elementor/PlayerWidget.php:549
 msgid "Everyone"
 msgstr ""
@@ -1763,7 +1763,7 @@ msgstr ""
 msgid "How the shape of each track is measured and stored."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:103
+#: assets/src/editor/access-panel.tsx:105
 msgid "IDs"
 msgstr ""
 
@@ -1802,8 +1802,8 @@ msgid "Imagina Audio Player"
 msgstr ""
 
 #: assets/src/admin/App.tsx:203
-#: src/Admin/Dashboard.php:37
-#: src/Admin/Dashboard.php:38
+#: src/Admin/Dashboard.php:39
+#: src/Admin/Dashboard.php:40
 #: src/Blocks/Patterns.php:37
 #: src/Integrations/Elementor/Integration.php:61
 msgid "Imagina Player"
@@ -1900,6 +1900,7 @@ msgid "It could not be cut: it is too short, or the file is not what its name sa
 msgstr ""
 
 #: assets/src/admin/OtherPlayers.tsx:329
+#: assets/src/editor/exposed.tsx:87
 msgid "It could not be saved."
 msgstr ""
 
@@ -2245,7 +2246,7 @@ msgstr ""
 msgid "Membership plan IDs, separated by commas."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:114
+#: assets/src/editor/access-panel.tsx:116
 #: src/Integrations/Elementor/PlayerWidget.php:569
 msgid "Message"
 msgstr ""
@@ -2303,7 +2304,7 @@ msgstr ""
 msgid "Move up"
 msgstr ""
 
-#: src/Protection/Integration.php:108
+#: src/Protection/Integration.php:149
 msgid "Moves the file out of the public uploads folder and serves it through a signed, expiring link."
 msgstr ""
 
@@ -2892,7 +2893,7 @@ msgid "Plays by itself, without sound, round and round, with no button over the 
 msgstr ""
 
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:62
+#: assets/src/editor/access-panel.tsx:63
 #: src/Integrations/Elementor/PlayerWidget.php:561
 msgid "Plays for"
 msgstr ""
@@ -3001,7 +3002,15 @@ msgstr ""
 msgid "Progress through courses"
 msgstr ""
 
-#: src/Protection/Integration.php:115
+#: assets/src/editor/exposed.tsx:127
+msgid "Protect the file"
+msgstr ""
+
+#: assets/src/editor/exposed.tsx:128
+msgid "Protect the files"
+msgstr ""
+
+#: src/Protection/Integration.php:156
 msgid "Protect this file"
 msgstr ""
 
@@ -3017,7 +3026,7 @@ msgstr ""
 msgid "Protection"
 msgstr ""
 
-#: src/Protection/Integration.php:111
+#: src/Protection/Integration.php:152
 msgid "Protection is currently switched off in Settings → Imagina Player."
 msgstr ""
 
@@ -3161,7 +3170,7 @@ msgstr ""
 msgid "Role names, separated by commas: subscriber, customer."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:102
+#: assets/src/editor/access-panel.tsx:104
 msgid "Roles"
 msgstr ""
 
@@ -3317,7 +3326,7 @@ msgstr ""
 msgid "Serve protected files through signed links"
 msgstr ""
 
-#: src/Protection/Integration.php:121
+#: src/Protection/Integration.php:162
 msgid "Serve through a signed link"
 msgstr ""
 
@@ -3330,7 +3339,7 @@ msgstr ""
 msgid "Server-side waveform generation is unavailable on this host."
 msgstr ""
 
-#: src/Admin/Dashboard.php:57
+#: src/Admin/Dashboard.php:59
 #: src/Render/PlayerRenderer.php:1214
 msgid "Settings"
 msgstr ""
@@ -3912,6 +3921,13 @@ msgstr ""
 msgid "The largest file a browser measures was kept between 1 and 200 MB."
 msgstr ""
 
+#. translators: %d: how many files.
+#: assets/src/editor/exposed.tsx:110
+msgid "The list is closed, but %d of its files is not: WordPress lists it for anybody, with its address. Protected, it plays only in this plugin’s players and only for whom they open."
+msgid_plural "The list is closed, but %d of its files are not: WordPress lists them for anybody, with their address. Protected, they play only in this plugin’s players and only for whom they open."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: 1: number generated, 2: total
 #: assets/src/admin/panels.tsx:365
 msgid "The list of pending files could not be loaded."
@@ -3941,8 +3957,12 @@ msgstr ""
 msgid "The player holds this shape before the video loads, so the page does not jump when it arrives."
 msgstr ""
 
+#: assets/src/editor/exposed.tsx:104
+msgid "The player is closed, but its file is not: WordPress lists it for anybody, with its address. Protected, it plays only in this plugin’s players and only for whom they open."
+msgstr ""
+
 #. translators: %s: the rule's name.
-#: assets/src/editor/access-panel.tsx:89
+#: assets/src/editor/access-panel.tsx:90
 msgid "The plugin this rule needs is not active, so nobody but editors can play this."
 msgstr ""
 
@@ -3991,7 +4011,7 @@ msgstr ""
 msgid "The protected media directory could not be created."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:136
+#: assets/src/editor/access-panel.tsx:138
 msgid "The sales page, say. Empty goes to the product or the course the rule names, when it names one."
 msgstr ""
 
@@ -4238,7 +4258,7 @@ msgstr ""
 msgid "This file is already being measured. Try again in a minute."
 msgstr ""
 
-#: src/Protection/Integration.php:107
+#: src/Protection/Integration.php:148
 msgid "This file is stored outside the public uploads folder and is served through a signed, expiring link."
 msgstr ""
 
@@ -4309,6 +4329,10 @@ msgstr ""
 
 #: src/Protection/SelfCheck.php:170
 msgid "This site could not make a request to itself, so the check could not run. That is a host restriction on loopback requests, not a sign that protection has failed — but it does mean this cannot be confirmed from here."
+msgstr ""
+
+#: src/Admin/Dashboard.php:77
+msgid "This site has protected files: switched off, they do not play, and on some servers whoever knows their address can open them."
 msgstr ""
 
 #: assets/src/admin/panels.tsx:684
@@ -4762,7 +4786,7 @@ msgstr ""
 msgid "What appears on the bar over the video, and how long it stays. On a phone the bar keeps play, the time, sound, subtitles, the gear and full screen, and offers the rest in the gear."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:116
+#: assets/src/editor/access-panel.tsx:118
 msgid "What everybody else sees where the player would be. Empty says it in a sentence that suits the rule."
 msgstr ""
 
@@ -4845,6 +4869,10 @@ msgstr ""
 msgid "Where the field is empty, visitors see nothing — unless the block is also given a file of its own."
 msgstr ""
 
+#: src/Protection/Integration.php:68
+msgid "Whether the file is protected by Imagina Player."
+msgstr ""
+
 #: assets/src/editor/edit.tsx:1776
 msgid "Which controls this player shows. Left on Site, each one follows the video settings for the whole site, and says what those are."
 msgstr ""
@@ -4862,7 +4890,7 @@ msgstr ""
 msgid "While the video plays and nobody moves. Empty uses the site setting (%s s); zero keeps them up."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:57
+#: assets/src/editor/access-panel.tsx:58
 #: src/Integrations/Elementor/PlayerWidget.php:546
 msgid "Who can play it"
 msgstr ""
@@ -4882,10 +4910,10 @@ msgstr ""
 
 #. translators: %s: the rule's name.
 #: src/Integrations/Elementor/PlayerWidget.php:565
-msgid "Whoever can edit the page always sees the player. Everybody else who may not play it gets no part of the file: no address, no subtitles, no download."
+msgid "Whoever can edit the page always sees the player. Everybody else who may not play it gets no part of the file: no address, no subtitles, no download. WordPress still lists the file itself: to close it as well, protect it in the media library."
 msgstr ""
 
-#: assets/src/editor/access-panel.tsx:154
+#: assets/src/editor/access-panel.tsx:156
 msgid "Whoever can edit this post always sees the player, so this preview shows it playing. Visitors who may not play it get no part of the file in the page: no address, no subtitles, no download."
 msgstr ""
 
@@ -4954,6 +4982,10 @@ msgstr ""
 
 #: assets/src/admin/panels.tsx:798
 msgid "X-Sendfile (Apache/LiteSpeed)"
+msgstr ""
+
+#: src/Protection/Integration.php:56
+msgid "You are not allowed to do that."
 msgstr ""
 
 #: assets/src/admin/panels.tsx:1614

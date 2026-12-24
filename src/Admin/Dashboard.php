@@ -15,6 +15,7 @@ declare( strict_types = 1 );
 namespace ImaginaPlayer\Admin;
 
 use ImaginaPlayer\Assets;
+use ImaginaPlayer\Protection\Vault;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,6 +31,7 @@ final class Dashboard {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( \ImaginaPlayer\FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_row_meta', array( $this, 'row_meta' ), 10, 2 );
 	}
 
 	public function register_menu(): void {
@@ -60,6 +62,22 @@ final class Dashboard {
 		array_unshift( $links, $settings );
 
 		return $links;
+	}
+
+	/**
+	 * What switching it off does to protected files, beside the link that
+	 * does it: there is nobody at their door until it is on again.
+	 *
+	 * @param array<int, string> $meta What the plugin's row says.
+	 * @param string             $file Which plugin's.
+	 * @return array<int, string>
+	 */
+	public function row_meta( $meta, $file ) {
+		if ( plugin_basename( \ImaginaPlayer\FILE ) === $file && Vault::in_use() ) {
+			$meta[] = '<strong>' . esc_html__( 'This site has protected files: switched off, they do not play, and on some servers whoever knows their address can open them.', 'imagina-player' ) . '</strong>';
+		}
+
+		return $meta;
 	}
 
 	public function render(): void {
