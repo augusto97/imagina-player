@@ -158,6 +158,9 @@ function imagina_player_uninstall_site(): void {
 		'imagina_player_vault_unwatched',
 		// Which files have been asked for a waveform.
 		'imagina_player_peaks_asked',
+		// Another plugin's players, played here.
+		'imagina_player_takeover',
+		'imagina_player_takeover_players',
 		// Which pages carry a list that fills itself.
 		'imagina_player_list_pages',
 	) as $option ) {

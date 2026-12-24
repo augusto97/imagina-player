@@ -232,6 +232,8 @@ export interface TrackChange {
 	layerKey?: string;
 	/** How this track's plays are reported, when the site counts them. */
 	stats?: StatsConfig;
+	/** One of a list of radio stations. */
+	station?: StationConfig;
 	/** Set for a video a provider serves, which is switched by name. */
 	provider?: string;
 	providerId?: string;

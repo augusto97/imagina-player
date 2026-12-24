@@ -86,6 +86,8 @@ final class Plugin {
 			'listRest'    => new Rest\ListController(),
 			'sampleRest'  => new Rest\SampleController(),
 			'lessonRest'  => new Rest\LessonController(),
+			'takeover'    => new Takeover\Takeover(),
+			'takeoverApi' => new Rest\TakeoverController(),
 			'videoData'   => new Render\VideoData(),
 			'radio'       => new Radio\Popup(),
 			'stats'       => new Stats\Stats(),

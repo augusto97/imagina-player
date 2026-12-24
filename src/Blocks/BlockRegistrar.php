@@ -144,6 +144,11 @@ final class BlockRegistrar {
 						'type'    => 'boolean',
 						'default' => false,
 					),
+					// Every one of them a radio station, live.
+					'stations'         => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 					// The lesson of a course plugin it is in, once all of it
 					// has been watched.
 					'completeLesson'   => array(
@@ -402,6 +407,8 @@ final class BlockRegistrar {
 						array_keys( \ImaginaPlayer\Playlist\Posts::types() ),
 						array_values( \ImaginaPlayer\Playlist\Posts::types() )
 					),
+					// Another plugin's shortcodes and blocks, played here.
+					'takeover'       => \ImaginaPlayer\Takeover\Takeover::answered(),
 					// Whether "Transcribe automatically" has a service to ask.
 					'transcription'  => \ImaginaPlayer\Media\Transcriber::available(),
 					'settingsUrl' => esc_url_raw( admin_url( 'admin.php?page=imagina-player' ) ),

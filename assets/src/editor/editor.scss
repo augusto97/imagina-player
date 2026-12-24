@@ -489,3 +489,23 @@
 		margin: 0;
 	}
 }
+
+/* Over another plugin's block or shortcode that is played here. */
+.imgp-takeover {
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: center;
+	margin-bottom: 8px;
+	padding: 10px 14px;
+	border-left: 3px solid var(--wp-admin-theme-color, #3858e9);
+	background: #f0f3ff;
+	color: #1e1e1e;
+	font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+	p {
+		flex: 1 1 16rem;
+		margin: 0;
+	}
+}

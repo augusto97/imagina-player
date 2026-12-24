@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.64.0
+Stable tag: 1.65.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -374,10 +374,30 @@ connection drops it reconnects by itself, at a backup address too if you give it
 one. And a button can carry the station on in a small window, so that it does not
 stop when the visitor goes to another page.
 
+For several stations, use an **Imagina Playlist** with their addresses and switch
+on **They are live radio stations**.
+
 The address has to start with https:// if your site does: browsers do not play
 one that does not. The block says so when it sees it. To know the song, your
 server tunes in for a moment, a few times a minute at most and only while somebody
 has the page open. To leave that out, switch off **Show the song that is playing**.
+
+= Can I move here from Radio Player or HTML5 Audio Player? =
+
+Yes, without touching your pages. **Imagina Player → Integrations** lists
+the players you made with either. Look at how each one will be, press **Play them
+with Imagina Player**, and switch the other plugin off: its blocks, its shortcodes
+and its Elementor widgets are played here from then on, wherever they are. Switch it
+on again and everything is as it was. When a page is next edited, a button in the
+block editor turns each one into an Imagina block, and **Copy as a block** puts one
+anywhere else.
+
+What comes along is the audio or the station, the title, the artist, the picture, the
+colours, the size and which controls there were. What does not: the drawing of each of
+their designs, which becomes this plugin's; a transcript written in them; a player
+floating on every page of the site; and files on SoundCloud or Google Drive, which
+have to be uploaded to the media library. A bar fixed at the bottom becomes the player
+that follows whoever scrolls past it once it is playing.
 
 = What shows on a locked phone while it plays? =
 
@@ -449,6 +469,20 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.65.0 =
+The players you already had, made with something else.
+
+* New: **the players of Radio Player and HTML5 Audio Player, played here**. Copy them
+  with one button in Integrations, switch that plugin off, and its blocks,
+  shortcodes and Elementor widgets go on working with your pages untouched. It can be
+  undone at any time.
+* New: in the block editor, a button turns each of them into an Imagina block.
+* New: **a list of live radio stations**. Each says that it is live and what it is
+  playing, and reconnects by itself.
+* Fixed: a player with a background colour had its controls against the edges of it.
+* Fixed: in a playlist whose first item has no artist, the artist of the others was
+  not shown.
 
 = 1.64.0 =
 A course that knows you watched the class, and the TV in the living room.

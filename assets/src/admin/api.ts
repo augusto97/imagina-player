@@ -389,3 +389,52 @@ export async function downloadStats( days: number ): Promise< void > {
 	link.remove();
 	window.setTimeout( () => URL.revokeObjectURL( url ), 1000 );
 }
+
+/** Another plugin whose players are in this site. */
+export interface OtherPlugin {
+	id: string;
+	name: string;
+	/** Running now, and drawing its own. */
+	active: boolean;
+	/** When its players were copied to be played here; 0 when they are not. */
+	since: number;
+	players: Array< {
+		id: number;
+		title: string;
+		kind: 'audio' | 'station' | 'list' | 'stations';
+		closed: boolean;
+		empty: boolean;
+		/** The same as a block of this plugin, to paste in the editor. */
+		block: string;
+	} >;
+	pages: Array< { title: string; url: string } >;
+	more: boolean;
+}
+
+export function loadTakeover(): Promise< OtherPlugin[] > {
+	return apiFetch( {
+		path: '/imagina-player/v1/takeover',
+	} ) as Promise< OtherPlugin[] >;
+}
+
+export function setTakeover(
+	source: string,
+	on: boolean
+): Promise< OtherPlugin[] > {
+	return apiFetch( {
+		path: '/imagina-player/v1/takeover',
+		method: 'POST',
+		data: { source, on },
+	} ) as Promise< OtherPlugin[] >;
+}
+
+export function previewOther(
+	source: string,
+	id: number
+): Promise< { html: string; peaks: string } > {
+	return apiFetch( {
+		path: `/imagina-player/v1/takeover/preview?source=${ encodeURIComponent(
+			source
+		) }&id=${ id }`,
+	} ) as Promise< { html: string; peaks: string } >;
+}

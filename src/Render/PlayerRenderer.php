@@ -267,7 +267,7 @@ final class PlayerRenderer {
 			$track->is_provider() && ! empty( $video_config['provider_bare'] ) ? 'imgp--bare-provider' : '',
 			$track->is_station() ? 'imgp--station is-live' : '',
 			$this->sampled ? 'imgp--sample' : '',
-			(int) $config['border_radius'] > 0 ? 'imgp--rounded-box' : '',
+			(int) $config['border_radius'] > 0 || self::needs_box( $config, $skin, $track ) ? 'imgp--rounded-box' : '',
 			$config['rounded_bars'] ? 'imgp--rounded' : '',
 			$atts['className'],
 		);
@@ -405,7 +405,7 @@ final class PlayerRenderer {
 		);
 
 		if ( $track->is_station() ) {
-			$client_config['station'] = $this->station( $track, $atts );
+			$client_config['station'] = self::station( $track, $atts );
 		}
 
 		/*
@@ -2141,8 +2141,9 @@ final class PlayerRenderer {
 	 * @param array<string, mixed> $config Effective settings.
 	 */
 	private function part_meta( Track $track, array $config ): string {
-		$show_artist = $config['show_artist'] && '' !== $track->artist;
-		$show_title  = $config['show_title'] && '' !== $track->title;
+		// In a list, a first track without one leaves its place for the next.
+		$show_artist = $config['show_artist'] && ( $this->in_list || '' !== $track->artist );
+		$show_title  = $config['show_title'] && ( $this->in_list || '' !== $track->title );
 
 		if ( ! $show_artist && ! $show_title ) {
 			return '';
@@ -2257,13 +2258,25 @@ final class PlayerRenderer {
 	}
 
 	/**
+	 * Whether a background was chosen for a skin with no room of its own
+	 * round it: the button and the waveform touched the edges of the colour.
+	 *
+	 * @param array<string, mixed> $config Effective settings.
+	 */
+	private static function needs_box( array $config, string $skin, Track $track ): bool {
+		return ! $track->is_video()
+			&& ! in_array( (string) $config['background'], array( '', 'transparent' ), true )
+			&& ! in_array( $skin, array( 'card', 'pill', 'button' ), true );
+	}
+
+	/**
 	 * What the browser is told about a station: how to ask what it is playing,
 	 * and where else it is broadcast.
 	 *
 	 * @param array<string, mixed> $atts Sanitised attributes.
 	 * @return array<string, string>
 	 */
-	private function station( Track $track, array $atts ): array {
+	public static function station( Track $track, array $atts ): array {
 		// In an editor's preview nobody is listening, and the station is not
 		// asked for the sake of a picture.
 		$ask = $atts['showSong'] && ! Stats::previewing();
@@ -2296,7 +2309,9 @@ final class PlayerRenderer {
 	 * @param array<string, mixed> $atts Sanitised attributes.
 	 */
 	private function part_popout( Track $track, array $atts ): string {
-		$url = $atts['popup'] && $track->is_station() ? Popup::url( $atts ) : '';
+		// Not in a list of stations: the window would go on with the first of
+		// them, whichever is playing here.
+		$url = $atts['popup'] && ! $this->in_list && $track->is_station() ? Popup::url( $atts ) : '';
 
 		return '' === $url ? '' : sprintf(
 			'<button type="button" class="imgp__popout" data-url="%1$s" aria-label="%2$s" title="%2$s">%3$s</button>',

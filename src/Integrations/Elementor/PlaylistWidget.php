@@ -121,6 +121,7 @@ final class PlaylistWidget extends PlayerWidget {
 			)
 		);
 
+		$this->add_control( 'stations', array( 'label' => __( 'They are live radio stations', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER, 'description' => __( 'Every one in the list. Each shows that it is live and what it is playing, and is dialled again when it drops.', 'imagina-player' ) ) );
 		$this->add_control( 'course', array( 'label' => __( 'This list is a course', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER, 'description' => __( 'Marks each lesson once watched, counts them, and carries on where the student stopped.', 'imagina-player' ) ) );
 		$this->add_control( 'course_sequential', array( 'label' => __( 'One lesson at a time', 'imagina-player' ), 'type' => Controls_Manager::SWITCHER, 'condition' => array( 'course' => 'yes' ) ) );
 		$this->lesson_control( array( 'course' => 'yes' ) );
@@ -289,6 +290,7 @@ final class PlaylistWidget extends PlayerWidget {
 			'headingLevel' => (int) ( $settings['heading_level'] ?? 3 ),
 			'layout'  => PlaylistRenderer::layout( (string) ( $settings['layout'] ?? 'list' ) ),
 			'preset'  => (string) ( $settings['preset'] ?? 'default' ),
+			'stations'         => self::switch_from( $settings, 'stations' ),
 			'course'           => self::switch_from( $settings, 'course' ),
 			'courseSequential' => self::switch_from( $settings, 'course_sequential' ),
 			'completeLesson'   => self::switch_from( $settings, 'complete_lesson' ),

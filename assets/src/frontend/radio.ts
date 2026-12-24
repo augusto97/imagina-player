@@ -453,7 +453,8 @@ export class Radio {
 		this.quiet( false );
 		this.waiting( false );
 		window.clearTimeout( this.look );
-		this.host.song = null;
+		// The next station of a list has a song of its own.
+		this.show( null );
 		this.status.remove();
 	}
 }

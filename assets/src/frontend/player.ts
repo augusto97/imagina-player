@@ -1619,6 +1619,7 @@ export class Player {
 		this.config.title = track.title;
 		this.config.artist = track.artist;
 		this.config.art = track.thumbnail || track.poster;
+		this.config.station = track.station;
 
 		// Its own name and its own grant: a waveform measured for this track
 		// is stored as this track's.
@@ -1673,6 +1674,12 @@ export class Player {
 			this.waveform?.setPeaks( decodePeaks( track.peaks ) );
 		} else if ( this.config.peaksKey ) {
 			void this.loadPeaks();
+		}
+
+		if ( track.station ) {
+			this.live = true;
+			this.root.classList.add( 'is-live' );
+			this.setupRadio();
 		}
 
 		this.render();

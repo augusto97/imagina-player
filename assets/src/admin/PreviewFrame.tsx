@@ -15,15 +15,16 @@ import {
 	FRAME_HEIGHT_SCRIPT,
 	listenForFrameHeight,
 } from '../shared/frame-height';
-import { boot, renderPreview } from './api';
+import { boot, previewOther, renderPreview } from './api';
 import type { Preset } from './types';
 
 export function PreviewFrame( {
 	preset,
 	medium = 'audio',
 	video,
+	other,
 }: {
-	preset: Preset;
+	preset?: Preset;
 	/*
 	 * Which player to draw. A preset carries the accent, the corner radius, the
 	 * button colour and a skin, and every one of those shows on a video — but
@@ -33,6 +34,8 @@ export function PreviewFrame( {
 	medium?: 'audio' | 'video';
 	/** Unsaved video settings, so the Video section can preview a change. */
 	video?: Record< string, unknown >;
+	/** One of another plugin's players instead of a preset. */
+	other?: { source: string; id: number };
 } ) {
 	const [ doc, setDoc ] = useState( '' );
 	const [ failed, setFailed ] = useState( false );
@@ -45,7 +48,10 @@ export function PreviewFrame( {
 		// Debounced: dragging a colour picker would otherwise fire a request per
 		// pixel of travel.
 		const timer = window.setTimeout( () => {
-			renderPreview( preset, medium, video )
+			( other
+				? previewOther( other.source, other.id )
+				: renderPreview( preset as Preset, medium, video )
+			)
 				.then( async ( result ) => {
 					const {
 						frontendCss,
@@ -76,7 +82,7 @@ export function PreviewFrame( {
 					setDoc(
 						`<!doctype html><html><head><meta charset="utf-8">
 						${ inlined.head }
-						<style>body { padding: 24px 0; }</style>
+						<style>body { padding: 24px ${ other ? '16px' : '0' }; }</style>
 						</head><body>${ html }
 						<script>window.imaginaPlayer = { restUrl: "${ restUrl }", assetUrl: "${
 							assetUrl ?? ''
@@ -98,7 +104,7 @@ export function PreviewFrame( {
 			window.clearTimeout( timer );
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ preset, medium, JSON.stringify( video ?? null ) ] );
+	}, [ preset, medium, JSON.stringify( [ video, other ] ) ] );
 
 	// Match the frame to its content so tall skins — and a 16:9 picture — are
 	// not cropped. The frame is sandboxed, so its document cannot be read from

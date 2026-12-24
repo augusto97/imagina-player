@@ -129,7 +129,8 @@ final class PlaylistRenderer {
 		// Each item as the player would see it: a video's poster, a provider's
 		// still, an upload's cover and length, resolved once here so the list
 		// and the runtime agree.
-		$items = array_map( array( $this, 'resolve' ), $items );
+		$stations = ! empty( $atts['stations'] );
+		$items    = array_map( fn( array $item ): array => $this->resolve( $item, $stations ), $items );
 
 		/*
 		 * What plays of each: all of it, or for somebody it is closed to, a
@@ -150,7 +151,7 @@ final class PlaylistRenderer {
 		 * stopped — on this device from the browser, on any other from the
 		 * student's account. Optionally one lesson at a time.
 		 */
-		$course     = ! $locked && ! empty( $atts['course'] );
+		$course     = ! $locked && ! $stations && ! empty( $atts['course'] );
 		$course_key = CourseProgress::key( (string) ( $atts['courseKey'] ?? '' ) );
 		$course_key = '' === $course_key ? self::stable_key( $items ) : $course_key;
 		$sequential = $course && ! empty( $atts['courseSequential'] );
@@ -193,6 +194,7 @@ final class PlaylistRenderer {
 				'tracks'       => $first['tracks'],
 				'chapters'     => $first['chapters'],
 				'preset'       => (string) ( $atts['preset'] ?? Settings::DEFAULT_PRESET ),
+				'station'      => $first['station'],
 			)
 			// A course remembers where each lesson stopped, whatever its
 			// preset says.
@@ -420,6 +422,10 @@ final class PlaylistRenderer {
 			'protectedId' => Vault::is_protected( $item['id'] ) ? $item['id'] : 0,
 		);
 
+		if ( $item['station'] ) {
+			$track['station'] = (object) $item['live'];
+		}
+
 		if ( '' !== $key && '' === $peaks ) {
 			$track['peaksToken'] = PlayerRenderer::peaks_token( $key );
 		}
@@ -486,9 +492,10 @@ final class PlaylistRenderer {
 	 * @param array<string, mixed> $item Sanitised item.
 	 * @return array<string, mixed>
 	 */
-	private function resolve( array $item ): array {
+	private function resolve( array $item, bool $station = false ): array {
 		$track = Track::from_attributes(
 			array(
+				'station'      => $station,
 				'src'          => $item['src'],
 				'attachmentId' => $item['id'],
 				'title'        => $item['title'],
@@ -512,6 +519,8 @@ final class PlaylistRenderer {
 				'artist'       => $track->artist,
 				'video'        => $track->is_video(),
 				'stream'       => $track->is_stream(),
+				'station'      => $track->is_station(),
+				'live'         => $track->is_station() ? PlayerRenderer::station( $track, array( 'showSong' => true, 'backup' => '' ) ) : array(),
 				'poster'       => $track->poster,
 				'provider'     => $track->is_provider() && null !== $track->provider ? $track->provider->name : '',
 				'providerId'   => null !== $track->provider ? $track->provider->id : '',

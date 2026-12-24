@@ -111,6 +111,11 @@ abstract class Widget_Base {
 		return null === $key ? $this->settings : ( $this->settings[ $key ] ?? null );
 	}
 
+	/** What was saved, as it was saved. */
+	public function get_data( $key = null ) {
+		return 'settings' === $key ? $this->settings : array( 'settings' => $this->settings );
+	}
+
 	/** Elementor's own id for the element, fixed when it is added to a page. */
 	public function get_id() {
 		return '3f9a2c1';
@@ -147,6 +152,11 @@ class Widgets_Manager {
 
 	public function register( Widget_Base $widget ): void {
 		$this->registered[ (string) $widget->get_name() ] = $widget;
+	}
+
+	/** All of them, or one by its name, or null. */
+	public function get_widget_types( $name = null ) {
+		return null === $name ? $this->registered : ( $this->registered[ $name ] ?? null );
 	}
 }
 

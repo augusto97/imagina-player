@@ -2,6 +2,7 @@ import { registerBlockType } from '@wordpress/blocks';
 
 import { Edit } from './edit';
 import { PlaylistEdit } from './playlist';
+import './takeover';
 import './editor.scss';
 
 /**

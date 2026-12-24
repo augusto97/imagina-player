@@ -13,6 +13,7 @@ import {
 } from './panels';
 import { IntegrationsPanel } from './IntegrationsPanel';
 import { LeadsPanel } from './LeadsPanel';
+import { OtherPlayers } from './OtherPlayers';
 import { PresetsPanel } from './PresetsPanel';
 import { StatsPanel } from './StatsPanel';
 import type { Preset, SettingsPayload } from './types';
@@ -296,16 +297,19 @@ export function App() {
 						<LeadsPanel settings={ settings } onChange={ patch } />
 					) }
 					{ 'integrations' === section && (
-						<IntegrationsPanel
-							data={ connections }
-							onLoad={ setConnections }
-							onChange={ ( changed ) => {
-								setConnections( changed );
-								setConnectionsDirty( true );
-								setMessage( '' );
-							} }
-							save={ save }
-						/>
+						<>
+							<OtherPlayers />
+							<IntegrationsPanel
+								data={ connections }
+								onLoad={ setConnections }
+								onChange={ ( changed ) => {
+									setConnections( changed );
+									setConnectionsDirty( true );
+									setMessage( '' );
+								} }
+								save={ save }
+							/>
+						</>
 					) }
 					{ 'advanced' === section && (
 						<AdvancedPanel
