@@ -56,6 +56,10 @@ do
 	cp -R "$root/$item" "$target/$( dirname "$item" )/"
 done
 
+# The browser tests work in hidden folders under build/, which git ignores and
+# the copy above does not: what one of them left went out in seven releases.
+find "$target" -mindepth 1 -name '.*' -prune -exec rm -rf {} +
+
 # Source maps are for debugging the build, not for shipping.
 find "$target" -name '*.map' -delete
 
@@ -72,5 +76,10 @@ rm -f "$archive"
 ( cd "$staging" && zip -qr "$archive" "$slug" -x '*.DS_Store' )
 
 rm -rf "$staging"
+
+if unzip -l "$archive" | grep -q '/\.'; then
+	echo "The archive carries hidden files." >&2
+	exit 1
+fi
 
 echo "Wrote $archive ($( du -h "$archive" | cut -f1 ))"
