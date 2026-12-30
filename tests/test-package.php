@@ -68,6 +68,13 @@ check(
 );
 
 check(
+	'and the one for Latin America, for PHP and for the two screens',
+	is_readable( $plugin . 'languages/imagina-player-es_419.mo' )
+		&& is_readable( $plugin . 'languages/imagina-player-es_419-' . md5( 'build/editor.js' ) . '.json' )
+		&& is_readable( $plugin . 'languages/imagina-player-es_419-' . md5( 'build/admin.js' ) . '.json' )
+);
+
+check(
 	'and the template a new language starts from',
 	is_readable( $plugin . 'languages/imagina-player.pot' )
 );

@@ -5,7 +5,7 @@ solo reproductor, con la marca del sitio, para todo lo que suena o se ve en él.
 
 ![Un episodio con su forma de onda y sus capítulos](docs/preview.png)
 
-Versión actual: **1.66.0**. Necesita WordPress 6.5 y PHP 8.0, o más nuevos;
+Versión actual: **1.67.0**. Necesita WordPress 6.5 y PHP 8.0, o más nuevos;
 probado hasta WordPress 7.2. La lista completa de funciones, las preguntas
 frecuentes y los cambios de cada versión están en [`readme.txt`](readme.txt),
 que es el documento que manda.
@@ -79,7 +79,7 @@ de `wp-content/plugins/` el plugin funciona sin compilar nada.
 | `assets/src/` | TypeScript y estilos: sitio, editor, panel y Elementor |
 | `blocks/` | Los tres bloques |
 | `build/` | Lo compilado |
-| `languages/` | Plantilla y traducción al español (`es_ES`) |
+| `languages/` | Plantilla y dos españoles: el de España (`es_ES`) y el de América (`es_419`) |
 | `tests/` | Pruebas |
 
 ### Publicar una versión
@@ -100,13 +100,18 @@ No hace falta `gettext`: las tres herramientas están en `bin/`.
 php bin/make-pot.php                                     # extrae las cadenas del código
 php bin/merge-po.php languages/imagina-player-es_ES.po   # trae las nuevas al .po
 #   … rellena los msgstr vacíos …
+php bin/make-es-419.php                                  # saca de él el español de América
 php bin/make-mo.php languages/imagina-player-es_ES.po    # compila el .mo y los .json
+php bin/make-mo.php languages/imagina-player-es_419.po
 ```
 
 Para un idioma nuevo, copia `languages/imagina-player.pot` a
 `languages/imagina-player-<locale>.po`, ajusta `Language:` y `Plural-Forms:` en
-la cabecera, traduce y compílalo igual. Hoy solo viene `es_ES`: un sitio en
-español de otro país ve el plugin en inglés.
+la cabecera, traduce y compílalo igual.
+
+`es_419` no se edita a mano: sale de `es_ES` cambiando las palabras de la lista de
+`bin/make-es-419.php`. Lo reciben todos los países de habla hispana menos España
+(`src/Support/Translations.php`).
 
 ## Documentación
 

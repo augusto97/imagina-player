@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.66.0
+Stable tag: 1.67.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,8 +35,9 @@ plays.
 
 **Video, including YouTube and Vimeo.** Paste the address of a video and it plays
 in this player, with your own controls, your own colours and your own calls to
-action rather than the provider's chrome. Nothing is requested from them until a
-visitor presses play, so a video nobody watches costs the page nothing.
+action rather than the provider's chrome. Their player is not loaded until a
+visitor presses play. Give the video a cover image of your own and nothing at all
+is requested from them before that.
 
 **One block, every product's own file.** A block can take its file from a
 custom field of the post it is shown on — an ACF or JetEngine field, or plain
@@ -153,9 +154,15 @@ is one behind a rule. If your SEO plugin already does this, turn it off in
 
 Yes. Paste the address into the Video block. It plays inside this player with your
 own controls and your own calls to action, and the provider's still image is used
-as the poster. Nothing is loaded from YouTube or Vimeo until a visitor presses
-play — until then the page holds a picture, so there is no third-party request and
-no cookie for a visitor who never watches.
+as the poster. Their player is not loaded until a visitor presses play: until then
+the page holds only a picture.
+
+= Is anything requested from YouTube or Vimeo before play? =
+
+Only the picture, and only when you have not chosen one. The still image comes
+from their servers (`i.ytimg.com` for YouTube), so the visitor's browser asks them
+for that one file. Choose a cover image of your own in the block and nothing at
+all is requested from them until play. The same goes for each video of a list.
 
 A video hosted by them is not a file on your site, so the download protection does
 not apply to it. Their subtitles are drawn inside their frame, in their style, but
@@ -188,6 +195,12 @@ the skin, every control as a three-way choice, subtitles, chapters and calls to
 action. Text fields accept Elementor's dynamic tags. The widgets are rendered
 by the same code as the blocks, so a player on an Elementor page is the same
 player, and the front end loads the same small bundle. Elementor 3.5 or newer.
+
+= Which languages does it come in? =
+
+English and Spanish. Sites in Spain get the Spanish of Spain; every other Spanish —
+Colombia, Mexico, Argentina and the rest — gets the one of Latin America. A
+translation of your own in `wp-content/languages/plugins` is used before either.
 
 = Does it need ffmpeg? =
 
@@ -471,6 +484,17 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.67.0 =
+* New: **Spanish for Latin America**. WordPress looks for one file per country and the
+  plugin only had the one for Spain, so a site in Colombia, Mexico or Argentina saw it
+  in English. Every Spanish other than Spain's now gets a translation in its own words:
+  “video”, “celular”, “en vivo”, “agregar”. A translation the site keeps in
+  `wp-content/languages/plugins` still comes first.
+* Fixed: the readme, the settings and the block said that nothing was requested from
+  YouTube or Vimeo before play. Their player is not, but the picture shown until then
+  comes from them unless you choose a cover image of your own. They say so now.
+* Fixed: in Spanish, some texts named settings by another name than the one on screen.
 
 = 1.66.0 =
 * Changed: how everything added since 1.58 looks, gone over one by one on a desktop

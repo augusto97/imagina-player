@@ -92,6 +92,7 @@ final class Plugin {
 			'radio'       => new Radio\Popup(),
 			'stats'       => new Stats\Stats(),
 			'updates'     => new Support\Updates(),
+			'spanish'     => new Support\Translations(),
 			'shortcodes'  => new PlayerShortcode(),
 			'playlists'   => new Shortcodes\PlaylistShortcode(),
 			'timestamps'  => new TimeShortcode(),

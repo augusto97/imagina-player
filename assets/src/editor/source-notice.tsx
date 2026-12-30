@@ -52,7 +52,7 @@ export function SourceStatus( { src }: Pick< Props, 'src' > ) {
 			</p>
 			<p className="imgp-editor__hint">
 				{ __(
-					'It plays here with your own controls. Nothing is requested from them until a visitor presses play, and because the file is not on your site the download protection does not cover it.',
+					'It plays here with your own controls. Their player is not loaded until a visitor presses play. The picture shown before that comes from them too, unless you choose a cover image of your own. The file is not on your site, so the download protection does not cover it.',
 					'imagina-player'
 				) }
 			</p>

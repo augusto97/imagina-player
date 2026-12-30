@@ -1651,7 +1651,7 @@ export function VideoPanel( { settings, onChange }: PanelProps ) {
 
 				<Notice tone="info">
 					{ __(
-						'Nothing is requested from YouTube or Vimeo until somebody presses play — the page shows their still image until then, so a video nobody watches costs your visitors nothing. These videos are not files on your site, so the protection above does not apply to them.',
+						'The YouTube or Vimeo player is not loaded until somebody presses play, so a video nobody watches costs your visitors next to nothing. The picture shown before that comes from YouTube or Vimeo too, unless you choose a cover image of your own: then nothing at all is requested from them until play. These videos are not files on your site, so the protection above does not apply to them.',
 						'imagina-player'
 					) }
 				</Notice>

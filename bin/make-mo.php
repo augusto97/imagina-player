@@ -217,7 +217,7 @@ printf( "Wrote %s with %d translations\n", basename( (string) $target ), $count 
 $root   = dirname( __DIR__ );
 $locale = '';
 
-if ( preg_match( '/-([a-zA-Z_]+)\.po$/', $source, $m ) ) {
+if ( preg_match( '/-([a-zA-Z0-9_]+)\.po$/', $source, $m ) ) {
 	$locale = $m[1];
 }
 

@@ -474,7 +474,7 @@ msgstr "Dirección del feed del pódcast, o del canal o la lista de YouTube"
 
 #: assets/src/admin/LeadsPanel.tsx:250
 msgid "Addresses given through an email gate on a player. Grouped by the list name set on each one."
-msgstr "Direcciones dadas a través de una puerta de correo en un reproductor. Agrupadas por el nombre de lista de cada una."
+msgstr "Direcciones dadas en una captura de correo de un reproductor. Agrupadas por el nombre de lista de cada una."
 
 #: assets/src/admin/panels.tsx:760
 msgid "Adds a barrier to forwarding, but a listener moving from Wi-Fi to mobile needs a fresh link."
@@ -544,7 +544,7 @@ msgstr "Cualquiera con sesión iniciada"
 
 #: src/Protection/SelfCheck.php:82
 msgid "Anyone who can open a page with the player can play the file. Links expire and cannot be shared for long, but nothing limits playback to members: give the player a rule under “Who can play it”, which its links obey too, turn on “Require a logged-in user”, or decide it per visitor with the imagina_player_can_stream filter."
-msgstr "Cualquiera que pueda abrir una página con el reproductor puede reproducir el archivo. Los enlaces caducan y no se pueden compartir por mucho tiempo, pero nada limita la reproducción a los miembros: ponle al reproductor una regla en «Quién puede reproducirlo», que sus enlaces también cumplen, activa «Exigir usuario conectado» o decídelo por visitante con el filtro imagina_player_can_stream."
+msgstr "Cualquiera que pueda abrir una página con el reproductor puede reproducir el archivo. Los enlaces caducan y no se pueden compartir por mucho tiempo, pero nada limita la reproducción a los miembros: ponle al reproductor una regla en «Quién puede reproducirlo», que sus enlaces también cumplen, activa «Exigir una sesión iniciada» o decídelo por visitante con el filtro imagina_player_can_stream."
 
 #: assets/src/editor/edit.tsx:1070
 #: src/Integrations/Elementor/PlayerWidget.php:169
@@ -561,7 +561,7 @@ msgstr "Aparece a mitad de la reproducción, debajo del reproductor. Una llamada
 
 #: assets/src/editor/edit.tsx:2310
 msgid "Appears part-way through. A call to action and an email gate stop playback until answered or closed; a bar, a text, an image, a hotspot and a shortcode sit alongside it."
-msgstr "Aparece a mitad de la reproducción. Una llamada a la acción y una puerta de correo detienen la reproducción hasta que se responden o se cierran; una barra, un texto, una imagen, un punto interactivo y un shortcode conviven con ella."
+msgstr "Aparece a mitad de la reproducción. Una llamada a la acción y una captura de correo detienen la reproducción hasta que se responden o se cierran; una barra, un texto, una imagen, un punto interactivo y un shortcode conviven con ella."
 
 #: assets/src/admin/PresetsPanel.tsx:291
 #: assets/src/admin/PresetsPanel.tsx:585
@@ -1241,7 +1241,7 @@ msgstr "¿Eliminar esta dirección? No se puede deshacer."
 #. translators: %s: the preset's name.
 #: assets/src/admin/PresetsPanel.tsx:109
 msgid "Delete “%s”? Blocks that use it will use the default preset instead. This takes effect when you save."
-msgstr "¿Eliminar «%s»? Los bloques que lo usan pasarán a usar el preset predeterminado. Se aplica al guardar."
+msgstr "¿Eliminar «%s»? Los bloques que lo usan pasarán a usar el preajuste por defecto. Se aplica al guardar."
 
 #: assets/src/admin/panels.tsx:770
 msgid "Delivery"
@@ -1265,7 +1265,7 @@ msgstr "Descartar"
 #: assets/src/admin/IntegrationsPanel.tsx:65
 #: assets/src/admin/IntegrationsPanel.tsx:163
 msgid "Double opt-in: they confirm by email before they are added"
-msgstr "Doble confirmación: confirman por email antes de añadirse"
+msgstr "Doble confirmación: confirman por correo antes de añadirse"
 
 #: assets/src/editor/edit.tsx:2530
 #: src/Integrations/Elementor/PlayerWidget.php:406
@@ -1341,7 +1341,7 @@ msgstr "Dirección de correo"
 #: assets/src/editor/edit.tsx:284
 #: src/Integrations/Elementor/PlayerWidget.php:389
 msgid "Email gate"
-msgstr "Puerta de correo"
+msgstr "Captura de correo"
 
 #: assets/src/admin/App.tsx:41
 msgid "Emails"
@@ -1919,8 +1919,8 @@ msgstr "No tiene archivo."
 
 #. translators: %s: YouTube or Vimeo.
 #: assets/src/editor/source-notice.tsx:55
-msgid "It plays here with your own controls. Nothing is requested from them until a visitor presses play, and because the file is not on your site the download protection does not cover it."
-msgstr "Se reproduce aquí con tus propios controles. No se les pide nada hasta que alguien pulsa reproducir, y como el archivo no está en tu sitio, la protección de descarga no lo cubre."
+msgid "It plays here with your own controls. Their player is not loaded until a visitor presses play. The picture shown before that comes from them too, unless you choose a cover image of your own. The file is not on your site, so the download protection does not cover it."
+msgstr "Se reproduce aquí con tus propios controles. Su reproductor no se carga hasta que alguien pulsa reproducir. La imagen que se ve antes también viene de ellos, salvo que elijas una imagen de portada propia. Como el archivo no está en tu sitio, la protección de descarga no lo cubre."
 
 #: assets/src/editor/automatic.tsx:192
 #: src/Integrations/Elementor/PlaylistWidget.php:158
@@ -2031,7 +2031,7 @@ msgstr "Déjalo vacío para usar el título del propio archivo."
 #. translators: %s: the title the file itself carries.
 #: assets/src/editor/edit.tsx:763
 msgid "Leave empty to use the file’s own title. This one has none, so set where titles come from under Track details."
-msgstr "Déjalo vacío para usar el título del propio archivo. Este no tiene, así que indica de dónde salen los títulos en Datos de la pista."
+msgstr "Déjalo vacío para usar el título del propio archivo. Este no tiene, así que indica de dónde salen los títulos en Detalles de la pista."
 
 #: src/Integrations/Elementor/PlayerWidget.php:316
 msgid "Leave empty to use the preset’s."
@@ -2464,14 +2464,10 @@ msgstr[1] "No falló nada, pero %d comprobaciones no se pudieron confirmar."
 msgid "Nothing found."
 msgstr "No se encontró nada."
 
-#: assets/src/admin/panels.tsx:1654
-msgid "Nothing is requested from YouTube or Vimeo until somebody presses play — the page shows their still image until then, so a video nobody watches costs your visitors nothing. These videos are not files on your site, so the protection above does not apply to them."
-msgstr "No se pide nada a YouTube ni a Vimeo hasta que alguien pulsa reproducir: hasta entonces la página muestra su imagen fija, así que un vídeo que nadie ve no le cuesta nada a tus visitantes. Estos vídeos no son archivos de tu sitio, así que la protección de arriba no les aplica."
-
 #. translators: %d: number of captured addresses.
 #: assets/src/admin/LeadsPanel.tsx:364
 msgid "Nothing yet. Add an email gate to a player under “Overlays and calls to action” in the block, and addresses will appear here."
-msgstr "Todavía nada. Añade una captura de correo a un reproductor en «Superposiciones y llamadas a la acción» del bloque y las direcciones aparecerán aquí."
+msgstr "Todavía nada. Añade una captura de correo a un reproductor en «Capas y llamadas a la acción» del bloque y las direcciones aparecerán aquí."
 
 #: src/Assets.php:287
 msgid "Now"
@@ -3033,7 +3029,7 @@ msgstr "Protección"
 
 #: src/Protection/Integration.php:152
 msgid "Protection is currently switched off in Settings → Imagina Player."
-msgstr "La protección está desactivada ahora mismo en Ajustes → Imagina Player."
+msgstr "La protección está desactivada ahora mismo en Imagina Player → Protección."
 
 #: src/Protection/SelfCheck.php:95
 msgid "Protection is off, so none of the rules below are in force. Nothing here is broken — the files are simply public, as they would be without the plugin."
@@ -3041,7 +3037,7 @@ msgstr "La protección está desactivada, así que ninguna de las reglas de abaj
 
 #: src/Protection/Vault.php:275
 msgid "Protection is switched off in Settings → Imagina Player. Turn it on to protect files."
-msgstr "La protección está desactivada en Ajustes → Imagina Player. Actívala para proteger archivos."
+msgstr "La protección está desactivada en Imagina Player → Protección. Actívala para proteger archivos."
 
 #: src/Protection/SelfCheck.php:93
 #: src/Protection/SelfCheck.php:100
@@ -3079,7 +3075,7 @@ msgstr "Rechazado con %d."
 
 #: src/Protection/SelfCheck.php:363
 msgid "Refused with 401, which is correct: “Require login” is on and this check runs as a logged-out visitor."
-msgstr "Rechazado con 401, que es lo correcto: «Exigir sesión iniciada» está activo y esta comprobación se hace como visitante sin sesión."
+msgstr "Rechazado con 401, que es lo correcto: «Exigir una sesión iniciada» está activo y esta comprobación se hace como visitante sin sesión."
 
 #: assets/src/editor/edit.tsx:253
 #: src/Integrations/Elementor/AudioWidget.php:198
@@ -3304,7 +3300,7 @@ msgstr "Reenviar"
 
 #: assets/src/admin/IntegrationsPanel.tsx:326
 msgid "Send captured emails to"
-msgstr "Enviar los emails capturados a"
+msgstr "Enviar los correos capturados a"
 
 #: assets/src/admin/IntegrationsPanel.tsx:366
 msgid "Send new addresses here"
@@ -3731,7 +3727,7 @@ msgstr "ID de las etiquetas"
 
 #: assets/src/admin/IntegrationsPanel.tsx:73
 msgid "Tag each address with the list name set on its email gate"
-msgstr "Etiquetar cada dirección con el nombre de lista de su formulario de email"
+msgstr "Etiquetar cada dirección con el nombre de lista de su formulario de correo"
 
 #: assets/src/admin/panels.tsx:1452
 msgid "Take away the browser download button"
@@ -3829,6 +3825,10 @@ msgstr "Eso no es un archivo de medios."
 msgid "That station is not on this site."
 msgstr "Esa emisora no es de este sitio."
 
+#: assets/src/admin/panels.tsx:1654
+msgid "The YouTube or Vimeo player is not loaded until somebody presses play, so a video nobody watches costs your visitors next to nothing. The picture shown before that comes from YouTube or Vimeo too, unless you choose a cover image of your own: then nothing at all is requested from them until play. These videos are not files on your site, so the protection above does not apply to them."
+msgstr "El reproductor de YouTube o de Vimeo no se carga hasta que alguien pulsa reproducir, así que un vídeo que nadie ve no les cuesta casi nada a tus visitantes. La imagen que se ve antes también viene de YouTube o de Vimeo, salvo que elijas una imagen de portada propia: entonces no se les pide nada hasta ese momento. Estos vídeos no son archivos de tu sitio, así que la protección de arriba no les aplica."
+
 #: assets/src/editor/dynamic-source.tsx:48
 msgid "The block’s own file is shown only where the field is empty."
 msgstr "El archivo propio del bloque se muestra solo donde el campo está vacío."
@@ -3879,7 +3879,7 @@ msgstr "Se vació la ruta de ffmpeg: tiene que ser la ruta completa a un program
 
 #: assets/src/editor/edit.tsx:671
 msgid "The file changed. The subtitles, chapters, poster and storyboard of the previous one are still on this block."
-msgstr "El archivo cambió. Los subtítulos, capítulos, póster y storyboard del anterior siguen en este bloque."
+msgstr "El archivo cambió. Los subtítulos, los capítulos, la portada y el storyboard del anterior siguen en este bloque."
 
 #: src/Protection/Vault.php:372
 msgid "The file could not be moved back out of the protected directory."
@@ -4222,7 +4222,7 @@ msgstr "Estos correos son datos personales. Se incluyen cuando exportas o borras
 
 #: assets/src/admin/PresetsPanel.tsx:266
 msgid "These are the controls of an audio player. A video has its own, under Video, whatever preset it uses."
-msgstr "Estos son los controles de un reproductor de audio. Un vídeo tiene los suyos, en Vídeo, use el preset que use."
+msgstr "Estos son los controles de un reproductor de audio. Un vídeo tiene los suyos, en Vídeo, use el preajuste que use."
 
 #: assets/src/admin/IntegrationsPanel.tsx:269
 #: assets/src/admin/LeadsPanel.tsx:155
@@ -4678,7 +4678,7 @@ msgstr "Vimeo no entregó ninguna imagen"
 #. translators: %s: why Vimeo did not hand over the picture.
 #: assets/src/editor/edit.tsx:704
 msgid "Vimeo did not hand over the video’s picture: %s. Choose a poster below, or ask again once the video is public."
-msgstr "Vimeo no entregó la imagen del vídeo: %s. Elige un póster más abajo, o vuelve a preguntar cuando el vídeo sea público."
+msgstr "Vimeo no entregó la imagen del vídeo: %s. Elige una portada más abajo, o vuelve a preguntar cuando el vídeo sea público."
 
 #. translators: %s: the host the picture was on.
 #: src/Media/Providers/VimeoThumbnail.php:442
@@ -4884,7 +4884,7 @@ msgstr "Qué controles muestra este reproductor. En «Sitio», cada uno sigue lo
 
 #: assets/src/editor/edit.tsx:1782
 msgid "Which controls this player shows. Left on Site, each one follows this block’s preset, and says what that is."
-msgstr "Qué controles muestra este reproductor. En «Sitio», cada uno sigue el preset de este bloque y dice cuál es."
+msgstr "Qué controles muestra este reproductor. En «Sitio», cada uno sigue el preajuste de este bloque y dice cuál es."
 
 #: assets/src/admin/panels.tsx:1504
 msgid "Whichever of black or white reads on the control bar."
@@ -5033,7 +5033,7 @@ msgstr "fondo"
 #: blocks/audio/block.json
 msgctxt "block description"
 msgid "A fast waveform audio player with reusable presets."
-msgstr "Un reproductor de audio rápido con forma de onda y presets reutilizables."
+msgstr "Un reproductor de audio rápido con forma de onda y preajustes reutilizables."
 
 #: blocks/video/block.json
 msgctxt "block description"
@@ -5271,7 +5271,7 @@ msgstr "enviado"
 #. translators: %s: the HTTP status returned.
 #: assets/src/shared/failure.ts:186
 msgid "something between the browser and WordPress answered %s — this plugin did not, because every refusal it makes says why. Settings → Imagina Player → Waveforms has a check that asks the server directly and reports what it finds."
-msgstr "algo entre el navegador y WordPress respondió %s; este plugin no fue, porque todos sus rechazos dicen el motivo. En Ajustes → Imagina Player → Ondas hay una comprobación que le pregunta al servidor directamente e informa de lo que encuentra."
+msgstr "algo entre el navegador y WordPress respondió %s; este plugin no fue, porque todos sus rechazos dicen el motivo. En Imagina Player → Ondas hay una comprobación que le pregunta al servidor directamente e informa de lo que encuentra."
 
 #: assets/src/shared/failure.ts:130
 msgid "that address was refused as unsafe to fetch"
@@ -5340,7 +5340,7 @@ msgstr "este sitio rechazó la petición que descarga el archivo; recarga el edi
 
 #: assets/src/shared/failure.ts:177
 msgid "this site refused to fetch the file and the reason did not survive the trip — Settings → Imagina Player → Waveforms has a check that asks the server directly and reports it"
-msgstr "este sitio rechazó descargar el archivo y el motivo se perdió por el camino; en Ajustes → Imagina Player → Ondas hay una comprobación que se lo pregunta al servidor directamente y lo informa"
+msgstr "este sitio rechazó descargar el archivo y el motivo se perdió por el camino; en Imagina Player → Ondas hay una comprobación que se lo pregunta al servidor directamente y lo informa"
 
 #: assets/src/shared/failure.ts:123
 msgid "too many files were fetched in the last few minutes — wait a little and try again"
