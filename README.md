@@ -1,46 +1,103 @@
 # Imagina Player
 
-Reproductor de audio con forma de onda para WordPress: bloque de Gutenberg,
-presets reutilizables y un núcleo de ~8 KB gzip sin dependencias.
+Reproductor de audio, video, listas, podcast y radio en vivo para WordPress. Un
+solo reproductor, con la marca del sitio, para todo lo que suena o se ve en él.
 
-![Vista del reproductor](docs/preview.png)
+![Un episodio con su forma de onda y sus capítulos](docs/preview.png)
 
-## Estado
+Versión actual: **1.66.0**. Necesita WordPress 6.5 y PHP 8.0, o más nuevos;
+probado hasta WordPress 7.2. La lista completa de funciones, las preguntas
+frecuentes y los cambios de cada versión están en [`readme.txt`](readme.txt),
+que es el documento que manda.
 
-`1.0.0` — audio completo y funcional. El vídeo está preparado en el núcleo pero
-su interfaz específica todavía no está construida (ver
-[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#vídeo-siguiente-fase)).
+## Qué hace
 
-## Instalación para desarrollo
+- **Audio con forma de onda.** Ocho apariencias, desde una onda a todo el ancho
+  hasta un solo botón. La onda se calcula una vez, en el servidor con ffmpeg o en
+  el navegador de quien entra, y queda guardada.
+- **Video.** Del propio sitio (MP4, HLS), de YouTube o de Vimeo, con los mismos
+  controles y tres apariencias. Con una portada propia, no se pide nada a YouTube
+  ni a Vimeo hasta darle play; sin ella, se baja su imagen.
+- **Listas.** A mano, con las entradas del sitio, con el feed de un podcast o con
+  un canal de YouTube.
+- **Radio en vivo.** Icecast y SHOUTcast: canción que suena, reconexión,
+  dirección de respaldo y ventana aparte.
+- **Contenido para clientes.** Reglas por sesión, rol, compra o membresía, muestra
+  gratis cortada en el servidor y lecciones que se completan al verlas (Tutor LMS,
+  LifterLMS, Sensei LMS y LearnDash).
+- **Archivos protegidos.** Enlaces firmados que vencen. No es DRM.
+- **Capas sobre el video.** Botones, formularios y captura de correos, con envío a
+  Mailchimp, Brevo, MailerLite, FluentCRM o un webhook.
+- **Transcripción, capítulos y subtítulos**, y datos estructurados de video.
+- **Estadísticas** en el propio sitio, sin cookies.
+- **Paso desde Radio Player y HTML5 Audio Player** sin tocar las páginas.
+
+El código solo se carga en las páginas que tienen un reproductor: con un audio son
+10,3 kB de JavaScript y 14,2 kB de CSS, comprimidos con gzip.
+
+## Uso
+
+**Bloques:** _Imagina Reproductor de Audio_, _Imagina Reproductor de Vídeo_ e
+_Imagina Lista de reproducción_, en la categoría Multimedia.
+
+**Elementor** (3.5 o más nuevo): los mismos tres, en la categoría Imagina Player.
+
+**Shortcodes:**
+
+```
+[imagina_player src="https://example.com/episodio.mp3" title="Antes de abrir la puerta" artist="Tinto y Mostrador"]
+[imagina_player src="https://radio.example.com/live" title="Radio Cámbulo" station="yes" popup="yes"]
+[imagina_playlist category="podcast" number="10"]
+[imagina_time at="1:35"]La segunda pregunta[/imagina_time]
+```
+
+Los diseños, la protección, las estadísticas, los correos y las integraciones
+están en el menú **Imagina Player** del escritorio.
+
+## Instalación
+
+Descarga el ZIP de la rama
+[`release`](https://github.com/augusto97/imagina-player/tree/release) y súbelo en
+la pantalla de plugins. Desde la 1.59.0, el sitio avisa cuando hay una versión
+nueva y se actualiza como cualquier otro plugin (`src/Support/Updates.php`).
+
+## Desarrollo
 
 ```sh
-npm install
+npm ci
 npm run build          # o `npm start` para recompilar al guardar
-./tests/run.sh         # suite CLI (172 comprobaciones), no necesita WordPress
+npm test               # estilo, tipos y las pruebas; no necesita WordPress
 ./bin/build-zip.sh     # genera dist/imagina-player-<versión>.zip
 ```
 
 La carpeta `build/` está versionada a propósito: al clonar el repositorio dentro
 de `wp-content/plugins/` el plugin funciona sin compilar nada.
 
-## Instalación en un WordPress
+| Carpeta | Qué hay |
+|---|---|
+| `src/` | PHP, espacio de nombres `ImaginaPlayer\` |
+| `assets/src/` | TypeScript y estilos: sitio, editor, panel y Elementor |
+| `blocks/` | Los tres bloques |
+| `build/` | Lo compilado |
+| `languages/` | Plantilla y traducción al español (`es_ES`) |
+| `tests/` | Pruebas |
 
-Descarga el ZIP de la rama [`release`](https://github.com/augusto97/imagina-player/tree/release)
-y súbelo en **Plugins → Añadir nuevo → Subir plugin**.
+### Publicar una versión
 
-Al publicar una versión: sube el número en `imagina-player.php` (la cabecera y la
-constante `VERSION`), en `package.json`, en `blocks/audio/block.json` y en el
-`Stable tag` de `readme.txt`; añade la entrada al changelog; y ejecuta
-`./tests/run.sh`, que falla si alguno de esos números no coincide.
+1. Sube el número en `imagina-player.php` (la cabecera y la constante `VERSION`),
+   en `package.json`, en los `block.json` y en el `Stable tag` de `readme.txt`, y
+   añade la entrada al historial. `tests/test-release.php` falla si no coinciden.
+2. `npm run build`, `npm test` y `./bin/build-zip.sh`.
+3. Pon el ZIP en la rama `release` y genera `update.json` con
+   `php bin/make-update.php <commit>`, con el commit que contiene el ZIP. Ese
+   archivo es el que leen los sitios para saber que hay una versión nueva.
 
-## Traducciones
+### Traducciones
 
-El plugin viene traducido al español (`languages/imagina-player-es_ES.po`). No
-hace falta `gettext` ni `msgfmt` instalados: las tres herramientas están en
-`bin/`.
+No hace falta `gettext`: las tres herramientas están en `bin/`.
 
 ```sh
-php bin/make-pot.php                              # extrae las cadenas del código
+php bin/make-pot.php                                     # extrae las cadenas del código
 php bin/merge-po.php languages/imagina-player-es_ES.po   # trae las nuevas al .po
 #   … rellena los msgstr vacíos …
 php bin/make-mo.php languages/imagina-player-es_ES.po    # compila el .mo y los .json
@@ -48,39 +105,16 @@ php bin/make-mo.php languages/imagina-player-es_ES.po    # compila el .mo y los 
 
 Para un idioma nuevo, copia `languages/imagina-player.pot` a
 `languages/imagina-player-<locale>.po`, ajusta `Language:` y `Plural-Forms:` en
-la cabecera, traduce y compílalo igual.
-
-`tests/test-translations.php` comprueba que la plantilla sigue al día con el
-código, que no queda nada sin traducir, que los `%s` y `%d` de cada traducción
-coinciden con los del original, y que una página renderizada de verdad sale en
-español.
-
-## Uso
-
-**Bloque:** _Imagina Audio Player_, en la categoría Multimedia.
-
-**Shortcode:**
-
-```
-[imagina_player src="https://cdn.example.com/pista.mp3"
-                artist="Elízabeth Guerra Gómez"
-                title="1.1 El camino del amor"
-                preset="default"]
-```
-
-Los presets se editan en **Ajustes → Imagina Player**.
-
-**Archivos protegidos:** marca un audio como protegido en su ficha de la
-biblioteca de medios y pasará a servirse por un enlace firmado que caduca. Los
-detalles, en [docs/PROTECCION.md](docs/PROTECCION.md).
+la cabecera, traduce y compílalo igual. Hoy solo viene `es_ES`: un sitio en
+español de otro país ve el plugin en inglés.
 
 ## Documentación
 
-- [Análisis previo](docs/ANALISIS.md) — el plugin que se sustituye, los
-  competidores y por qué se reescribe en lugar de bifurcar.
-- [Arquitectura](docs/ARQUITECTURA.md) — cómo está montado y por qué.
-- [Medios protegidos](docs/PROTECCION.md) — enlaces firmados, configuración de
-  nginx, caché de página y el enganche con plugins de cursos.
+- [`readme.txt`](readme.txt): funciones, preguntas frecuentes e historial. Al día.
+- [Medios protegidos](docs/PROTECCION.md): enlaces firmados, nginx y caché.
+- [Análisis](docs/ANALISIS.md), [arquitectura](docs/ARQUITECTURA.md) y
+  [plan de video](docs/VIDEO-ROADMAP.md): son de las primeras versiones. Sirven
+  para saber por qué se hizo así, no para saber qué hace hoy.
 
 ## Licencia
 
