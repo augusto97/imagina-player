@@ -349,6 +349,9 @@ final class Stats {
 			exit;
 		}
 
+		// What tells Excel that the accents are UTF-8.
+		fwrite( $out, "\xEF\xBB\xBF" );
+
 		fputcsv( $out, array( 'title', 'page', 'url', 'plays', 'minutes watched', 'completed', 'average share watched', 'layer clicks' ), ',', '"', '\\' );
 
 		foreach ( StatsRepository::summary( $days ) as $row ) {

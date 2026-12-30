@@ -290,6 +290,8 @@ class Stub_WPDB {
 		return 1;
 	}
 	public function esc_like( $text ) { return $text; }
+	// $GLOBALS['stub_latin'] is a table from before utf8mb4: it has no room for other alphabets.
+	public function strip_invalid_text_for_column( $table, $column, $value ) { return empty( $GLOBALS['stub_latin'] ) ? $value : preg_replace( '/[^\x{00}-\x{FF}]/u', '', $value ); }
 	// When $GLOBALS['stub_table_exists'] is set, SHOW TABLES reports the table.
 	public function show_tables_result() { return $GLOBALS['stub_table_exists'] ?? null; }
 }

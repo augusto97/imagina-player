@@ -334,6 +334,81 @@ forget();
 do_action( Delivery::OLD_HOOK, array( 'email' => 'viejo@example.com', 'list' => 'curso' ), array( 'webhook' ), 2 );
 check( 'one queued by the version before is not lost by updating', str_contains( (string) ( $GLOBALS['stub_queries'][0] ?? '' ), "email = 'viejo@example.com'" ) && 1 === count( scheduled() ) );
 
+echo PHP_EOL . '# The name of a list' . PHP_EOL;
+
+$kept_as = static function ( string $given ): string {
+	forget();
+	$GLOBALS['stub_transients'] = array(); // A new visitor each time, not the same one trying again.
+	$answer = ( new LeadController() )->capture( new WP_REST_Request( array( 'email' => 'eva@example.com', 'list' => $given ) ) );
+	$insert = (string) ( array_values( array_filter( $GLOBALS['stub_queries'], static fn( $q ) => str_starts_with( (string) $q, 'INSERT' ) ) )[0] ?? '' );
+	$line   = (string) ( array_values( array_filter( $GLOBALS['stub_queries'], static fn( $q ) => str_contains( (string) $q, 'deliver_after = 1' ) ) )[0] ?? '' );
+
+	// The name it was stored under is the one it is put in line by, or it is
+	// never sent anywhere.
+	return ! is_wp_error( $answer ) && preg_match( "/VALUES \('eva@example\.com', '(.*?)', 0,/su", $insert, $m ) && str_ends_with( $line, "AND list = '{$m[1]}'" ) ? $m[1] : 'NOT STORED: ' . $insert . ' ~ ' . $line;
+};
+
+foreach ( array( 'Guía de luz', 'Niños y pingüinos', 'Formação 2026', 'Рассылка', 'ニュース', "Cafe\u{301}", 'curso-gratis_2' ) as $name ) {
+	check( "“{$name}” is kept as it was written", $name === $kept_as( $name ), $kept_as( $name ) );
+}
+
+check( 'what is not a name does not get in', 'scriptalert1script httpevil' === $kept_as( "<script>alert(1)</script> \u{202E}http://evil" ), $kept_as( "<script>alert(1)</script> \u{202E}http://evil" ) );
+check( 'fifty letters, and none of them cut in half', str_repeat( 'ñ', 50 ) === $kept_as( str_repeat( 'ñ', 70 ) ), $kept_as( str_repeat( 'ñ', 70 ) ) );
+check( 'a name in no encoding costs the name, not the address', '' === $kept_as( "Gu\xEDa" ), $kept_as( "Gu\xEDa" ) );
+$GLOBALS['stub_latin'] = true;
+check( 'nor does one an old table has no room for', 'Guía ' === $kept_as( 'Guía ニュース' ), $kept_as( 'Guía ニュース' ) );
+unset( $GLOBALS['stub_latin'] );
+
+/** A site from before, with addresses under the names they were left with. */
+final class Old_Site extends Stub_WPDB {
+	public string $posts    = 'wp_posts';
+	public string $postmeta = 'wp_postmeta';
+	/** @var array<int, string> */
+	public array $lists = array();
+	/** @var array<int, string> */
+	public array $pages = array();
+	/** @var array<int, string> */
+	public array $elementor = array();
+	/** @var array<int, string> */
+	public array $renamed = array();
+
+	public function get_col( $query ) { return $this->lists; }
+
+	public function get_results( $query, $output = null ) {
+		$kept = str_contains( $query, 'wp_postmeta' ) ? $this->elementor : $this->pages;
+		preg_match( '/id > (\d+)/i', $query, $m );
+		$rows = array();
+		foreach ( $kept as $index => $text ) {
+			if ( $index + 1 > (int) $m[1] ) { $rows[] = array( 'id' => (string) ( $index + 1 ), 'text' => $text ); }
+		}
+		return array_slice( $rows, 0, 20 );
+	}
+
+	public function query( $sql ) {
+		$this->renamed[] = preg_match( "/^UPDATE IGNORE wp_imagina_player_leads SET list = '(.*)' WHERE list = '(.*)'$/", $sql, $m ) ? $m[2] . ' > ' . $m[1] : $sql;
+		return 3;
+	}
+}
+
+$before = $GLOBALS['wpdb'];
+$form   = static fn( string $name ): string => '<!-- wp:imagina/video-player ' . json_encode( array( 'layers' => array( array( 'type' => 'email', 'list' => $name ) ) ), JSON_UNESCAPED_UNICODE ) . ' /-->';
+$old    = new Old_Site();
+$GLOBALS['wpdb'] = $old;
+
+$old->lists     = array( '', 'Ao nuevo', 'Curso fotos', 'Gua de luz', 'Nios', 'Rosas', 'news' );
+$old->pages     = array_merge( array_fill( 0, 25, $form( 'news' ) ), array( $form( 'Guía de luz' ) . $form( 'Guía de luz' ), $form( 'Curso: fotos' ), $form( 'Niños' ), $form( 'Niéos' ), $form( 'Новости' ) ) );
+$old->elementor = array( json_encode( array( array( 'widgetType' => 'imagina_audio', 'settings' => array( 'layers' => array( array( 'list' => 'Año "nuevo"' ) ) ) ) ) ) );
+$moved          = ( new LeadRepository() )->give_letters_back();
+
+check( 'a list stored without its accents gets them back from the form on the page', in_array( 'Gua de luz > Guía de luz', $old->renamed, true ), implode( ' | ', $old->renamed ) );
+check( 'and from what Elementor keeps', in_array( 'Ao nuevo > Año nuevo', $old->renamed, true ), implode( ' | ', $old->renamed ) );
+check( 'one that two forms could have meant, or nobody names, is left alone, and so is what was right', 2 === count( $old->renamed ) && 6 === $moved, implode( ' | ', $old->renamed ) );
+
+$old->lists   = array( '' );
+$old->renamed = array();
+check( 'with no lists there is nothing to look for', 0 === ( new LeadRepository() )->give_letters_back() && array() === $old->renamed );
+$GLOBALS['wpdb'] = $before;
+
 echo PHP_EOL . '# On the leads screen' . PHP_EOL;
 
 $GLOBALS['stub_rows'] = array( array( 'id' => '7', 'email' => 'a@example.com', 'list' => '', 'source_id' => '1', 'source_url' => '', 'position' => '0', 'created_at' => '2026-11-11 10:00:00', 'delivery' => '{"brevo":{"state":"failed","tries":4,"at":1,"message":"Key not found"}}', 'deliver_after' => '0' ) );

@@ -221,6 +221,10 @@ final class Plugin {
 			Support\PageCache::clear();
 		}
 
+		if ( '0' !== $from && version_compare( $from, '1.67.1', '<' ) ) {
+			( new LeadRepository() )->give_letters_back();
+		}
+
 		update_option( 'imagina_player_version', VERSION, false );
 		update_option( self::MARKER_OPTION, self::current_marker(), true );
 	}

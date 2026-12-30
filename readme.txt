@@ -4,7 +4,7 @@ Tags: audio, waveform, player, podcast, music
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.67.0
+Stable tag: 1.67.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -484,6 +484,14 @@ with a poster, fullscreen, subtitles in VTT or SRT, chapters, HLS, and the same
 download protection the audio player has.
 
 == Changelog ==
+
+= 1.67.1 =
+* Fixed: the name of an email list lost every letter that is not plain A to Z. “Guía de
+  luz” was stored, exported and sent to Mailchimp and the webhook as “Gua de luz”. Names
+  keep their accents now, in any language. On updating, the lists already stored get
+  theirs back from the forms on your pages; a tag already sent to Mailchimp has to be
+  renamed there.
+* Fixed: Excel showed the accents of both CSV files, emails and statistics, as symbols.
 
 = 1.67.0 =
 * New: **Spanish for Latin America**. WordPress looks for one file per country and the

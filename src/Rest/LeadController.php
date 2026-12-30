@@ -209,10 +209,7 @@ final class LeadController {
 
 		$lead = array(
 			'email'      => $email,
-			// A name for a list, not a sentence: letters, digits and the
-			// usual separators, short enough to be one. Anything else is a
-			// stranger's text arriving on the admin's screen.
-			'list'       => substr( preg_replace( '/[^A-Za-z0-9 _-]/', '', (string) $request->get_param( 'list' ) ) ?? '', 0, 50 ),
+			'list'       => LeadRepository::list_name( (string) $request->get_param( 'list' ) ),
 			'source_id'  => (int) $request->get_param( 'source' ),
 			'source_url' => esc_url_raw( (string) $request->get_header( 'referer' ) ),
 			'position'   => (float) $request->get_param( 'at' ),
@@ -384,6 +381,9 @@ final class LeadController {
 		if ( false === $out ) {
 			exit;
 		}
+
+		// What tells Excel that the accents are UTF-8.
+		fwrite( $out, "\xEF\xBB\xBF" );
 
 		foreach ( $this->leads->export( $list ) as $number => $row ) {
 			fputcsv( $out, $row, ',', '"', '\\' );

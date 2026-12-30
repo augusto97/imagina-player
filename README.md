@@ -5,7 +5,7 @@ solo reproductor, con la marca del sitio, para todo lo que suena o se ve en él.
 
 ![Un episodio con su forma de onda y sus capítulos](docs/preview.png)
 
-Versión actual: **1.67.0**. Necesita WordPress 6.5 y PHP 8.0, o más nuevos;
+Versión actual: **1.67.1**. Necesita WordPress 6.5 y PHP 8.0, o más nuevos;
 probado hasta WordPress 7.2. La lista completa de funciones, las preguntas
 frecuentes y los cambios de cada versión están en [`readme.txt`](readme.txt),
 que es el documento que manda.

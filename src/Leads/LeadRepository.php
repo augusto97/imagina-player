@@ -100,6 +100,127 @@ class LeadRepository {
 	}
 
 	/**
+	 * A name for a list, out of whatever arrived.
+	 *
+	 * A name, not a sentence: letters, digits and the usual separators, short
+	 * enough to be one. Anything else is a stranger's text arriving on the
+	 * admin's screen. The letters are those of any language: asking for A to Z
+	 * turned “Guía de luz” into “Gua de luz”.
+	 *
+	 * @param string $given As the form sent it.
+	 */
+	public static function list_name( string $given ): string {
+		return mb_substr( (string) preg_replace( '/[^\p{L}\p{M}\p{N} _-]/u', '', $given ), 0, 50 );
+	}
+
+	/**
+	 * A name as the column can hold it.
+	 *
+	 * WordPress refuses a whole row for one letter the table has no room for,
+	 * which on a database of another era would be the address lost for the
+	 * name of its list.
+	 */
+	private static function as_kept( string $list ): string {
+		global $wpdb;
+
+		$list = mb_substr( $list, 0, 100 );
+
+		if ( ! preg_match( '/[^\x00-\x7F]/', $list ) ) {
+			return $list;
+		}
+
+		$kept = $wpdb->strip_invalid_text_for_column( self::table_name(), 'list', $list );
+
+		return is_string( $kept ) ? $kept : '';
+	}
+
+	/**
+	 * Give the lists named before 1.67.1 their letters back.
+	 *
+	 * They were stored without any that was not plain A to Z, and left like
+	 * that every one of them would be two lists from now on: the old addresses
+	 * under the broken name and the new ones under the right one. The forms on
+	 * the site still say how each was meant to be written. Where two could
+	 * have ended up as the same name, nobody can tell whose it is, and it is
+	 * left alone.
+	 *
+	 * @return int How many addresses were moved.
+	 */
+	public function give_letters_back(): int {
+		global $wpdb;
+
+		$lists = array_filter( $this->lists(), static fn( string $list ): bool => '' !== $list );
+
+		if ( array() === $lists ) {
+			return 0;
+		}
+
+		$meant = array();
+
+		foreach ( self::names_on_the_site() as $name ) {
+			// Word for word what was done to it on the way in.
+			$broken = substr( (string) preg_replace( '/[^A-Za-z0-9 _-]/', '', $name ), 0, 50 );
+
+			$meant[ $broken ][ self::list_name( $name ) ] = true;
+		}
+
+		$moved = 0;
+
+		foreach ( $lists as $list ) {
+			$names = array_map( 'strval', array_keys( $meant[ $list ] ?? array() ) );
+
+			if ( 1 !== count( $names ) || $names[0] === $list ) {
+				continue;
+			}
+
+			// IGNORE: somebody already on the list under its right name stays
+			// there once.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- own table.
+			$moved += (int) $wpdb->query( $wpdb->prepare( 'UPDATE IGNORE ' . self::table_name() . ' SET list = %s WHERE list = %s', self::as_kept( $names[0] ), $list ) );
+		}
+
+		return $moved;
+	}
+
+	/**
+	 * The name of every list a form on the site signs up to: in the blocks of
+	 * a page and in what Elementor keeps of its own.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function names_on_the_site(): array {
+		global $wpdb;
+
+		$names = array();
+		$from  = array(
+			"SELECT ID AS id, post_content AS text FROM {$wpdb->posts} WHERE ID > %d AND post_type <> 'revision' AND post_content LIKE %s ORDER BY ID LIMIT 20",
+			"SELECT m.meta_id AS id, m.meta_value AS text FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_type <> 'revision' WHERE m.meta_id > %d AND m.meta_key = '_elementor_data' AND m.meta_value LIKE %s ORDER BY m.meta_id LIMIT 20",
+		);
+
+		foreach ( $from as $query ) {
+			$last = 0;
+
+			do {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- the two fixed queries above, once per update.
+				$rows = $wpdb->get_results( $wpdb->prepare( $query, $last, '%imagina%"list":"%' ), ARRAY_A );
+				$rows = is_array( $rows ) ? $rows : array();
+
+				foreach ( $rows as $row ) {
+					$last = (int) $row['id'];
+
+					preg_match_all( '/"list":("(?:[^"\\\\]|\\\\.)*")/', (string) $row['text'], $found );
+
+					foreach ( $found[1] as $written ) {
+						$names[] = sanitize_text_field( (string) json_decode( $written ) );
+					}
+				}
+			} while ( 20 === count( $rows ) );
+		}
+
+		return array_values( array_unique( $names ) );
+	}
+
+	/**
 	 * Record an address.
 	 *
 	 * Submitting the same address twice is not an error and is not reported as
@@ -126,7 +247,7 @@ class LeadRepository {
 				// the ones worth knowing about. This swallows exactly one.
 				. ' ON DUPLICATE KEY UPDATE id = id',
 				$email,
-				substr( (string) $lead['list'], 0, 100 ),
+				self::as_kept( (string) $lead['list'] ),
 				(int) $lead['source_id'],
 				substr( (string) $lead['source_url'], 0, 255 ),
 				// A position of INF is a valid float in PHP and a rejected one
@@ -256,7 +377,7 @@ class LeadRepository {
 				'UPDATE ' . self::table_name() . " SET delivery = '', deliver_after = %d WHERE email = %s AND list = %s",
 				self::JUST_IN,
 				$email,
-				substr( $list, 0, 100 )
+				self::as_kept( $list )
 			)
 		);
 		// phpcs:enable
